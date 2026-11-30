@@ -26,6 +26,7 @@ import discord
 from . import courses, messages
 from .names import unique_in_channel
 from .attachments import read_attachments
+from .coordinator.mirror_look import OWN_WEBHOOK_IDS
 from .links import BotRecord, Link, LinkStore, link_for_channel
 from .messages import Notices
 from .muca_client import MucaWsClient
@@ -943,6 +944,8 @@ class BotRuntime:
         content, attachments = message_parts(message)
         if message.author.bot or not (content or attachments):
             return
+        if getattr(message, "webhook_id", None) in OWN_WEBHOOK_IDS:
+            return  # a copy Cadence posted from another channel of the group: never copied back
 
         channel = message.channel
         my_roles = own_roles(message, self.client.user)

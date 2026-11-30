@@ -48,8 +48,8 @@ def test_the_discord_button_asks_for_what_the_coordinator_and_voice_need():
     query = parse_qs(urlparse(discord_install_url("123456")).query)
     assert query["client_id"] == ["123456"]
     assert query["scope"] == ["bot applications.commands"]
-    # view, send, embed, history, connect, speak, voice activity
-    assert int(query["permissions"][0]) == 1024 + 2048 + 16384 + 65536 + 1048576 + 2097152 + 33554432
+    # view, send, embed, history, connect, speak, voice activity, manage webhooks
+    assert int(query["permissions"][0]) == 1024 + 2048 + 16384 + 65536 + 1048576 + 2097152 + 33554432 + 536870912
 
 
 def test_the_discord_button_needs_only_the_bot_token_already_set():

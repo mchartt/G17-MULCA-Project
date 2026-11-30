@@ -63,6 +63,18 @@ class SdkSlackApi:
     async def update(self, channel: str, ts: str, text: str, blocks: list[dict] | None = None) -> None:
         await self._client.chat_update(channel=channel, ts=ts, text=text, blocks=blocks)
 
+    async def post_as(self, channel: str, text: str, username: str, icon_url: str | None = None) -> str:
+        """
+        Post under another name and picture (a message written on the web or
+        on Discord, shown as its author). Needs chat:write.customize; Slack
+        still marks it as an app message. Raises if Slack refuses.
+        """
+        extra = {"icon_url": icon_url} if icon_url else {}
+        response = await self._client.chat_postMessage(
+            channel=channel, text=text, username=username, unfurl_links=False, **extra
+        )
+        return response["ts"]
+
     async def ephemeral(self, channel: str, user: str, text: str) -> None:
         await self._client.chat_postEphemeral(channel=channel, user=user, text=text)
 

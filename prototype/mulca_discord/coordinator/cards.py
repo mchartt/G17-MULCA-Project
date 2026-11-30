@@ -56,8 +56,10 @@ CUSTOM_ID_PATTERN = (
 )
 
 # Colours only add to the text: the status is always written in words too.
+# Cadence's violet (webapp --brand-violet, #6C5CE7) for what waits on the group.
+BRAND = discord.Colour(0x6C5CE7)
 STATUS_COLOURS = {
-    "pending": discord.Colour.blurple(),
+    "pending": BRAND,
     "applied": discord.Colour.green(),
     "rejected": discord.Colour.dark_grey(),
     "expired": discord.Colour.dark_grey(),
@@ -81,7 +83,7 @@ def proposal_embed(proposal: dict) -> discord.Embed:
     embed = discord.Embed(
         title=f"Cadence · {card_title(kind, payload, status)}",
         description=f"*{proposal.get('rationale') or 'Proposal from Cadence.'}*",
-        colour=STATUS_COLOURS.get(status, discord.Colour.blurple()),
+        colour=STATUS_COLOURS.get(status, BRAND),
     )
     for name, value in card_fields(kind, payload, lambda member_id: owner_text(member_id, proposal.get("names"))):
         embed.add_field(name=name, value=clip(value), inline=False)

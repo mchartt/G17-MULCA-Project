@@ -116,6 +116,9 @@ class Workspaces:
     async def post(self, channel: str, text: str, blocks: list[dict] | None = None) -> str:
         return await (await self._for(channel)).post(channel, text, blocks)
 
+    async def post_as(self, channel: str, text: str, username: str, icon_url: str | None = None) -> str:
+        return await (await self._for(channel)).post_as(channel, text, username, icon_url)
+
     async def update(self, channel: str, ts: str, text: str, blocks: list[dict] | None = None) -> None:
         await (await self._for(channel)).update(channel, ts, text, blocks)
 

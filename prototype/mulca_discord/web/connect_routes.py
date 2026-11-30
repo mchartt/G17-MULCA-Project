@@ -56,12 +56,16 @@ DISCORD_PERMISSIONS = {
     "connect": 1 << 20,
     "speak": 1 << 21,
     "use_voice_activity": 1 << 25,
+    # A message written on the web or on Slack shows here under its author's
+    # name and picture, through one "Cadence" webhook per channel (30/11).
+    "manage_webhooks": 1 << 29,
 }
 DISCORD_SCOPES = "bot applications.commands"
 
-# The same scopes as the manifest in SLACK_SETUP.md.
+# The same scopes as the manifest in SLACK_SETUP.md. chat:write.customize: a
+# message from the web or Discord shows under its author's name and picture (30/11).
 SLACK_SCOPES = (
-    "chat:write,commands,channels:history,groups:history,channels:read,groups:read,users:read,app_mentions:read"
+    "chat:write,chat:write.customize,commands,channels:history,groups:history,channels:read,groups:read,users:read,app_mentions:read"
 )
 STATE_SECONDS = 600  # the member has ten minutes on Slack's page
 

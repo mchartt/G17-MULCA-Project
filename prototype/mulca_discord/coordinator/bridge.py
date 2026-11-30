@@ -25,7 +25,9 @@ from __future__ import annotations
 import asyncio
 import dataclasses
 import logging
+import os
 import uuid
+from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
@@ -38,6 +40,7 @@ from ..links import Link
 from ..sessions import Scope, SessionRegistry
 from .cards import CardButton, card_view, proposal_embed, why_text
 from .easy_start import GUILD_WELCOME, VOICE_OFFER, VoiceOffer, greeting_channel, voice_channels
+from .mirror_look import OWN_WEBHOOK_IDS, WEBHOOK_NAME, author_name, avatar_url
 from .texts import mirror_text
 
 if TYPE_CHECKING:
@@ -85,6 +88,12 @@ class CoordinatorBridge:
         # Follow-ups also sent to Cadence's ask, until runtime.py marks their user_text.
         self._offered: set[str] = set()
         self._late: dict[str, tuple[Any, bool]] = {}
+        # Copies of messages from the group's other channels are posted through
+        # one "Cadence" webhook per Discord channel, under the author's name
+        # (mirror_look.py). Channel id -> webhook; channels where the bot may
+        # not manage webhooks get the old one-line copy.
+        self._hooks: dict[int, Any] = {}
+        self._no_hooks: set[int] = set()
 
     def attach(self) -> None:
         """
@@ -458,11 +467,63 @@ class CoordinatorBridge:
         channel = session.replies.channel
         if channel is None:
             return
+        if await self._post_as_author(channel, data):
+            return
         try:
             # No mentions: a mirrored "@everyone" must not ping this server.
             await channel.send(mirror_text(data), allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
             logger.exception("Could not mirror a message into %s", session.scope.conversation_id)
+
+    async def _post_as_author(self, channel: Any, data: dict) -> bool:
+        """
+        The copy under its author's name and picture ("Ada Rossi · web"),
+        through the channel's Cadence webhook. False when that is not
+        possible here (no permission, a DM, Discord refused): the caller then
+        posts the old one-line copy, so the message is never lost.
+        """
+        text = str(data.get("text") or "").strip()
+        hook = await self._webhook_for(channel) if text else None
+        if hook is None:
+            return False
+        extra = {"thread": channel} if isinstance(channel, discord.Thread) else {}
+        picture = avatar_url(data, os.environ.get("CADENCE_APP_URL") or os.environ.get("CADENCE_PUBLIC_URL"))
+        try:
+            await hook.send(
+                content=text[:2000],
+                username=author_name(data, for_discord=True),
+                avatar_url=picture or discord.utils.MISSING,
+                # No mentions: a mirrored "@everyone" must not ping this server.
+                allowed_mentions=discord.AllowedMentions.none(),
+                **extra,
+            )
+            return True
+        except discord.HTTPException:
+            logger.exception("The Cadence webhook refused a copy; using the plain copy")
+            self._hooks.pop(getattr(getattr(channel, "parent", None), "id", None) or getattr(channel, "id", 0), None)
+            return False
+
+    async def _webhook_for(self, channel: Any) -> Any | None:
+        """This channel's Cadence webhook: the one this bot made earlier, or a new one."""
+        target = channel.parent if isinstance(channel, discord.Thread) else channel
+        key = getattr(target, "id", None)
+        if key is None or key in self._no_hooks or not hasattr(target, "create_webhook"):
+            return None
+        if key in self._hooks:
+            return self._hooks[key]
+        try:
+            hook = next(
+                (h for h in await target.webhooks() if h.name == WEBHOOK_NAME and h.token),
+                None,
+            ) or await target.create_webhook(name=WEBHOOK_NAME, avatar=_cadence_icon(), reason="Show the group's messages from the web and Slack")
+        except (discord.Forbidden, discord.HTTPException):
+            # No "Manage Webhooks" here: the plain copy, and no retry for this run.
+            logger.info("No webhook in channel %s: messages from other channels stay one-line copies", key)
+            self._no_hooks.add(key)
+            return None
+        OWN_WEBHOOK_IDS.add(hook.id)
+        self._hooks[key] = hook
+        return hook
 
     async def _show_card(self, session: "ScopeSession", proposal: dict) -> None:
         """Edit the card if this run posted it; otherwise post it (e.g. after a restart)."""
@@ -503,3 +564,12 @@ def answer_text(answer: dict | None) -> str:
     if answer.get("event") == "coordinator_notice":
         return answer.get("text") or ("Done." if answer.get("ok") else "Not done.")
     return "Done."
+
+
+def _cadence_icon() -> bytes | None:
+    """Cadence's icon for the webhook's own picture, when the web app's files are here."""
+    icon = Path(__file__).resolve().parents[2] / "webapp" / "public" / "brand" / "cadence-icon-512.png"
+    try:
+        return icon.read_bytes()
+    except OSError:
+        return None

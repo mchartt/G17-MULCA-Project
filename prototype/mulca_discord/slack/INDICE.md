@@ -32,3 +32,9 @@ Design patterns used, and why:
   catch-up read the same on every channel.
 
 Tests: `tests/test_slack.py` (fake Slack, real local MUCA-Server). Not verified against the real Slack API.
+
+## Copies under their author's name (30/11)
+
+`SlackHub._show_mirror` posts a message from the web or Discord with
+`SdkSlackApi.post_as` (username + icon_url, scope `chat:write.customize`);
+if Slack refuses, that channel gets the old one-line copy from then on.

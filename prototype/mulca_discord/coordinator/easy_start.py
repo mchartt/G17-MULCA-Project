@@ -30,8 +30,11 @@ logger = logging.getLogger(__name__)
 GUILD_WELCOME = (
     "Hi, I'm **Cadence**, your group's project coordinator. To start:\n"
     "1. In the web app, open **Connect Slack or Discord** and press **Copy link**.\n"
-    "2. Paste that link in the channel where your group talks. I answer there when it is linked.\n"
-    "Then talk as usual: I step in only when something needs an owner, a date or a decision."
+    "2. Paste that link in the channel where your group talks. From then on it is one conversation: "
+    "what you write here shows on the web, and theirs shows here.\n"
+    "3. Each of you: in your profile on the web app, press **Connect Discord**, so you are yourself everywhere.\n"
+    "Then talk as usual: I step in only when something needs an owner, a date or a decision. "
+    "I read only the channels linked to a space, never direct messages."
 )
 VOICE_OFFER = "Want me to listen to your voice calls too? I keep the transcript and turn what you decide into cards. I speak only if you call me by name."
 OFFER_SECONDS = 24 * 3600

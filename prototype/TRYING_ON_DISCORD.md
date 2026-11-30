@@ -21,7 +21,23 @@
 > NOT VERIFIED: voice on the Render server, which uses Azure
 > (MUCA-Server `docs/coordinator/AZURE_SETUP.md`).
 >
-> **Bot avatar:** Developer portal → your application → *General Information*
+> **One conversation, everyone themselves (30/11):** messages written on the
+> web or on Slack show in the Discord channel under their author's name and
+> picture ("Ada Rossi · web"), through one webhook Cadence makes in the
+> channel. It needs the **Manage Webhooks** permission, which the button now
+> asks for. A server that added Cadence before: re-open *Add Cadence to
+> Discord* once and authorize again (or give the Cadence role Manage
+> Webhooks in that channel); until then copies stay one line by Cadence.
+> Each member then presses **Connect Discord** in their profile on the web
+> app: set `DISCORD_CLIENT_SECRET` (OAuth2 page, *Client Secret*) in Render
+> and add the redirect `<CADENCE_PUBLIC_URL>/api/me/accounts/discord/callback`
+> on the OAuth2 page.
+>
+> **Cadence's face, in one command:** `python -m mulca_discord.brand` shows
+> what it would change, `python -m mulca_discord.brand --apply` sets the bot's
+> name, picture and the application's description and icon (`mulca_discord/brand.py`).
+>
+> **Bot avatar (by hand, if you prefer):** Developer portal → your application → *General Information*
 > → App Icon: upload `webapp/public/brand/cadence-icon-512.png`; on the *Bot*
 > page set the username to **Cadence**.
 >

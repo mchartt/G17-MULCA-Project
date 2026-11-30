@@ -4,6 +4,8 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faFileLines, faPlug, faPlus, faTrashCan, faUserPen } from "../lib/icons";
 import type { MemberId, ProjectDocument } from "../lib/types";
 import { connectOptions, type ConnectOptions } from "../lib/api";
+import { savedAccount } from "../lib/account";
+import { LinkedAccountsPanel } from "../account/LinkedAccountsPanel";
 import { initials } from "./Chat";
 import { profileFacts, type MemberProfile } from "./space";
 import { TagInput, withPending } from "./TagInput";
@@ -209,7 +211,7 @@ export function DeleteDialog({ open, spaceName, onClose, onDelete }: { open: boo
 type Place = "discord" | "slack";
 const PLACE_NAMES: Record<Place, string> = { discord: "Discord", slack: "Slack" };
 
-export function ConnectDialog({ open, code, onClose, onPersonalCode }: { open: boolean; code: string; onClose: () => void; onPersonalCode?: () => Promise<string> }) {
+export function ConnectDialog({ open, code, onClose, onPersonalCode, displayName }: { open: boolean; code: string; onClose: () => void; onPersonalCode?: () => Promise<string>; displayName?: string }) {
   const command = `/coordinator link ${code}`;
   // The easiest way: the space's invite link, pasted in the channel, links it (mulca_discord/invites.py).
   const inviteLink = `${location.origin}/join/${code}`;
@@ -294,8 +296,10 @@ export function ConnectDialog({ open, code, onClose, onPersonalCode }: { open: b
             </span>
           </li>
         </ol>
+        {/* Logged in: connect your account with the platform's sign-in (no code to type). */}
+        <LinkedAccountsPanel displayName={displayName ?? "you"} only={place} />
         <details className="connect__more">
-          <summary>Optional: be yourself there</summary>
+          <summary>{savedAccount() ? "No account on the web? Use a personal code" : "Be yourself there: your personal code"}</summary>
           <p className="muted small">So your tasks and profile follow you: get your personal code and write it once in that channel. It works once and for 15 minutes. Never share it: whoever uses it acts as you.</p>
           {meCommand ? (
             <span className="connect__command"><code>{meCommand}</code></span>

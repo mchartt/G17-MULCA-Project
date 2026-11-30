@@ -2,11 +2,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type RefObject } from "react";
 import { initials } from "../console/Chat";
 import { Dialog } from "../console/Dialogs";
-import { joinMySpace, openMySpace, type SpaceRef, type User } from "../lib/account";
+import { connectResult, joinMySpace, openMySpace, type SpaceRef, type User } from "../lib/account";
 import { ApiError, saveToken } from "../lib/api";
 import { faArrowRight, faChevronLeft, faChevronRight, faMagnifyingGlass, faPlus, faRightFromBracket, faShieldHalved, faUserPen } from "../lib/icons";
 import { codeInAddress } from "../lib/invite";
 import { PrivacyNotice } from "./LoginPage";
+import { LinkedAccountsPanel } from "./LinkedAccountsPanel";
 import { ProfileForm } from "./ProfileForm";
 
 type Props = {
@@ -152,7 +153,8 @@ export function Home({ user, spaces, disabled, onEnter, onNew, onUser, onLogout 
   const invited = codeInAddress() !== "";
   const [busy, setBusy] = useState<number | null>(null);
   const [error, setError] = useState<{ name: string; text: string } | null>(null);
-  const [profile, setProfile] = useState(false);
+  // Back from "Connect Discord / Slack": the profile opens on the result.
+  const [profile, setProfile] = useState(() => connectResult() !== null);
   const [privacy, setPrivacy] = useState(() => location.hash === "#privacy");
   const [query, setQuery] = useState("");
   const [page, setPage] = useState(0);
@@ -287,7 +289,12 @@ export function Home({ user, spaces, disabled, onEnter, onNew, onUser, onLogout 
       </section>
 
       <Dialog open={profile} title="My profile" onClose={() => setProfile(false)}>
-        {profile && <ProfileForm user={user} onSaved={onUser} onCancel={() => setProfile(false)} />}
+        {profile && (
+          <>
+            <LinkedAccountsPanel displayName={user.displayName} />
+            <ProfileForm user={user} onSaved={onUser} onCancel={() => setProfile(false)} />
+          </>
+        )}
       </Dialog>
       <Dialog open={privacy} title="What Cadence reads and keeps" onClose={closePrivacy}>
         <PrivacyNotice heading={false} />

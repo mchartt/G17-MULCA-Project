@@ -22,6 +22,8 @@ redirect comes to the web adapter (`/api/slack/oauth`).
 display_information:
   name: Cadence
   description: The group's project coordinator
+  long_description: Cadence reads only the channels linked to your group's space and steps in when a task has no owner, something is blocked or a decision is still open. The group always decides.
+  background_color: "#4c35c9"
 features:
   bot_user:
     display_name: Cadence
@@ -34,9 +36,14 @@ features:
 oauth_config:
   redirect_urls:
     - https://cadence-coordinator.onrender.com/api/slack/oauth   # your CADENCE_PUBLIC_URL + /api/slack/oauth
+    - https://cadence-coordinator.onrender.com/api/me/accounts/slack/callback   # "Connect Slack" on the web profile
   scopes:
+    user:
+      - openid              # "Connect Slack" (Sign in with Slack): who you are, nothing else
+      - profile             # your name and picture
     bot:
       - chat:write          # post answers and cards
+      - chat:write.customize  # a message from the web or Discord shows under its author's name and picture
       - commands            # /coordinator
       - channels:history    # read messages in public channels it was invited to
       - groups:history      # the same, private channels
@@ -56,6 +63,15 @@ settings:
     is_enabled: true        # the buttons on the cards
   socket_mode_enabled: true
 ```
+
+**Cadence's picture:** Basic Information → Display Information → App icon:
+upload `webapp/public/brand/cadence-icon-512.png` (Slack has no API for it).
+
+**Already created the app before 30/11?** Add the scope `chat:write.customize`
+and the user scopes `openid`, `profile`, add the second redirect URL, then
+reinstall the app once in each workspace (Slack asks again for the new
+scopes). Until then, copies of web and Discord messages stay one line written
+by Cadence, as before: nothing breaks.
 
 ## 2. Let every workspace add it
 

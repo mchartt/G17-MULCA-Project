@@ -39,6 +39,7 @@ from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
 from ..sessions import Scope, ScopeSession, SessionRegistry
 from .accounts import Accounts, User
+from .linked_accounts import LinkedAccount, LinkedAccounts
 from .calendar import CalendarFeeds
 from .server_data import delete_conversation
 from .store import HISTORY_LIMIT, Group, Member, WebStore
@@ -150,6 +151,8 @@ class WebHub:
         self._course = course
         # Register / log in / profile (accounts.py), in the same database file.
         self.accounts = Accounts(store.connection)
+        # Discord / Slack accounts a person connected on their profile (linked_accounts.py).
+        self.linked = LinkedAccounts(store.connection)
         # M5: the calendar feed reads the last state saved here.
         self.calendar = CalendarFeeds(store)
         self._sockets: dict[int, set[Socket]] = {}
@@ -199,6 +202,8 @@ class WebHub:
             self.accounts.claim_member(member.id, user.id)
             # Their profile (discipline, skills, hours) goes to the coordinator.
             asyncio.create_task(self.share_profile(user, only_member=member.id))
+            # So do the Discord / Slack accounts they connected: they are themselves there too.
+            asyncio.create_task(self.share_accounts(user, only_member=member.id))
         return member, token
 
     async def share_profile(self, user: User, *, only_member: int | None = None) -> None:
@@ -218,6 +223,30 @@ class WebHub:
                 await self._announce_members(group_id)
             except Exception:
                 logger.exception("Could not share the profile of member %s", member_id)
+
+    async def share_accounts(
+        self, user: User, *, only_member: int | None = None, removed: LinkedAccount | None = None
+    ) -> None:
+        """
+        Tell the coordinator of every space of this person which Discord and
+        Slack accounts are theirs (command "account"), or that one is not any
+        more. Best effort, like share_profile: the account keeps the link and
+        the next join or connect sends it again.
+        """
+        for member_id, group_id in self.accounts.member_ids(user.id):
+            if only_member is not None and member_id != only_member:
+                continue
+            member = self.store.member(member_id)
+            if member is None:
+                continue
+            try:
+                if removed is not None:
+                    await self.command(member, "account", {"account": removed.member_id, "remove": True})
+                for account in self.linked.of(user.id) if removed is None else []:
+                    await self.command(member, "account", {"account": account.member_id})
+                await self._announce_members(group_id)
+            except Exception:
+                logger.exception("Could not share the connected accounts of member %s", member_id)
 
     def roster(self, group_id: int) -> dict[int, str]:
         return {m.id: m.display_name for m in self.store.members(group_id)}

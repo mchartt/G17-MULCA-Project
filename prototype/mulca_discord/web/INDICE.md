@@ -110,3 +110,16 @@ browser ── {command} / {click} ─────────> WebHub.command /
   run on Render with Azure, the real Discord or the real Slack.
 - Linked channels reach each other only when they run against the same
   MUCA-Server process (as `deploy/render/start.sh` does).
+
+## Connected accounts (30/11)
+
+| File | Responsibility |
+|---|---|
+| `linked_accounts.py` | `web_linked_account`: a person's Discord / Slack account (one per platform, one person per account); the signed ten-minute state; the platforms' sign-in addresses and answers. |
+| `identity_routes.py` | `GET /api/me/accounts`, `POST /api/me/accounts/{platform}/start`, `GET .../callback`, `POST .../remove`. |
+
+After a sign-in, `WebHub.share_accounts` sends the coordinator command
+`account` (the account's member id) to every space of the person, and again
+when they join a new space; MUCA-Server then treats that Discord or Slack
+member as this web member in every linked channel (`router._on_account`).
+Tests: `tests/test_linked_accounts.py`, `tests/test_identity_routes.py`.

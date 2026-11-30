@@ -40,6 +40,7 @@ from pydantic import BaseModel, Field, ValidationError
 from ..attachments import MAX_BYTES, MAX_CHARS, extract_text
 from .account_routes import add_account_routes, bearer
 from .connect_routes import add_connect_routes
+from .identity_routes import add_identity_routes
 from .hub import SpaceFull, WebHub
 
 logger = logging.getLogger(__name__)
@@ -106,6 +107,7 @@ def create_web_app(
 
     add_account_routes(app, hub)
     add_connect_routes(app)  # "Add Cadence to Discord" / "Add to Slack" (connect_routes.py)
+    add_identity_routes(app, hub)  # "Connect Discord" / "Connect Slack" on the profile (identity_routes.py)
 
     # CS6: groups with a deadline close get their progress assessment even when
     # nobody has opened them since this adapter started (hub.wake_loop).

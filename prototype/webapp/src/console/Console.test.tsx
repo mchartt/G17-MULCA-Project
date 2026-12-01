@@ -18,7 +18,9 @@ vi.mock("../lib/socket", () => ({
     }
   },
 }));
-vi.mock("../lib/account", () => ({ me: async () => null }));
+// Only who is signed in is faked; the rest of the module (savedAccount, the linked
+// accounts the Connect dialog reads) is the real one.
+vi.mock("../lib/account", async (importOriginal) => ({ ...(await importOriginal<typeof import("../lib/account")>()), me: async () => null }));
 
 // jsdom has no <dialog> modal: show it as open.
 HTMLDialogElement.prototype.showModal = function () { this.setAttribute("open", ""); };

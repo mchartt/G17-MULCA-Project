@@ -7,6 +7,8 @@ replaced by a fake `exchange`; everything else is the real code.
 
 from __future__ import annotations
 
+import sqlite3
+from unittest import mock
 from urllib.parse import parse_qs, urlparse
 
 from fastapi import FastAPI
@@ -29,7 +31,13 @@ ENV = {
 
 class FakeHub:
     def __init__(self, path) -> None:
-        store = WebStore(path)
+        # TestClient runs the app in its own thread, the test in this one: the
+        # test's store may be used from both (the real server uses one thread).
+        real_connect = sqlite3.connect
+        with mock.patch.object(
+            sqlite3, "connect", lambda *a, **k: real_connect(*a, **{**k, "check_same_thread": False})
+        ):
+            store = WebStore(path)
         self.accounts = Accounts(store.connection)
         self.linked = LinkedAccounts(store.connection)
         self.shared: list[tuple[int, object]] = []

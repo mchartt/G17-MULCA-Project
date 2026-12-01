@@ -6,7 +6,8 @@
     POST /api/me/accounts/{platform}/start    + Bearer -> {url}  (the platform's sign-in page)
     GET  /api/me/accounts/{platform}/callback <- the platform sends the person back here;
          the account is saved, every space of the person learns it, and the
-         browser goes back to the app with ?connected=<platform> (or ?connect_error=...).
+         browser goes back to the app's profile page, /login?connected=<platform>
+         (or ?connect_error=...): the landing at / would hide the result.
     POST /api/me/accounts/{platform}/remove   + Bearer -> {removed}
 
 The start is a POST with the account token (the browser then opens the
@@ -78,7 +79,7 @@ def add_identity_routes(app: FastAPI, hub, env: Mapping[str, str] = os.environ, 
 
     def back(request: Request, **query: str) -> RedirectResponse:
         app_url = (env.get("CADENCE_APP_URL") or public_url(request) + "/").rstrip("/") + "/"
-        return RedirectResponse(app_url + "?" + urlencode(query), status_code=302)
+        return RedirectResponse(app_url + "login?" + urlencode(query), status_code=302)
 
     def known(platform: str) -> tuple[str, str]:
         keys = platform_keys(env, platform)

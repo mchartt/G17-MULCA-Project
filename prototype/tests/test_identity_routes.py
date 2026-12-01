@@ -83,7 +83,7 @@ def test_the_callback_saves_the_account_and_tells_every_space(tmp_path):
     client, hub, user, auth, seen = setup(tmp_path)
     state = make_state("discord-secret", user.id, "discord")
     answer = client.get(f"/api/me/accounts/discord/callback?code=good&state={state}", follow_redirects=False)
-    assert answer.status_code == 302 and answer.headers["location"] == "https://app.example/?connected=discord"
+    assert answer.status_code == 302 and answer.headers["location"] == "https://app.example/login?connected=discord"
     assert seen == [("discord", "good", "https://cadence.example/api/me/accounts/discord/callback")]
     assert [a.account_id for a in hub.linked.of(user.id)] == ["80351110224678912"]
     assert hub.shared == [(user.id, None)]
@@ -102,7 +102,7 @@ def test_a_forged_expired_or_refused_sign_in_saves_nothing(tmp_path):
         (f"code=bad&state={good}", "failed"),
     ):
         answer = client.get(f"/api/me/accounts/discord/callback?{query}", follow_redirects=False)
-        assert answer.headers["location"] == f"https://app.example/?connect_error={error}", query
+        assert answer.headers["location"] == f"https://app.example/login?connect_error={error}", query
     assert hub.linked.of(user.id) == [] and hub.shared == []
 
 

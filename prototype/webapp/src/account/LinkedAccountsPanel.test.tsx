@@ -1,5 +1,5 @@
 // "You on Discord and Slack" (LinkedAccountsPanel) against a fake adapter.
-import { render, screen } from "@testing-library/react";
+import { act, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { saveAccount } from "../lib/account";
 import { LinkedAccountsPanel } from "./LinkedAccountsPanel";
@@ -59,4 +59,18 @@ test("coming back from the sign-in shows the result once and cleans the address"
   history.replaceState(null, "", "/?connect_error=expired");
   render(<LinkedAccountsPanel displayName="Luca" />);
   expect(screen.getByRole("alert")).toHaveTextContent("The sign-in took too long. Press Connect again.");
+});
+
+test("back from an unfinished sign-in (page from the back/forward cache): Connect works again", async () => {
+  saveAccount("acc");
+  const assign = vi.fn();
+  vi.stubGlobal("location", { ...window.location, assign, search: "", pathname: "/", hash: "" });
+  render(<LinkedAccountsPanel displayName="Luca" only="discord" />);
+  await userEvent.click(await screen.findByRole("button", { name: /Connect Discord/ }));
+  expect(screen.getByRole("button", { name: /Opening…/ })).toBeDisabled();
+  const back = new Event("pageshow") as PageTransitionEvent;
+  Object.defineProperty(back, "persisted", { value: true });
+  act(() => void dispatchEvent(back));
+  expect(screen.getByRole("button", { name: /Connect Discord/ })).toBeEnabled();
+  vi.unstubAllGlobals();
 });

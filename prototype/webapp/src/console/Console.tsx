@@ -543,7 +543,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
         </>
       )}
       {touring && view === "chat" && <Tour onClose={() => { setTouring(false); document.getElementById("composer-input")?.focus(); }} />}
-      <ConnectDialog open={dialog === "connect"} code={room} onClose={() => setDialog(null)} onPersonalCode={personalCode} />
+      <ConnectDialog open={dialog === "connect"} code={room} onClose={() => setDialog(null)} onPersonalCode={personalCode} displayName={user?.displayName} />
       <ProjectSettingsDialog
         open={dialog === "settings"}
         name={space.group?.name ?? ""}

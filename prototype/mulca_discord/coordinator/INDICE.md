@@ -36,6 +36,7 @@ member: clicks Confirm        ──> cards.py CardButton.callback
 | `commands.py` | 158 | The switch, `install_coordinator`, the `/coordinator` group, the plan embed. |
 | `bridge.py` | 223 | Sends commands and clicks to MUCA-Server and routes its answers back; answers "Why?". |
 | `cards.py` | 257 | How a proposal looks: embed + persistent buttons, for every kind. |
+| `easy_start.py` | 120 | No commands to start: the greeting when Cadence joins a server, and the one-click voice offer after a pasted link (`VoiceOffer`, same effect as `/coordinator voice`). |
 
 ## `commands.py`
 
@@ -113,3 +114,15 @@ end against a real local MUCA-Server with the coordinator on and a fake model)
 `tests/test_coordinator_discord_m3.py` (M3 cards and buttons, and one end
 to end "choose" against a real local MUCA-Server) and
 `tests/test_coordinator_discord_m4.py` (M4 commands and cards).
+
+## Copies under their author's name (30/11)
+
+`mirror_look.py` (no Discord import): the name a copy is posted under
+("Ada Rossi · web", with Discord's reserved words replaced), and its picture
+(`webapp/public/brand/avatars/<letter>-<0..5>.png`, from `CADENCE_APP_URL`).
+`bridge._show_mirror` posts through the channel's "Cadence" webhook
+(`_webhook_for`: found again after a restart, made once otherwise); without
+Manage Webhooks it falls back to the old line, once per channel.
+`OWN_WEBHOOK_IDS`: `runtime.on_message` ignores those messages, so a copy is
+never copied back. `brand.py` (`python -m mulca_discord.brand --apply`) gives the
+bot Cadence's name, picture and description. Tests: `tests/test_mirror_look.py`.

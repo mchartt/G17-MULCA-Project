@@ -101,3 +101,36 @@ export async function saveProfile(profile: ProfileInput): Promise<User> {
 export const createMySpace = (groupName: string) => call<SpaceAccess>("POST", "/api/groups", { groupName }, savedAccount());
 export const joinMySpace = (inviteCode: string) => call<SpaceAccess>("POST", "/api/join", { inviteCode }, savedAccount());
 export const openMySpace = (groupId: number) => call<SpaceAccess>("POST", "/api/spaces/open", { groupId }, savedAccount());
+
+// Connected accounts (web adapter: identity_routes.py): "Connect Discord" /
+// "Connect Slack", so the person is themselves in the group's channels too.
+export type Platform = "discord" | "slack";
+export type LinkedAccount = { platform: Platform; name: string; avatarUrl: string };
+export type LinkedAccounts = { accounts: LinkedAccount[]; available: Record<Platform, boolean> };
+
+export const linkedAccounts = () => call<LinkedAccounts>("GET", "/api/me/accounts", undefined, savedAccount());
+/** The platform's sign-in page; the browser goes there and comes back with ?connected=<platform>. */
+export const startLinking = async (platform: Platform) =>
+  (await call<{ url: string }>("POST", `/api/me/accounts/${platform}/start`, undefined, savedAccount())).url;
+export const removeLinked = (platform: Platform) =>
+  call<{ removed: boolean }>("POST", `/api/me/accounts/${platform}/remove`, undefined, savedAccount());
+
+/** What the sign-in round trip left in the address (?connected= / ?connect_error=), read once. */
+export function connectResult(): { platform?: Platform; error?: string } | null {
+  const params = new URLSearchParams(location.search);
+  const platform = params.get("connected");
+  const error = params.get("connect_error");
+  if (!platform && !error) return null;
+  return {
+    ...(platform === "discord" || platform === "slack" ? { platform } : {}),
+    ...(error ? { error } : {}),
+  };
+}
+
+export function clearConnectResult(): void {
+  const params = new URLSearchParams(location.search);
+  params.delete("connected");
+  params.delete("connect_error");
+  const rest = params.toString();
+  history.replaceState(null, "", location.pathname + (rest ? `?${rest}` : "") + location.hash);
+}

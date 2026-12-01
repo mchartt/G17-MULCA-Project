@@ -154,3 +154,17 @@ whether a card comes is the real judge's call, checked by hand with DEMO_SCRIPT.
 
 **Trade-offs.** Speed and repeatability first; full platform fidelity only on
 the PC run.
+
+## One team across channels (30/11) — by hand, NOT RUN yet
+
+Needs the real keys (see MUCA-Server `docs/coordinator/UX_FLOWS_CHANNELS.md`, "Live checklist").
+
+| Id | Do | Expect |
+|---|---|---|
+| W1 | Write on the web in a space linked to Discord and Slack | Discord: a message by "Name · web" with a picture (not by Cadence); Slack: the same, marked APP |
+| W2 | Write on Discord | the web shows it with the Discord badge; Slack shows "Name · Discord"; Discord does not get it twice |
+| W3 | A server that never gave Manage Webhooks | one-line copies by Cadence, as before; no error repeated in the log |
+| W4 | Profile → Connect Discord → Authorize | back on the home: "Discord connected"; your Discord picture beside your initials |
+| W5 | After W4, take a task with "I'll take it" on Discord | the web plan shows it as yours (your web name) |
+| W6 | Connect the same Discord account from a second web account | it moves there; the first account shows Connect again |
+| W7 | `python -m mulca_discord.brand --apply` | the bot is "Cadence" with its icon; the app's description is set |

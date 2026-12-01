@@ -207,6 +207,11 @@
 .connect__steps li::before { content: counter(c); position: absolute; left: 0; top: 0; width: 1.7rem; height: 1.7rem; border-radius: 50%; display: grid; place-items: center; background: var(--act-s); color: var(--act); font-weight: 600; font-size: var(--t-xs); }
 .connect__command { display: flex; align-items: center; gap: .5rem; padding: .45rem .5rem .45rem .8rem; border-radius: 10px; background: var(--canvas); }
 .connect__command code { flex: 1; font-size: var(--t-xs); overflow-wrap: anywhere; user-select: all; }
+.connect__places { justify-self: start; }
+.connect__places .seg__item[aria-checked="true"] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-soft), 0 0 0 1px var(--line-s); }
+.connect__add { justify-self: start; text-decoration: none; }
+.connect__more summary { cursor: pointer; font-weight: 600; font-size: var(--t-sm); }
+.connect__more { display: grid; gap: .5rem; }
 
 @media (max-width: 1100px) {
   .flow__grid { grid-template-columns: 1fr; }
@@ -397,3 +402,23 @@
 .catchup__overview { margin: 0 0 .5rem; text-wrap: pretty; }
 .catchup__brief h4 { margin: .6rem 0 .25rem; font-size: var(--t-xs); color: var(--ink2); }
 
+
+/* You on Discord and Slack (account/LinkedAccountsPanel.tsx): "you here = you there".
+   Rows, not cards: one line per platform, the pair of faces is the one thing to notice. */
+.linked { display: grid; gap: .5rem; padding-bottom: 1rem; margin-bottom: 1rem; border-bottom: 1px solid var(--line-s); }
+.linked__title { font-size: var(--t-base); font-weight: 600; margin: 0; }
+.linked__list { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+.linked__row { display: flex; align-items: center; gap: .75rem; min-height: 2.75rem; padding: .375rem .75rem; border-radius: var(--r-field); background: var(--subtle); }
+.linked__platform { display: inline-flex; align-items: center; gap: .5rem; min-width: 5.5rem; font-weight: 600; font-size: var(--t-sm); }
+/* The platform's own colour as a small dot: the name is always written, the colour only helps recognise it. */
+.linked__platform::before { content: ""; width: .5rem; height: .5rem; border-radius: var(--r-pill); background: var(--platform, var(--ink3)); }
+.linked__row--discord { --platform: #5865F2; }
+.linked__row--slack { --platform: #4A154B; }
+.linked__pair { display: inline-flex; align-items: center; gap: .375rem; flex: 1; min-width: 0; }
+.linked__face { width: 1.75rem; height: 1.75rem; border-radius: var(--r-pill); display: inline-grid; place-items: center; object-fit: cover; font-size: var(--t-cap); font-weight: 600; color: #fff; background: var(--brand-violet-ink, #5A4BD6); }
+.linked__face--there { background: var(--ink2); } /* white initials stay above 4.5:1 */
+.linked__equals { color: var(--ink3); font-size: var(--t-sm); }
+.linked__name { margin-left: .25rem; font-size: var(--t-sm); color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.linked__name svg { color: var(--ok); }
+.linked__row .btn { margin-left: auto; }
+@media (max-width: 30rem) { .linked__platform { min-width: 0; } .linked__name { display: none; } }

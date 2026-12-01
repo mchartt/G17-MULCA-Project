@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 import re
 import uuid
 
@@ -32,6 +33,7 @@ from ..addressing import FollowUps, for_cadence
 from ..invites import invite_in
 from ..coordinator.card_content import why_text
 from ..coordinator.cards import split_action
+from ..coordinator.mirror_look import author_name, avatar_url
 from ..coordinator.texts import catchup_text, mirror_text
 from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
@@ -104,6 +106,8 @@ class SlackHub:
         course: str = DEFAULT_COURSE,
     ) -> None:
         self._api = api
+        # Channels where Slack refused a custom name (no chat:write.customize): one-line copies there.
+        self._plain_copies: set[str] = set()
         self.registry = registry or SessionRegistry(muca_url)
         # Instance attribute: this registry's events come here, not to Discord's bridge.
         self.registry.on_coordinator_event = self._on_coordinator_event
@@ -134,13 +138,18 @@ class SlackHub:
     # Going out
     # ------------------------------------------------------------------
 
+    def _is_me(self, user: str) -> bool:
+        """Cadence's own Slack user (one per workspace when it is in several, workspaces.py)."""
+        is_me = getattr(self._api, "is_me", None)
+        return is_me(user) if is_me is not None else user == self._api.bot_user
+
     async def on_message(self, event: dict) -> None:
         """A Slack "message" event. Only plain messages written by people in a channel."""
         if event.get("subtype") or event.get("bot_id") or event.get("channel_type") == "im":
             return  # edits, joins, bots (also our own posts), direct messages
         channel, user = event.get("channel", ""), event.get("user", "")
         text = (event.get("text") or "").strip()
-        if not channel or not user or user == self._api.bot_user or not text:
+        if not channel or not user or self._is_me(user) or not text:
             return
         code = invite_in(text)
         if code is not None:
@@ -148,10 +157,10 @@ class SlackHub:
             await self._api.post(channel, await self.on_command(channel, user, f"link {code}"))
             return
         roster = await self._api.roster(channel)
-        mentions_bot = f"<@{self._api.bot_user}>" in text or MENTION in text.lower()
+        mentions_bot = any(self._is_me(m[1]) for m in USER_MENTION.finditer(text)) or MENTION in text.lower()
         # "<@U123>" means nothing to the model: write the person's name.
         readable = USER_MENTION.sub(
-            lambda m: MENTION if m[1] == self._api.bot_user else f"@{roster.get(m[1], 'someone')}", text
+            lambda m: MENTION if self._is_me(m[1]) else f"@{roster.get(m[1], 'someone')}", text
         )
 
         routed = for_cadence(readable, follow_ups=self._follow_ups, place=channel,
@@ -190,7 +199,7 @@ class SlackHub:
         channel, it says in two lines how to start (and opens the channel's
         session, so cards of a linked project reach it).
         """
-        if event.get("user") != self._api.bot_user or not event.get("channel"):
+        if not self._is_me(event.get("user", "")) or not event.get("channel"):
             return
         channel = event["channel"]
         await self._api.post(channel, WELCOME)
@@ -354,6 +363,24 @@ class SlackHub:
     # Coming back
     # ------------------------------------------------------------------
 
+    async def _show_mirror(self, channel: str, data: dict) -> None:
+        """
+        A message from the group's other channels, under its author's name and
+        picture ("Ada Rossi · web", mirror_look.py). Without chat:write.customize
+        (or with a Slack client that cannot) it is the one-line copy, as before.
+        """
+        post_as = getattr(self._api, "post_as", None)
+        text = to_mrkdwn(str(data.get("text") or ""))
+        if post_as is not None and channel not in self._plain_copies and text.strip():
+            try:
+                picture = avatar_url(data, os.environ.get("CADENCE_APP_URL") or os.environ.get("CADENCE_PUBLIC_URL"))
+                await post_as(channel, text, author_name(data, for_discord=False), picture)
+                return
+            except Exception:
+                logger.info("Slack channel %s: no custom names (chat:write.customize?); one-line copies", channel)
+                self._plain_copies.add(channel)
+        await self._api.post(channel, to_mrkdwn(mirror_text(data)))
+
     async def _on_coordinator_event(self, session: ScopeSession, data: dict) -> None:
         channel = session.scope.conversation_id.removeprefix(PREFIX)
         event = data.get("event")
@@ -362,7 +389,7 @@ class SlackHub:
                 await self._show_card(channel, data.get("proposal", {}))
                 return
             if event == "coordinator_mirror":
-                await self._api.post(channel, to_mrkdwn(mirror_text(data)))
+                await self._show_mirror(channel, data)
                 return
         except Exception:  # Slack refused: the session must keep working
             logger.exception("Could not show %s in Slack channel %s", event, channel)

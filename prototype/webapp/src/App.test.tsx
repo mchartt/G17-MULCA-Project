@@ -43,3 +43,11 @@ test("an old invite link (/?code=...) opens the login page and keeps the code", 
   expect(location.search).toBe("?code=ABCDEFGH23");
   expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Join your group's space.");
 });
+
+test("coming back from linking Discord or Slack (/?connected=...) opens the login page, not the landing", () => {
+  history.replaceState(null, "", "/?connected=discord");
+  render(<App />);
+  expect(location.pathname).toBe("/login");
+  expect(location.search).toBe("?connected=discord");
+  expect(screen.queryByRole("link", { name: /Log in or create an account/ })).not.toBeInTheDocument();
+});

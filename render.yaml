@@ -42,6 +42,10 @@ services:
         value: "true"
       - key: MUCA_COORDINATOR_CHECKIN_HOURS
         value: "24"
+      # What changed on the web board, told once a day in linked Discord and
+      # Slack channels (muca_server/cognition/coordination/digest.py).
+      - key: MUCA_COORDINATOR_DIGEST_HOURS
+        value: "24"
       - key: MUCA_COORDINATOR_MODEL
         value: gpt-6.1-sol
       - key: MUCA_SUMMARY_MODEL

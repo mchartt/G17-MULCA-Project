@@ -16,10 +16,7 @@ function go(path: string) {
  * the code is read (account/Home.tsx).
  */
 function redirectInvite() {
-  const query = new URLSearchParams(location.search);
-  // Back from "Connect Discord / Slack" on the profile (?connected= / ?connect_error=,
-  // identity_routes.py): the profile lives under /login, not on the landing.
-  if (location.pathname === "/" && ["code", "connected", "connect_error"].some((key) => query.has(key))) {
+  if (location.pathname === "/" && new URLSearchParams(location.search).has("code")) {
     history.replaceState(null, "", `/login${location.search}`);
   }
   // "/join/<code>", as people type it by hand: the same page, with the code filled in.

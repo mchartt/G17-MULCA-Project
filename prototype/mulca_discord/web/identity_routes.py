@@ -18,7 +18,10 @@ Environment (a missing pair only hides that platform's button):
     SLACK_CLIENT_ID, SLACK_CLIENT_SECRET   (the same Slack app as "Add to Slack")
     CADENCE_PUBLIC_URL   this server's address; the redirect URLs registered with
                          Discord and Slack are <it>/api/me/accounts/<platform>/callback
-    CADENCE_APP_URL      where the browser goes back to (default: this server)
+    CADENCE_APP_URL      where the browser goes back to (default: this server),
+                         unless the sign-in started from another known address of
+                         the app (this server, CADENCE_APP_URL or MULCA_WEB_ALLOWED_ORIGINS):
+                         then it goes back there, where the person is logged in (1/12)
 """
 
 from __future__ import annotations
@@ -76,9 +79,24 @@ def add_identity_routes(app: FastAPI, hub, env: Mapping[str, str] = os.environ, 
     def callback_url(request: Request, platform: str) -> str:
         return f"{public_url(request)}/api/me/accounts/{platform}/callback"
 
-    def back(request: Request, **query: str) -> RedirectResponse:
-        app_url = (env.get("CADENCE_APP_URL") or public_url(request) + "/").rstrip("/") + "/"
-        return RedirectResponse(app_url + "?" + urlencode(query), status_code=302)
+    def app_url(request: Request) -> str:
+        return (env.get("CADENCE_APP_URL") or public_url(request) + "/").rstrip("/") + "/"
+
+    def known_origins(request: Request) -> set[str]:
+        """The addresses the app is served from: the browser may go back to any of them."""
+        found = {public_url(request), app_url(request).rstrip("/")}
+        found.update(o.strip().rstrip("/") for o in env.get("MULCA_WEB_ALLOWED_ORIGINS", "").split(","))
+        return {o for o in found if o}
+
+    # state -> the address the sign-in started from. The login lives in that
+    # address's browser storage, so going back anywhere else shows a logged-out
+    # page. Kept in memory: after a restart the person lands on CADENCE_APP_URL.
+    started_from: dict[str, str] = {}
+
+    def back(request: Request, state: str = "", **query: str) -> RedirectResponse:
+        origin = started_from.pop(state, None) if state else None
+        target = origin + "/" if origin else app_url(request)
+        return RedirectResponse(target + "?" + urlencode(query), status_code=302)
 
     def known(platform: str) -> tuple[str, str]:
         keys = platform_keys(env, platform)
@@ -99,19 +117,24 @@ def add_identity_routes(app: FastAPI, hub, env: Mapping[str, str] = os.environ, 
         user = signed_in(authorization)
         client_id, secret = known(platform)
         state = make_state(secret, user.id, platform)
+        origin = request.headers.get("origin", "").rstrip("/")
+        if origin in known_origins(request):
+            if len(started_from) > 500:  # sign-ins never finished: forget the oldest
+                started_from.pop(next(iter(started_from)))
+            started_from[state] = origin
         return {"url": authorize_url(platform, client_id, callback_url(request, platform), state)}
 
     @app.get("/api/me/accounts/{platform}/callback")
     async def callback(platform: str, request: Request, code: str = "", state: str = "", error: str = ""):
         keys = platform_keys(env, platform)
         if platform not in PLATFORMS or keys is None:
-            return back(request, connect_error="not_set_up")
+            return back(request, state, connect_error="not_set_up")
         if error:
-            return back(request, connect_error="cancelled")
+            return back(request, state, connect_error="cancelled")
         user_id = read_state(keys[1], state, platform)
         user = accounts.user(user_id) if user_id is not None else None
         if not code or user is None:
-            return back(request, connect_error="expired")
+            return back(request, state, connect_error="expired")
         try:
             if exchange is not None:
                 account = await exchange(platform, code, callback_url(request, platform))
@@ -122,7 +145,7 @@ def add_identity_routes(app: FastAPI, hub, env: Mapping[str, str] = os.environ, 
             previous = linked.link(user.id, account)
         except Exception:
             logger.exception("Connect %s: the sign-in did not complete", platform)
-            return back(request, connect_error="failed")
+            return back(request, state, connect_error="failed")
         logger.info("Connect %s: web user %s linked an account", platform, user.id)
         # Every space of the person (and of whoever had this account before) learns it.
         asyncio.create_task(hub.share_accounts(user))
@@ -130,7 +153,7 @@ def add_identity_routes(app: FastAPI, hub, env: Mapping[str, str] = os.environ, 
             previous_user = accounts.user(previous)
             if previous_user is not None:
                 asyncio.create_task(hub.share_accounts(previous_user, removed=account))
-        return back(request, connected=platform)
+        return back(request, state, connected=platform)
 
     @app.post("/api/me/accounts/{platform}/remove")
     async def remove(platform: str, authorization: str = Header(default="")) -> dict:

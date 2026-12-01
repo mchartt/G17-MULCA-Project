@@ -56,6 +56,14 @@ export function LinkedAccountsPanel({ displayName, only }: Props) {
     };
   }, []);
 
+  // Back from the platform's sign-in without finishing it: the browser shows
+  // this page from its back/forward cache, "Opening…" and all. Ready again.
+  useEffect(() => {
+    const onShow = (event: PageTransitionEvent) => event.persisted && setBusy(null);
+    addEventListener("pageshow", onShow);
+    return () => removeEventListener("pageshow", onShow);
+  }, []);
+
   if (!savedAccount()) return null; // a guest has no profile to connect to: the personal code is their way
   const platforms = (only ? [only] : (["discord", "slack"] as Platform[]));
 

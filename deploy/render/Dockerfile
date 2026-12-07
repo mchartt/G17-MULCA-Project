@@ -47,6 +47,7 @@ RUN useradd --system --no-create-home cadence && mkdir -p /data && chown cadence
 # CADENCE_SNAPSHOT_URL set in Render, snapshot.py keeps a copy in Azure Blob
 # Storage and brings it back at the start; without it, the limit stays.
 ENV MUCA_DB_DIR=/data/muca \
+    MUCA_EMBEDDING_MODEL=text-embedding-3-large \
     MUCA_SERVER_HOST=127.0.0.1 \
     MUCA_SERVER_PORT=8000 \
     MUCA_SERVER_URL=ws://127.0.0.1:8000/ \

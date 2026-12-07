@@ -41,8 +41,9 @@ test("Delete space: only after typing the name; every member is sent back to the
   await dialog.getByLabel(/to confirm/).fill("Group delete");
   await confirm.click();
 
-  await expect(ada.getByRole("link", { name: "Open your space" })).toBeVisible();
-  await expect(bruno.getByRole("link", { name: "Open your space" })).toBeVisible();
+  // Both are back at the start, signed in: the nav points to "Your projects".
+  await expect(ada.getByRole("link", { name: "Your projects", exact: true })).toBeVisible();
+  await expect(bruno.getByRole("link", { name: "Your projects", exact: true })).toBeVisible();
   // The invite code no longer opens anything.
   const again = await (await browser.newContext()).newPage();
   await again.goto(`/?code=${code}`);

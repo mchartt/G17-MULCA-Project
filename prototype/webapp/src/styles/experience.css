@@ -81,14 +81,14 @@
 
 .rule { padding: clamp(5rem, 10vw, 8rem) clamp(1.25rem, 5vw, 3rem) 0; }
 .rule__inner { max-width: 60rem; margin: 0 auto; padding: clamp(2.5rem, 6vw, 4.5rem); border-radius: var(--r-card); text-align: center; display: grid; justify-items: center; gap: 1.2rem; color: #F5F5F7;
-  background: radial-gradient(30rem 18rem at 80% 0%, rgba(150, 128, 244, .45), transparent 70%), radial-gradient(26rem 16rem at 10% 100%, rgba(31, 79, 216, .4), transparent 70%), #111318; box-shadow: var(--shadow-lift); }
+  background: radial-gradient(30rem 18rem at 80% 0%, rgba(150, 128, 244, .45), transparent 70%), radial-gradient(26rem 16rem at 10% 100%, rgba(76, 53, 201, .4), transparent 70%), #111318; box-shadow: var(--shadow-lift); }
 .rule__mark { display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--r-card); background: rgba(255, 255, 255, .1); color: #fff; }
 .rule h2 { font-size: clamp(2rem, 4.4vw, 3.4rem); line-height: 1.04; letter-spacing: -0.035em; }
 .rule__list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem 1.6rem; color: #C9CDD6; }
 .rule__list svg { color: #8BE0A6; margin-right: .3rem; }
 
 /* ---------- Login and sign-up ---------- */
-.login-page { background: radial-gradient(50rem 30rem at 90% -10%, rgba(150, 128, 244, .14), transparent 70%), radial-gradient(40rem 26rem at -10% 110%, rgba(31, 79, 216, .08), transparent 70%), var(--canvas); }
+.login-page { background: radial-gradient(50rem 30rem at 90% -10%, rgba(150, 128, 244, .14), transparent 70%), radial-gradient(40rem 26rem at -10% 110%, rgba(76, 53, 201, .08), transparent 70%), var(--canvas); }
 .login-page .auth, .login-page .notice, .login-page .panel-card { box-shadow: var(--shadow-card); border-color: var(--line-s); }
 .auth { border-radius: var(--r-card); }
 .auth__hello { color: var(--ink2); font-size: var(--t-sm); margin-bottom: .2rem; }

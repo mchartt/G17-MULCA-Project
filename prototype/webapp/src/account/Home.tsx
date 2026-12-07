@@ -129,7 +129,8 @@ function ProfileFacts({ user, onEdit }: { user: User; onEdit: () => void }) {
   if (!user.discipline.trim() && user.skills.length === 0 && user.weeklyHours === null) {
     return (
       <button className="me__empty btn btn--link btn--small" onClick={onEdit}>
-        Add what you study and your skills: Cadence uses them to suggest who could take a task.
+        <span className="me__empty-cta">Add what you study and your skills</span>
+        <span className="me__empty-why">Cadence uses them to suggest who could take a task.</span>
       </button>
     );
   }
@@ -193,7 +194,7 @@ export function Home({ user, spaces, disabled, onEnter, onNew, onUser, onLogout 
         <span className="me__avatar" aria-hidden="true">{initials(user.displayName)}</span>
         <div className="me__id">
           <p className="me__name">{user.displayName}</p>
-          <p className="me__email" title={user.email}>{user.email}</p>
+          <p className="me__email sr-only">{user.email}</p>
         </div>
         <ProfileFacts user={user} onEdit={() => setProfile(true)} />
         <div className="me__actions">
@@ -238,7 +239,8 @@ export function Home({ user, spaces, disabled, onEnter, onNew, onUser, onLogout 
           {spaces.length === 0 ? (
             <div className="projects__empty">
               <p className="projects__empty-title">No projects yet.</p>
-              <p className="muted">Start one with New project: you lay the assignment and your notes on the setup desk. Joining a teammate's? Paste their invite code beside it; they find it in the room box of their space.</p>
+              <p className="muted">Start one for your group, or join a teammate's with the invite code they find in their space.</p>
+              <button className="btn btn--soft" onClick={onNew} disabled={disabled}><FontAwesomeIcon icon={faPlus} /> Start your first project</button>
             </div>
           ) : found.length === 0 ? (
             <div className="projects__empty">

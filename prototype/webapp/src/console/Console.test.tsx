@@ -1,6 +1,6 @@
 import { act, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { expect, test, vi } from "vitest";
+import { beforeEach, expect, test, vi } from "vitest";
 
 // No server here: the socket only reports "open" and records what it is asked.
 const asked: unknown[] = [];
@@ -29,15 +29,31 @@ HTMLDialogElement.prototype.close = function () { this.removeAttribute("open"); 
 Element.prototype.scrollIntoView = vi.fn();
 const { Console } = await import("./Console");
 
-test("the console opens chat first: Your profile, Tour and Quick access in the bar, and the panel beside the chat", async () => {
-  render(<Console token="t" onLeave={() => undefined} />);
+// Quick access starts closed (v4.1); most tests open it the way a member who
+// left it open would find it: remembered in this browser.
+beforeEach(() => localStorage.setItem("cadence:quick", "open"));
+
+test("the console opens chat first: Your profile, Tour and Quick access in the bar; Quick access starts closed and remembers", async () => {
+  localStorage.removeItem("cadence:quick");
+  const { unmount } = render(<Console token="t" onLeave={() => undefined} />);
   expect(screen.getByRole("region", { name: "Group chat" })).toBeInTheDocument();
   const bar = screen.getByRole("banner");
   expect(within(bar).getAllByRole("button").map((b) => b.textContent?.trim())).toEqual(["Your profile", "Tour", "Quick access"]);
   const toggle = within(bar).getByRole("button", { name: "Quick access" });
-  expect(toggle).toHaveAttribute("aria-expanded", "true");
-  expect(screen.getByRole("complementary", { name: "Quick access" })).toBeInTheDocument();
+  expect(toggle).toHaveAttribute("aria-expanded", "false");
+  expect(screen.queryByRole("complementary", { name: "Quick access" })).toBeNull();
 
+  // Opened once, it is open the next time the space opens.
+  await userEvent.click(toggle);
+  expect(screen.getByRole("complementary", { name: "Quick access" })).toBeInTheDocument();
+  unmount();
+  render(<Console token="t" onLeave={() => undefined} />);
+  const again = within(screen.getByRole("banner")).getByRole("button", { name: "Quick access" });
+  expect(again).toHaveAttribute("aria-expanded", "true");
+  await check(again);
+});
+
+async function check(toggle: HTMLElement) {
   await userEvent.click(toggle);
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("complementary", { name: "Quick access" })).toBeNull();
@@ -45,7 +61,7 @@ test("the console opens chat first: Your profile, Tour and Quick access in the b
   await userEvent.click(screen.getByRole("button", { name: "Hide quick access" }));
   expect(toggle).toHaveAttribute("aria-expanded", "false");
   expect(toggle).toHaveFocus();
-});
+}
 
 test("Check-in, from Quick access, runs the same command as before", async () => {
   render(<Console token="t" onLeave={() => undefined} />);

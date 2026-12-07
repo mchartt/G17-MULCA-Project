@@ -87,6 +87,8 @@ export function ReflectionPage({ state, today, nameOf, onLoad }: Props) {
   const shown = data && data.week === week ? data : null;
   const messages = shown?.talk.reduce((sum, t) => sum + t.messages, 0) ?? 0;
   const gaps = shown?.added.filter((t) => !t.owner_id || !t.due_date).length ?? 0;
+  // A week with nothing in it yet: one line that says so, not eight empty cards and a 0% ring.
+  const quiet = !!shown && shown.progress.total === 0 && shown.done.length === 0 && shown.decisions.length === 0 && shown.slipped.length === 0 && messages < 5;
 
   return (
     <section className="page reflection-page" aria-label="Reflection" aria-busy={loading}>
@@ -102,7 +104,14 @@ export function ReflectionPage({ state, today, nameOf, onLoad }: Props) {
       {error && <p className="banner banner--warn" role="alert">{error}</p>}
       {!shown && !error && <p className="muted" role="status">Cadence is looking at the week…</p>}
 
-      {shown && (
+      {quiet && (
+        <div className="page-empty">
+          <p className="page-empty__title">Nothing to look back on yet.</p>
+          <p className="muted">The reflection fills in as your group talks, adds tasks and makes decisions: what got done, what slipped, what comes up next.</p>
+        </div>
+      )}
+
+      {shown && !quiet && (
         <>
           <ul className="stats" aria-label="The week in numbers">
             <li className="stat stat--done"><span className="stat__icon" aria-hidden="true"><FontAwesomeIcon icon={faCircleCheck} /></span><span className="stat__value">{shown.done.length}</span><span className="stat__label">tasks done</span></li>

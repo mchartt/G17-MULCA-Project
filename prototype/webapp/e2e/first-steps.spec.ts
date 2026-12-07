@@ -18,8 +18,11 @@ test("first steps, team, language and an edited goal", async ({ browser }) => {
   await ada.getByRole("button", { name: "Create the space" }).click();
   await expect(ada.getByRole("heading", { name: "Group Steps" })).toBeVisible();
 
-  // A new space opens on the chat, with Quick access beside it; the setup starts with the team.
-  await expect(ada.getByRole("button", { name: "Quick access", exact: true })).toHaveAttribute("aria-expanded", "true");
+  // A new space opens on the chat; Quick access starts closed (v4.1) and opens beside it; the setup starts with the team.
+  const quick = ada.getByRole("button", { name: "Quick access", exact: true });
+  await expect(quick).toHaveAttribute("aria-expanded", "false");
+  await quick.click();
+  await expect(quick).toHaveAttribute("aria-expanded", "true");
   await expect(ada.getByRole("complementary", { name: "Quick access" })).toBeVisible();
   const steps = ada.locator(".setup");
   await expect(steps).toContainText("Step 1 of 4");

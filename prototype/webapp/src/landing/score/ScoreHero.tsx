@@ -117,19 +117,20 @@ export function ScoreHero({ children, titleId }: { children: ReactNode; titleId:
       <div className="score__pin">
         <div className="score__copy">{children}</div>
         <div className="score__board">
-          <p className="score__bar" aria-hidden="true"><span className="score__dots"><i /><i /><i /></span> Group project · Plan</p>
+          <div className="score__bar">
+            <span className="score__dots" aria-hidden="true"><i /><i /><i /></span>
+            <span className="score__name">Group project · Plan</span>
+            <span className="score__now" aria-live="polite">{BEATS[beat].title}</span>
+            <span className="score__key" aria-hidden="true">
+              <span className="score__swatch score__swatch--suggested" /> Suggested
+              <span className="score__swatch score__swatch--confirmed" /> Confirmed
+            </span>
+          </div>
           <div className="score__stage" aria-hidden="true">
             {mode === "still" ? <ScoreStill /> : <canvas ref={canvas} className="score__canvas" />}
           </div>
+          <p className="sr-only">{BEATS.map((b) => `${b.title} ${b.text}`).join(" ")}</p>
         </div>
-        <ol className="score__beats" aria-label="How Cadence works, in the picture">
-          {BEATS.map((b, i) => (
-            <li key={b.title} className={i === beat ? "is-on" : i < beat ? "is-past" : undefined} aria-current={i === beat ? "step" : undefined}>
-              <span className="score__n">{i + 1}</span>
-              <span className="score__beat"><strong>{b.title}</strong> {b.text}</span>
-            </li>
-          ))}
-        </ol>
       </div>
     </section>
   );

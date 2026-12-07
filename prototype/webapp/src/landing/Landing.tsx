@@ -193,7 +193,7 @@ function Where({ long = false }: { long?: boolean }) {
       <span className="where__label">{long ? "Add Cadence to the chat your group already uses:" : "Works in"}</span>
       <span className="where__app"><FontAwesomeIcon icon={faDiscord} aria-hidden="true" /> Discord</span>
       <span className="where__app"><FontAwesomeIcon icon={faSlack} aria-hidden="true" /> Slack</span>
-      <span className="where__app"><LogoMark size={16} /> {long ? "or the web app" : "the web app"}</span>
+      <span className="where__app"><LogoMark size={16} /> {long ? "or the web app" : "Web app"}</span>
     </p>
   );
 }
@@ -260,16 +260,6 @@ export function Landing() {
         <p className="score__lead">When someone takes on a task in the chat, Cadence puts it on the group's board as a suggestion. It becomes part of the plan only when someone in the group confirms it.</p>
       </ScoreHero>
 
-      <section id="demo" className="band doodles" aria-labelledby="demo-title">
-        <div className="tryit">
-          <div className="tryit__text">
-            <h2 id="demo-title">Try it: answer Cadence's card.</h2>
-            <p>Pick a situation. Two or three messages arrive, then the card Cadence would post in your group. Confirm, choose, or say “not now”, and see what changes.</p>
-          </div>
-          <LiveDemo />
-        </div>
-      </section>
-
       <section id="how" className="flow" data-scroll aria-labelledby="how-title">
         <header className="flow__head">
           <h2 id="how-title">From a message to a decision, in three steps.</h2>
@@ -293,6 +283,16 @@ export function Landing() {
             </ol>
           </div>
           <div className="flow__stage"><Stage step={active} /></div>
+        </div>
+      </section>
+
+      <section id="demo" className="band doodles" aria-labelledby="demo-title">
+        <div className="tryit">
+          <div className="tryit__text">
+            <h2 id="demo-title">Try it: answer Cadence's card.</h2>
+            <p>Pick a situation. Two or three messages arrive, then the card Cadence would post in your group. Confirm, choose, or say “not now”, and see what changes.</p>
+          </div>
+          <LiveDemo />
         </div>
       </section>
 

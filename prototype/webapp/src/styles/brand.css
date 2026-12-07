@@ -384,24 +384,81 @@
 .score__still-label { font: 500 11px var(--font); fill: var(--brand-text); }
 .score__still-label--strong { font-weight: 650; fill: var(--brand-ink); }
 .score__still-task { font: 650 12.5px var(--font); }
-.score__beats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 2rem; }
-.score__beats li { display: flex; gap: .65rem; font-size: var(--t-sm); line-height: 1.45; color: var(--brand-text); transition: color var(--dur-state) var(--ease); }
-.score__beats strong { color: var(--brand-ink); font-weight: 650; }
-.score__n { flex: none; width: 1.55rem; height: 1.55rem; border-radius: 50%; display: grid; place-items: center; font-size: var(--t-cap); font-weight: 700;
-  color: var(--brand-violet-deep); background: var(--brand-mist); transition: background-color var(--dur-state) var(--ease), color var(--dur-state) var(--ease); }
-.score__beats li.is-on .score__n, .score__beats li.is-past .score__n { background: var(--brand-violet-deep); color: #fff; }
 
 @media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
   .score--loading, .score--live { height: 250vh; }
   .score--loading .score__pin, .score--live .score__pin { position: sticky; top: 0; min-height: 100svh; align-content: center;
     padding-top: calc(52px + 1.25rem); padding-bottom: 1.25rem; }
-  .score--loading .score__stage, .score--live .score__stage { height: min(34rem, calc(100svh - 52px - 17rem)); }
+  .score--loading .score__stage, .score--live .score__stage { height: min(36rem, calc(100svh - 52px - 13rem)); }
 }
 @media (max-width: 760px) {
-  .score__copy, .score__beats { grid-template-columns: minmax(0, 1fr); }
+  .score__copy { grid-template-columns: minmax(0, 1fr); }
   .score__copy h2 { max-width: none; }
   .score__board { margin-inline: calc(clamp(1.25rem, 5vw, 3rem) * -.5); }
-  .score__stage { height: 27rem; }
-  .score__beats { gap: .7rem; }
-}
+  .score__stage { height: 22rem; }
+  }
 @media (prefers-reduced-motion: reduce) { .score__canvas { transition: none; } }
+
+/* ---------- v4.1 (07/12): page flow and phones ---------- */
+/* The board's bar: its name, what is happening now, and the key to read it. */
+.score__bar { flex-wrap: wrap; row-gap: .3rem; }
+.score__name { margin-right: auto; }
+.score__now { color: var(--brand-violet-deep); font-weight: 650; }
+.score__key { display: inline-flex; align-items: center; gap: .35rem; margin-left: 1rem; font-weight: 500; color: var(--brand-text); }
+.score__swatch { width: 1.4rem; height: .8rem; border-radius: 3px; }
+.score__swatch--suggested { background: #fff; border: 1.5px dashed var(--brand-violet); }
+.score__swatch--confirmed { margin-left: .5rem; background: #E4DEFF; border: 1px solid rgba(108, 92, 231, .35); }
+/* The setup guide sits on the plain page, not on a second lavender band right after the demo's. */
+.landing .band--plain { background: transparent; }
+.landing .band--plain::before, .landing .band--plain::after { display: none; }
+
+@media (max-width: 760px) {
+  .score__bar { padding: .55rem .8rem; }
+  .score__name { flex-basis: 100%; }
+  .score__now { margin-right: auto; }
+  .score__key { margin-left: 0; }
+  /* Hero: one row of places it works. */
+  .where { gap: .4rem; }
+  .where__label { flex-basis: auto; }
+  .where { font-size: var(--t-xs); gap: .35rem; }
+  .where__app { min-height: 2.1rem; padding: 0 .55rem; gap: .3rem; }
+  /* How it works: reading size, not display size. */
+  .landing .flow__step h3 { font-size: 1.45rem; }
+  .landing .flow__step > p:not(.flow__kicker) { font-size: 1rem; line-height: 1.5; }
+  .landing .flow__step .bullets li { font-size: .95rem; }
+  /* Setup: a compact numbered list instead of four tall cards. */
+  .landing .guide ol { gap: .6rem; }
+  .landing .guide li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); column-gap: .8rem; padding: .9rem 1rem; }
+  .landing .guide li > * { grid-column: 2; }
+  .landing .guide li .guide__n { grid-column: 1; grid-row: 1 / span 2; margin: 0; }
+  .landing .guide h3 { margin-top: 0; }
+  /* The closing panel: the promises read as a list. */
+  .landing .rule__list { display: grid; gap: .55rem; justify-items: start; text-align: left; }
+  .landing .rule__list li { display: flex; gap: .55rem; }
+  .landing .rule__list svg { margin-top: .3rem; flex: none; }
+}
+
+/* ---------- The nav: a floating, semi-transparent bar ----------
+   Asked for by the team (07/12): it floats a little below the top edge, lets
+   the page show through, and keeps its text readable over photos and doodles
+   (white at 78% plus blur; the text is deep violet, 11:1 on the worst case). */
+.landing .nav--light, .login-page .nav--light {
+  inset: .65rem 0 auto 0; margin-inline: auto; width: min(76rem, calc(100% - 1.3rem)); height: 54px;
+  padding: 0 .5rem 0 1rem; border-radius: 14px;
+  background: rgba(255, 255, 255, .78); border: 1px solid rgba(233, 229, 255, .95);
+  -webkit-backdrop-filter: blur(16px) saturate(160%); backdrop-filter: blur(16px) saturate(160%);
+  box-shadow: 0 1px 2px rgba(42, 32, 102, .05), 0 10px 30px -12px rgba(42, 32, 102, .22);
+  transition: background-color var(--dur-state) var(--ease), box-shadow var(--dur-state) var(--ease); }
+.landing .nav nav, .login-page .nav nav { gap: .25rem; }
+.landing .nav__opt, .login-page .nav__opt { display: inline-flex; align-items: center; min-height: 36px; padding: 0 .8rem; border-radius: 9px; color: var(--brand-ink) !important; font-weight: 500;
+  transition: background-color var(--dur-tap) var(--ease); }
+.landing .nav__opt:hover, .login-page .nav__opt:hover { background: rgba(233, 229, 255, .8); }
+.landing .nav__cta, .login-page .nav__cta { margin-left: .35rem; min-height: 38px; display: inline-flex; align-items: center; border-radius: 9px; font-weight: 600; }
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .landing .nav--light, .login-page .nav--light { background: rgba(255, 255, 255, .96); }
+}
+@media (max-width: 760px) {
+  .landing .nav--light, .login-page .nav--light { inset: .5rem 0 auto 0; width: calc(100% - 1rem); height: 56px; padding: 0 .4rem 0 .85rem; }
+  .landing .nav__cta, .login-page .nav__cta { min-height: 44px; }
+  .landing .nav__opt, .login-page .nav__opt { display: none; }
+}

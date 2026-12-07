@@ -1,9 +1,11 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Logo, LogoMark } from "../brand/Logo";
 import { saveDraftBrief } from "../lib/brief";
 import { faArrowUp, faCheck } from "../lib/icons";
 import { LiveDemo } from "./LiveDemo";
+import { FilmLoop } from "./FilmLoop";
+import { ScoreHero } from "./score/ScoreHero";
 import { Nav } from "./Nav";
 
 // The little chat of "How it works": two messages, then the card Cadence posts (CS5).
@@ -35,9 +37,8 @@ const STORY = [
 ];
 
 /**
- * The three needs the tutor named on 18/11, as the three cards the hero photo
- * becomes. Each caption says what its picture shows (Matteo's photos, 19/11):
- * someone stuck alone at the laptop, a sprint board, three people arguing it out.
+ * The three needs the tutor named on 18/11. v4: no stock photos; each need is
+ * one bar of the score, with the pencil note Cadence would write in it.
  */
 const NEEDS = [
   {
@@ -45,21 +46,18 @@ const NEEDS = [
     need: "Dependency",
     title: "The dashboard waits on the API",
     line: "Stuck until the API is ready. Cadence flags it before the deadline.",
-    img: { src: "/brand/stuck-alone.webp", width: 1182, height: 1150, position: "50% 35%" },
   },
   {
     label: "Who does what",
     need: "Ownership",
     title: "Write the user test plan",
     line: "It sits in To Do with no name on it. Sara could own it, by 27 Nov.",
-    img: { src: "/brand/sprint-board.webp", width: 1182, height: 1150, position: "45% 45%" },
   },
   {
     label: "What was decided",
     need: "Decision",
     title: "Think-aloud or SUS?",
     line: "The same two options, argued again. Close it with one click and keep the reasons.",
-    img: { src: "/brand/decision-talk.webp", width: 1180, height: 1150, position: "50% 35%" },
   },
 ];
 
@@ -141,7 +139,7 @@ function Stage({ step }: { step: number }) {
     <div className="stage" data-step={step} aria-hidden="true">
       <div className="stage__window">
         <div className="stage__bar"><i /><i /><i /><span>AUI group 17 · Group chat</span></div>
-        <div className="stage__body doodles">
+        <div className="stage__body">
           {CHAT.map((m, i) => (
             <div key={m.who} className="stage__msg" style={{ ["--d" as string]: `${i * 120}ms` }}>
               <span className="avatar avatar--small" style={{ background: m.color }}>{m.who[0]}</span>
@@ -149,7 +147,7 @@ function Stage({ step }: { step: number }) {
             </div>
           ))}
           <div className="stage__card">
-            <p className="stage__from"><LogoMark size={18} /> Cadence <em>Ownership</em></p>
+            <p className="stage__from"><LogoMark size={16} /> Cadence <em>Ownership</em></p>
             <p className="stage__title">Write the user test plan</p>
             <p className="stage__why">Nobody took this task yet. Sara could own it, by Fri 27 Nov.</p>
             <div className="stage__buttons"><b>Confirm</b><span>Change</span><span>Not now</span></div>
@@ -189,52 +187,44 @@ function PromptBar() {
   );
 }
 
-/**
- * The opening, in the manner of a scroll film: the group's photo fills the
- * screen with the headline; scrolling, it shrinks into the middle card of
- * three, one per coordination need. Small screens and reduced motion get the
- * same content stacked, without pinning (brand.css).
- */
-function Reel() {
+/** The opening's words: they sit over the score (score/ScoreHero.tsx). */
+function HeroCopy() {
   return (
-    <section className="reel" data-pin aria-labelledby="hero-title">
-      <div className="reel__pin">
-        <div className="reel__photo" aria-hidden="true">
-          <img src="/brand/group-at-laptop.webp" width={1672} height={941} alt="" decoding="async" fetchPriority="high" />
-        </div>
-        <div className="reel__intro">
-          <div className="reel__copy">
-            <h1 id="hero-title">Your group talks. Cadence keeps it moving.</h1>
-            <p className="reel__lead">
-              Cadence reads your group chat, notices when something needs coordinating, and suggests a next step. Your group decides.
-            </p>
-            <PromptBar />
-            <div className="reel__actions">
-              <a className="btn btn--glass btn--large" href="#demo">Try the demo</a>
-              <span className="reel__where">In the browser, and in Slack or Discord where the bot is installed.</span>
-            </div>
-          </div>
-        </div>
-        <header className="reel__after">
-          <h2 id="needs-title">Three things that slow every group down.</h2>
-          <p>Cadence notices them in the chat and suggests the next step, with its reason.</p>
-        </header>
-        <ul className="reel__row" aria-labelledby="needs-title">
-          {NEEDS.map((n, i) => (
-            <li key={n.need} className={`reel__card${i === 1 ? " reel__card--main" : ""}`} style={{ ["--k" as string]: i - 1 } as CSSProperties}>
-              <div className="reel__media">
-                <img className="reel__img" src={n.img.src} style={{ objectPosition: n.img.position }} width={n.img.width} height={n.img.height} alt="" loading={i === 1 ? "eager" : "lazy"} decoding="async" />
-                <h3 className="reel__label">{n.label}</h3>
-              </div>
-              <div className="reel__chip">
-                <p className="reel__from"><LogoMark size={16} /> Cadence <em>{n.need}</em></p>
-                <p className="reel__title">{n.title}</p>
-                <p className="reel__line">{n.line}</p>
-              </div>
-            </li>
-          ))}
-        </ul>
+    <>
+      <p className="hero-kicker">Group coordinator · for student project teams</p>
+      <h1 id="hero-title">Your group talks. <em>Cadence keeps it moving.</em></h1>
+      <p className="hero-lead">
+        Cadence reads your group chat, notices when something needs coordinating, and suggests a next step. Your group decides.
+      </p>
+      <PromptBar />
+      <div className="hero-actions">
+        <a className="btn btn--soft btn--large" href="#demo">Try the demo</a>
+        <span className="hero-where">In the browser, and in Slack or Discord where the bot is installed.</span>
       </div>
+    </>
+  );
+}
+
+/** The three needs: three bars of one score, each with Cadence's pencil note. */
+function Needs() {
+  return (
+    <section className="needs3" aria-labelledby="needs-title">
+      <header className="needs3__head">
+        <h2 id="needs-title">Three things that slow every group down.</h2>
+        <p>Cadence notices them in the chat and suggests the next step, with its reason.</p>
+      </header>
+      <ol className="needs3__bars">
+        {NEEDS.map((n, i) => (
+          <li key={n.need} className="needs3__bar">
+            <p className="needs3__n"><span>{String(i + 1).padStart(2, "0")}</span> {n.label}</p>
+            <div className="needs3__note">
+              <p className="needs3__from"><LogoMark size={14} /> Cadence <em>{n.need}</em></p>
+              <h3 className="needs3__title">{n.title}</h3>
+              <p className="needs3__line">{n.line}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }
@@ -247,10 +237,11 @@ export function Landing() {
 
   return (
     <div className="landing" id="top" ref={page}>
-      <div className="progress" aria-hidden="true" />
       <Nav />
 
-      <Reel />
+      <ScoreHero><HeroCopy /></ScoreHero>
+
+      <Needs />
 
       <section id="demo" className="band doodles" aria-labelledby="demo-title">
         <div className="tryit">
@@ -289,7 +280,7 @@ export function Landing() {
         </div>
       </section>
 
-      <section className="band doodles" aria-labelledby="guide-title">
+      <section className="band band--plain" aria-labelledby="guide-title">
         <div className="guide">
           <h2 id="guide-title">Set up in two minutes. Then just talk.</h2>
           <ol>
@@ -305,9 +296,10 @@ export function Landing() {
       </section>
 
       <section className="rule" aria-labelledby="rule-title">
+        <FilmLoop />
         <div className="rule__inner">
-          <span className="rule__mark" aria-hidden="true"><LogoMark size={28} /></span>
-          <h2 id="rule-title">Cadence proposes.<br />Your group decides.</h2>
+          <span className="rule__mark" aria-hidden="true"><LogoMark size={30} /></span>
+          <h2 id="rule-title">Cadence proposes in pencil.<br /><em>Your group decides in ink.</em></h2>
           <ul className="rule__list">{RULES.map((r) => <li key={r}><FontAwesomeIcon icon={faCheck} /> {r}</li>)}</ul>
           <div className="rule__actions">
             <a className="btn btn--primary btn--large" href="/login">Get started</a>
@@ -317,9 +309,9 @@ export function Landing() {
       </section>
 
       <footer className="foot">
-        <Logo size={22} />
+        <Logo size={20} />
         <p>Cadence is the Group Coordinator prototype of group 17, Advanced User Interfaces 2026–27, Politecnico di Milano.</p>
-        <p><a href="/preview/connections">Previews of what comes next</a>, with sample data. Icons by Font Awesome Free (CC BY 4.0).</p>
+        <p><a href="/preview/connections">Previews of what comes next</a>, with sample data. Icons by Font Awesome Free (CC BY 4.0). Type: Schibsted Grotesk, Newsreader, JetBrains Mono (SIL OFL).</p>
       </footer>
     </div>
   );

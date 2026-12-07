@@ -1,12 +1,15 @@
-/* Cadence design tokens, v3 (16/11): the Quorum design system by Francesco.
-   Source: quorum-design-system.html v1.0. Names and values are Quorum's.
+/* Cadence design tokens, v4 (07/12/2026). Direction: docs/redesign/direction.md.
+
+   Colours are the team's, unchanged: Quorum by Francesco (16/11) in the app,
+   Matteo's brand violets on the public pages (brand.css). v4 changes the
+   type, the shapes, the elevation and adds motion tokens; it removes the
+   glass, the glows and the doodle wallpaper that sat on top of them.
 
    The one rule of Quorum: "The agent proposes; the team decides."
      - Harbor (blue)  = a person acts or commits. Solid.
      - Iris (violet)  = the agent speaks or proposes. Dashed ("ghost") until
                         the team confirms, then it becomes solid and neutral.
-   Contrast on --surface: --ink 17.6:1, --ink2 7.6:1, --ink3 5.0:1,
-   --act 6.6:1, --ag-fg 7.5:1, --ok 5.1:1, --wn 5.6:1, --er 5.3:1. */
+   Contrast pairs are recomputed by docs/redesign/contrast.mjs. */
 :root {
   /* Neutral */
   --canvas: #F6F7F9;          /* page and console background */
@@ -42,30 +45,54 @@
   /* Members: five colours that stay apart for colour-blind readers. */
   --m1: #B84E00; --m2: #0072B2; --m3: #00785A; --m4: #A8477F; --m5: #7A5F00;
 
-  --font: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, sans-serif;
+  /* Type (v4): Schibsted Grotesk for the interface, Newsreader for display
+     (public pages and page titles only), JetBrains Mono for codes, dates, counts. */
+  --font: "Schibsted Grotesk Variable", "Schibsted Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --display: "Newsreader Variable", "Newsreader", "Iowan Old Style", Georgia, serif;
   --mono: "JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace;
 
-  /* Type scale (Quorum): caption 12, body-sm 13, body 14, body-lg 16,
-     h3 20, h2 24, h1 32, display 40. The landing hero goes larger. */
+  /* Type scale: caption 12, body-sm 13, body 14, body-lg 16, h3 20, h2 24, display. */
   --t-cap: 0.75rem;
   --t-xs: 0.8125rem;
   --t-sm: 0.875rem;
   --t-base: 1rem;
   --t-md: 1.25rem;
   --t-lg: 1.5rem;
-  --t-xl: clamp(2rem, 3.2vw, 2.5rem);
-  --t-hero: clamp(2.6rem, 6.2vw, 5.2rem);
+  --t-xl: clamp(2rem, 3.4vw, 2.75rem);
+  --t-hero: clamp(3rem, 7vw, 6.4rem);
+  --tracking-tight: -0.022em;
+  --tracking-display: -0.025em;
+  --tracking-caps: 0.08em;
 
-  --r-sm: 6px;                /* tags, code */
-  --r-field: 10px;            /* buttons, fields, rows */
-  --r-card: 14px;             /* cards, panels */
-  --r-dialog: 20px;
-  --r-pill: 999px;            /* chips, avatars */
+  /* Shape (v4): tighter corners; pills only for avatars, counters and the room code. */
+  --r-sm: 4px;                /* tags, code */
+  --r-field: 7px;             /* buttons, fields, rows */
+  --r-card: 10px;             /* cards, panels */
+  --r-dialog: 14px;
+  --r-pill: 999px;            /* avatars */
 
+  /* Elevation (v4): low and neutral, never tinted. */
   --shadow-soft: 0 1px 2px rgba(21, 24, 30, 0.05);
-  --shadow-float: 0 16px 40px rgba(21, 24, 30, 0.18);
+  --shadow-card: 0 1px 2px rgba(21, 24, 30, 0.04), 0 4px 12px -4px rgba(21, 24, 30, 0.08);
+  --shadow-float: 0 1px 2px rgba(21, 24, 30, 0.06), 0 18px 40px -12px rgba(21, 24, 30, 0.24);
 
-  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Spacing: a 4px grid. */
+  --s-1: 0.25rem; --s-2: 0.5rem; --s-3: 0.75rem; --s-4: 1rem; --s-5: 1.5rem;
+  --s-6: 2rem; --s-7: 3rem; --s-8: 4.5rem; --s-9: 7rem;
+
+  /* Motion (v4). App: short and settling. Landing: longer, narrative. */
+  --dur-tap: 110ms;           /* press, hover */
+  --dur-state: 180ms;         /* checked, selected, opened */
+  --dur-enter: 280ms;         /* a card, a toast, a dialog arrives */
+  --dur-ink: 520ms;           /* a ghost becomes solid: a proposal is confirmed */
+  --dur-story: 900ms;         /* landing only */
+  --beat: 60ms;               /* stagger between items */
+  --ease: cubic-bezier(0.2, 0.7, 0.1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.25, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --spring: cubic-bezier(0.2, 0.9, 0.25, 1.05);
   --slow: 700ms;
+
   --focus: 2px solid var(--act);
+  --ring: 0 0 0 3px rgba(31, 79, 216, 0.18);     /* focus halo of fields */
 }

@@ -45,7 +45,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 
 
 /* ---------- Nav (glass) ---------- */
-.nav { position: fixed; inset: 0 0 auto 0; z-index: 40; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(1rem, 4vw, 2.5rem); background: rgba(22, 22, 23, .55); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); color: #f5f5f7; transition: background-color 400ms var(--ease), color 400ms var(--ease); }
+.nav { position: fixed; inset: 0 0 auto 0; z-index: 40; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 clamp(1rem, 4vw, 2.5rem); background: rgba(22, 22, 23, .96); color: #f5f5f7; transition: background-color 400ms var(--ease), color 400ms var(--ease); }
 .nav--light { background: rgba(255, 255, 255, .72); color: var(--ink); box-shadow: 0 1px 0 var(--line-s); }
 .nav a { color: inherit; text-decoration: none; font-size: var(--t-xs); }
 .nav nav { display: flex; align-items: center; gap: 1.6rem; }
@@ -69,7 +69,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .needs h2, .how h2 { font-size: var(--t-xl); line-height: 1.1; }
 .needs ul, .how ol { list-style: none; padding: 0; margin-top: 2rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
 .needs li { padding: 1.6rem; border-radius: var(--r-dialog); background: var(--canvas); }
-.needs__icon { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: 12px; background: var(--surface); color: var(--act); box-shadow: var(--shadow-soft); }
+.needs__icon { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--r-field); background: var(--surface); color: var(--act); box-shadow: var(--shadow-soft); }
 .needs h3, .how h3 { margin-top: 1rem; font-size: var(--t-md); line-height: 1.2; }
 .needs p, .how p { margin-top: .4rem; color: var(--ink2); }
 .how li { padding-top: 1rem; border-top: 2px solid var(--line-s); }
@@ -81,7 +81,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
   .needs ul, .how ol { grid-template-columns: 1fr; }
 }
 .entry { max-width: 68rem; margin: 0 auto; padding: clamp(5rem, 12vw, 9rem) clamp(1.25rem, 5vw, 3rem) 0; }
-.bento__icon { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 14px; background: var(--surface); color: var(--act); box-shadow: var(--shadow-soft); font-size: 1.05rem; }
+.bento__icon { display: inline-grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: var(--r-card); background: var(--surface); color: var(--act); box-shadow: var(--shadow-soft); font-size: 1.05rem; }
 .foot { max-width: 76rem; margin: 6rem auto 0; padding: 2rem clamp(1.25rem, 5vw, 3rem) 3rem; color: var(--ink2); font-size: var(--t-xs); border-top: 1px solid var(--line-s); display: grid; gap: .3rem; }
 
 /* ---------- Entry ---------- */
@@ -96,7 +96,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .notice h2, .notice h3 { font-size: var(--t-md); }
 .notice ul { list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: .75rem; }
 .notice li { display: flex; gap: .8rem; align-items: flex-start; color: var(--ink); }
-.notice__icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 10px; background: var(--surface); color: var(--ag-solid); font-size: .82rem; flex: none; }
+.notice__icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: var(--r-field); background: var(--surface); color: var(--ag-solid); font-size: .82rem; flex: none; }
 .check { display: flex; gap: .65rem; align-items: center; margin-top: 1.4rem; font-weight: 500; cursor: pointer; }
 .check input { width: 1.25rem; height: 1.25rem; accent-color: var(--act); }
 .form { display: grid; gap: .45rem; align-content: start; }
@@ -104,7 +104,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .form h3 { font-size: var(--t-md); margin-bottom: .6rem; }
 .form label { font-weight: 500; font-size: var(--t-xs); color: var(--ink2); margin-top: .5rem; }
 .form input, .form textarea { border: 1px solid var(--line); border-radius: var(--r-field); padding: .5rem .75rem; background: var(--surface); width: 100%; transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease); }
-.form input:focus, .form textarea:focus { outline: none; border-color: var(--act); box-shadow: 0 0 0 3px rgba(31, 79, 216, .18); }
+.form input:focus, .form textarea:focus { outline: none; border-color: var(--act); box-shadow: var(--ring); }
 .form textarea { resize: vertical; }
 .form .btn { margin-top: 1rem; justify-self: start; }
 .form__error { color: var(--er); font-size: var(--t-xs); }
@@ -146,8 +146,8 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .card__evidence li { padding-left: .7rem; border-left: 3px solid var(--ag-ln); }
 .card__speaker { font-weight: 600; margin-right: .3rem; }
 /* What kind of help a proactive card is (Ownership, Dependency, Decision), and an inferred, unconfirmed one. */
-.card__need { margin-left: auto; font-size: var(--t-xs); font-weight: 500; color: var(--ag-fg); border: 1px solid var(--ag-ln); border-radius: 999px; padding: 0 .55rem; line-height: 1.35rem; }
-.card__tentative { font-size: var(--t-xs); font-weight: 500; color: var(--ink2); border: 1px dashed var(--line-x); border-radius: 999px; padding: 0 .55rem; line-height: 1.35rem; }
+.card__need { margin-left: auto; font-size: var(--t-xs); font-weight: 500; color: var(--ag-fg); border: 1px solid var(--ag-ln); border-radius: var(--r-card); padding: 0 .55rem; line-height: 1.35rem; }
+.card__tentative { font-size: var(--t-xs); font-weight: 500; color: var(--ink2); border: 1px dashed var(--line-x); border-radius: var(--r-card); padding: 0 .55rem; line-height: 1.35rem; }
 .card__ways { padding-left: 1.1rem; display: grid; gap: .2rem; }
 .card__ask { margin-top: .75rem; color: var(--ink); }
 
@@ -189,7 +189,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .composer { display: flex; gap: .6rem; align-items: flex-end; margin: 0 1.5rem 1.5rem; padding: .4rem .4rem .4rem .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .composer textarea { flex: 1; resize: none; border: none; padding: .55rem 0; background: transparent; }
 .composer textarea:focus { outline: none; }
-.composer:focus-within { border-color: var(--act); box-shadow: 0 0 0 3px rgba(31, 79, 216, .18); }
+.composer:focus-within { border-color: var(--act); box-shadow: var(--ring); }
 /* Quorum overline: small mono capitals over a section. */
 .tasks, .decisions { list-style: none; padding: 0; display: grid; gap: .75rem; }
 .tasks li { display: grid; grid-template-columns: auto 1fr; column-gap: .55rem; align-items: center; }
@@ -232,7 +232,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .tag--on { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-ln); }
 
 .preview { min-height: 100vh; background: var(--canvas); }
-.preview__bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; padding: .6rem clamp(1rem, 4vw, 2.5rem); background: rgba(246, 247, 249, .85); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); box-shadow: 0 1px 0 var(--line-s); }
+.preview__bar { position: sticky; top: 0; z-index: 30; display: flex; align-items: center; gap: 1.2rem; flex-wrap: wrap; padding: .6rem clamp(1rem, 4vw, 2.5rem); background: var(--canvas); box-shadow: 0 1px 0 var(--line-s); }
 .preview__bar .btn--link { font-weight: 600; color: var(--ink); text-decoration: none; }
 .preview__bar nav { display: flex; gap: .3rem; flex-wrap: wrap; margin-right: auto; }
 .preview__bar nav a { padding: .4rem .9rem; border-radius: var(--r-pill); font-size: var(--t-xs); font-weight: 500; color: var(--ink2); text-decoration: none; }
@@ -334,11 +334,11 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .form .auth__tab { margin-top: 0; justify-self: stretch; }
 .form__ok { color: var(--act-h); font-size: var(--t-xs); }
 .form--invited { border-color: var(--act); box-shadow: 0 0 0 1px var(--act); }
-.side__command { display: block; margin: .5rem 0; padding: .55rem .7rem; border-radius: 10px; background: var(--canvas); font-size: var(--t-xs); overflow-wrap: anywhere; user-select: all; }
+.side__command { display: block; margin: .5rem 0; padding: .55rem .7rem; border-radius: var(--r-field); background: var(--canvas); font-size: var(--t-xs); overflow-wrap: anywhere; user-select: all; }
 .catchup { display: grid; gap: 1rem; }
 .catchup h3 { font-size: var(--t-sm); margin-bottom: .4rem; }
 .catchup ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
-.catchup__decisions li { padding: .7rem .9rem; border-radius: 14px; background: var(--ag-bg); }
+.catchup__decisions li { padding: .7rem .9rem; border-radius: var(--r-card); background: var(--ag-bg); }
 .catchup__messages li { padding: .1rem 0; overflow-wrap: anywhere; }
 .catchup__messages { max-height: 16rem; overflow-y: auto; }
 /* The "I agree" box inside a form: a small box next to its sentence, not a full-width field. */
@@ -393,7 +393,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 
 /* The plan's own pages (dialogs): planning rows, the task register, day by day, milestones. */
 .field-select, .rows input, .addrow input, .register input[type="date"] { font: inherit; font-size: var(--t-xs); min-height: 2rem; padding: 0 .55rem; border: 1px solid var(--line); border-radius: var(--r-field); background: var(--surface); color: var(--ink); min-width: 0; }
-.field-select:focus-visible, .rows input:focus, .addrow input:focus, .register input:focus { outline: none; border-color: var(--act); box-shadow: 0 0 0 3px rgba(31, 79, 216, .18); }
+.field-select:focus-visible, .rows input:focus, .addrow input:focus, .register input:focus { outline: none; border-color: var(--act); box-shadow: var(--ring); }
 .rows { list-style: none; margin: .4rem 0 .2rem; padding: 0; display: grid; gap: .45rem; }
 .rows li { display: grid; grid-template-columns: minmax(0, 1fr) 10.5rem 9rem auto; gap: .4rem; align-items: center; }
 .form .rows input { width: 100%; padding: 0 .55rem; }
@@ -435,7 +435,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 
 /* Skills as tags; the assignment box stays a readable size; the upload row. */
 .tags { display: flex; flex-wrap: wrap; gap: .35rem; align-items: center; padding: .35rem .5rem; border: 1px solid var(--line); border-radius: var(--r-field); background: var(--surface); }
-.tags:focus-within { border-color: var(--act); box-shadow: 0 0 0 3px rgba(31, 79, 216, .18); }
+.tags:focus-within { border-color: var(--act); box-shadow: var(--ring); }
 .form .tags input { flex: 1; min-width: 8rem; width: auto; border: 0; padding: .2rem .25rem; box-shadow: none; }
 .form .tags input:focus { box-shadow: none; }
 .tags__tag { display: inline-flex; align-items: center; gap: .3rem; height: 1.6rem; padding: 0 .3rem 0 .6rem; border-radius: var(--r-pill); background: var(--act-s); color: var(--act); font-size: var(--t-xs); font-weight: 500; }

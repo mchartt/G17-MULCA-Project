@@ -113,7 +113,7 @@
 .search { position: relative; display: flex; align-items: center; width: min(20rem, 100%); }
 .search > svg { position: absolute; left: .8rem; color: var(--ink3); font-size: .8rem; pointer-events: none; }
 .search input { width: 100%; min-height: 2.3rem; padding: .3rem 2.1rem; border-radius: var(--r-pill); border: 1px solid var(--line-s); background: var(--canvas); font: inherit; font-size: var(--t-sm); }
-.search input:focus { outline: none; background: var(--surface); border-color: var(--act); box-shadow: 0 0 0 3px rgba(31, 79, 216, .18); }
+.search input:focus { outline: none; background: var(--surface); border-color: var(--act); box-shadow: var(--ring); }
 .search input::-webkit-search-cancel-button { display: none; }
 .search__clear { position: absolute; right: .35rem; width: 1.6rem; height: 1.6rem; border: 0; border-radius: 50%; background: var(--inset); color: var(--ink2); display: grid; place-items: center; cursor: pointer; font-size: .7rem; }
 .decision-list { list-style: none; padding: 0; margin: 0; border-radius: var(--r-dialog); background: var(--surface); border: 1px solid var(--line-s); overflow: hidden; }
@@ -185,7 +185,7 @@
 /* Reflection colour (20/11): each number wears the colour of what it counts, as a small icon chip;
    the text stays in ink, so colour is never the only cue. */
 .stat { position: relative; display: grid; align-content: start; gap: .1rem; }
-.stat__icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: 10px; margin-bottom: .35rem; font-size: .85rem; }
+.stat__icon { display: inline-grid; place-items: center; width: 1.9rem; height: 1.9rem; border-radius: var(--r-field); margin-bottom: .35rem; font-size: .85rem; }
 .stat--done .stat__icon { color: var(--ok); background: var(--ok-bg); }
 .stat--decided .stat__icon { color: var(--act); background: var(--act-s); }
 .stat--slipped .stat__icon { color: var(--ink3); background: var(--subtle); }

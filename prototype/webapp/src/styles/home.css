@@ -28,7 +28,7 @@
 .entry--signin .auth { margin-top: .2rem; }
 .brandpanel { display: grid; gap: 1rem; min-width: 0; align-content: center; }
 .brandpanel img { aspect-ratio: 16 / 9; max-height: min(30vh, 17rem); }
-.brandpanel .notice { margin-top: 0; max-width: none; padding: 1.3rem 1.5rem; border-radius: 22px; border: 1px solid var(--brand-glass-line); }
+.brandpanel .notice { margin-top: 0; max-width: none; padding: 1.3rem 1.5rem; border-radius: var(--r-card); border: 1px solid var(--brand-glass-line); }
 .brandpanel .notice h2 { font-size: var(--t-base); }
 .brandpanel .notice ul { margin-top: .8rem; gap: .6rem; }
 .brandpanel .notice li { font-size: var(--t-sm); line-height: 1.45; }
@@ -41,12 +41,11 @@
 /* ---------- Home: a slim strip with you, then your projects across the whole width ---------- */
 .home { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: .9rem; }
 .me, .projects {
-  min-height: 0; border: 1px solid var(--brand-glass-line); background: rgba(255, 255, 255, .8);
-  -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); box-shadow: inset 0 1px 0 #fff, var(--brand-shadow);
+  min-height: 0; border: 1px solid var(--brand-glass-line); background: rgba(255, 255, 255, .8); box-shadow: inset 0 1px 0 #fff, var(--brand-shadow);
 }
 
 /* You, in one line: who is logged in, what Cadence knows about you, and the account's three doors. */
-.me { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; padding: .7rem .9rem .7rem .8rem; border-radius: 22px; }
+.me { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem 1rem; padding: .7rem .9rem .7rem .8rem; border-radius: var(--r-card); }
 .me__avatar { display: grid; place-items: center; width: 2.6rem; height: 2.6rem; flex: none; border-radius: 50%; background: var(--brand-violet); color: #fff; font-weight: 700; font-size: var(--t-sm); letter-spacing: .02em; }
 .me__id { min-width: 0; max-width: 16rem; }
 .me__name { font-weight: 700; color: var(--brand-night); line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -59,7 +58,7 @@
 .me__actions { margin-left: auto; display: flex; align-items: center; gap: .3rem 1rem; flex-wrap: wrap; }
 
 /* Your projects: the title with the two ways to start beside it, then the tiles that fit, then the pages. */
-.projects { display: flex; flex-direction: column; gap: .9rem; padding: 1.2rem 1.3rem 1rem; border-radius: 26px; }
+.projects { display: flex; flex-direction: column; gap: .9rem; padding: 1.2rem 1.3rem 1rem; border-radius: var(--r-card); }
 .projects__head { display: flex; align-items: center; flex-wrap: wrap; gap: .7rem 1rem; }
 .projects__head h1 { margin-right: auto; font-size: clamp(1.5rem, 2.3vw, 1.9rem); line-height: 1.1; }
 .projects__count { display: inline-grid; place-items: center; min-width: 1.8rem; height: 1.8rem; margin-left: .35rem; padding: 0 .5rem; vertical-align: .2em; border-radius: var(--r-pill); background: var(--brand-mist); color: var(--brand-violet-ink); font-size: var(--t-xs); letter-spacing: 0; }
@@ -71,12 +70,12 @@
 /* Join with a code, "or", New project: one group, so starting is always in the same place. */
 .projects__start { display: flex; align-items: center; gap: .6rem; }
 .projects__or { font-size: var(--t-xs); color: var(--ink3); }
-.joinbar { position: relative; display: flex; align-items: center; gap: .35rem; padding: .25rem; border-radius: 14px; background: var(--canvas); border: 1px solid var(--line-s); }
-.joinbar input { width: 9.5rem; min-height: 2.2rem; padding: .3rem .7rem; border: 1px solid transparent; border-radius: 10px; background: transparent; text-transform: uppercase; font-size: var(--t-sm); }
+.joinbar { position: relative; display: flex; align-items: center; gap: .35rem; padding: .25rem; border-radius: var(--r-card); background: var(--canvas); border: 1px solid var(--line-s); }
+.joinbar input { width: 9.5rem; min-height: 2.2rem; padding: .3rem .7rem; border: 1px solid transparent; border-radius: var(--r-field); background: transparent; text-transform: uppercase; font-size: var(--t-sm); }
 .joinbar input::placeholder { text-transform: none; letter-spacing: 0; font-family: var(--font); color: var(--ink3); opacity: 1; }
 .joinbar input:focus { outline: none; background: var(--surface); border-color: var(--brand-violet); box-shadow: 0 0 0 3px rgba(108, 92, 231, .2); }
 .joinbar .btn { min-height: 2.2rem; padding: 0 .85rem; font-size: var(--t-xs); }
-.joinbar__error { position: absolute; top: calc(100% + .35rem); left: 0; right: 0; z-index: 2; padding: .45rem .7rem; border-radius: 10px; background: var(--er-bg); border: 1px solid var(--er-ln); }
+.joinbar__error { position: absolute; top: calc(100% + .35rem); left: 0; right: 0; z-index: 2; padding: .45rem .7rem; border-radius: var(--r-field); background: var(--er-bg); border: 1px solid var(--er-ln); }
 .joinbar--invited { border-color: var(--brand-violet); box-shadow: 0 0 0 3px rgba(108, 92, 231, .18); background: var(--brand-snow); }
 .projects__invite { margin-top: -.3rem; font-size: var(--t-xs); color: var(--brand-violet-ink); font-weight: 500; text-align: right; }
 
@@ -87,13 +86,13 @@
 
 .tile {
   width: 100%; height: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .85rem;
-  padding: .75rem 1rem; border: 1px solid var(--line-s); border-radius: 18px; background: var(--surface); color: inherit; text-align: left; cursor: pointer;
+  padding: .75rem 1rem; border: 1px solid var(--line-s); border-radius: var(--r-card); background: var(--surface); color: inherit; text-align: left; cursor: pointer;
   box-shadow: 0 1px 2px rgba(30, 20, 90, .05); transition: transform 220ms var(--ease), box-shadow 220ms var(--ease), border-color 220ms var(--ease);
 }
 .tile:hover:not(:disabled) { transform: translateY(-2px); border-color: var(--brand-lavender); box-shadow: var(--brand-shadow); }
 .tile:active:not(:disabled) { transform: scale(.985); }
 .tile:disabled { cursor: default; opacity: .7; }
-.tile__mark { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: 13px; background: hsl(var(--hue) 78% 94%); color: hsl(var(--hue) 48% 30%); font-weight: 700; font-size: var(--t-sm); }
+.tile__mark { display: grid; place-items: center; width: 2.7rem; height: 2.7rem; border-radius: var(--r-field); background: hsl(var(--hue) 78% 94%); color: hsl(var(--hue) 48% 30%); font-weight: 700; font-size: var(--t-sm); }
 .tile__text { display: grid; gap: .15rem; min-width: 0; }
 .tile__name { color: var(--brand-night); font-weight: 600; line-height: 1.25; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
 .tile__code { font-size: var(--t-cap); color: var(--ink3); letter-spacing: .08em; }
@@ -101,7 +100,7 @@
 .tile__go svg { transition: transform 220ms var(--ease); }
 .tile:hover .tile__go svg { transform: translateX(3px); }
 
-.projects__empty { height: 100%; display: grid; place-content: center; justify-items: center; gap: .5rem; padding: 1.5rem; text-align: center; border-radius: 20px; border: 1.5px dashed var(--brand-mist); background: var(--brand-snow); }
+.projects__empty { height: 100%; display: grid; place-content: center; justify-items: center; gap: .5rem; padding: 1.5rem; text-align: center; border-radius: var(--r-card); border: 1.5px dashed var(--brand-mist); background: var(--brand-snow); }
 .projects__empty-title { font-weight: 700; color: var(--brand-night); font-size: var(--t-md); }
 .projects__empty .muted { max-width: 48ch; font-size: var(--t-sm); }
 
@@ -113,7 +112,7 @@
 /* Narrower: the start group gets its own row under the title, the code field takes the width. */
 @media (max-width: 900px) {
   .me__facts { display: none; }
-  .projects { padding: 1rem; border-radius: 20px; gap: .7rem; }
+  .projects { padding: 1rem; border-radius: var(--r-card); gap: .7rem; }
   .projects__head h1 { font-size: 1.35rem; }
   .projects__start { order: 3; flex: 1 1 100%; min-width: 0; }
   .joinbar { flex: 1 1 auto; min-width: 0; }
@@ -124,7 +123,7 @@
 }
 /* A phone: one line for you, shorter tiles, so a page holds more than one or two. */
 @media (max-width: 600px) {
-  .me { padding: .55rem .7rem; gap: .5rem .7rem; border-radius: 18px; }
+  .me { padding: .55rem .7rem; gap: .5rem .7rem; border-radius: var(--r-card); }
   .me__avatar { width: 2.2rem; height: 2.2rem; font-size: var(--t-xs); }
   .me__email, .me__empty { display: none; }
   .me__id { flex: 1 1 0; }
@@ -138,8 +137,8 @@
   .projects__or { display: none; }
   .projects__start .btn--primary { flex: 1 1 100%; }
   .projects__box { --tile-h: 62; min-height: 62px; }
-  .tile { padding: .5rem .8rem; gap: .7rem; border-radius: 14px; }
-  .tile__mark { width: 2.2rem; height: 2.2rem; border-radius: 10px; font-size: var(--t-xs); }
+  .tile { padding: .5rem .8rem; gap: .7rem; border-radius: var(--r-card); }
+  .tile__mark { width: 2.2rem; height: 2.2rem; border-radius: var(--r-field); font-size: var(--t-xs); }
   .tile__name { -webkit-line-clamp: 1; }
 }
 /* A short laptop: the sign-in form tightens so it still fits. */
@@ -158,12 +157,12 @@
 
 /* The notepad: white paper, the brief on ruled lines. */
 .desk__pad {
-  min-height: 0; display: flex; flex-direction: column; gap: .4rem; padding: 1.3rem 1.3rem 1.2rem; border-radius: 22px;
+  min-height: 0; display: flex; flex-direction: column; gap: .4rem; padding: 1.3rem 1.3rem 1.2rem; border-radius: var(--r-card);
   background: var(--surface); border: 1px solid var(--line-s); box-shadow: inset 0 1px 0 #fff, var(--brand-shadow-lift);
 }
 .desk__pad label { font-weight: 600; font-size: var(--t-xs); color: var(--ink2); margin-top: .5rem; }
 .desk__pad label:first-child { margin-top: 0; }
-.desk__pad input, .desk__pad textarea { width: 100%; border: 1px solid transparent; border-radius: 12px; background: var(--canvas); padding: .55rem .8rem; transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease), background-color 150ms var(--ease); }
+.desk__pad input, .desk__pad textarea { width: 100%; border: 1px solid transparent; border-radius: var(--r-field); background: var(--canvas); padding: .55rem .8rem; transition: border-color 150ms var(--ease), box-shadow 150ms var(--ease), background-color 150ms var(--ease); }
 .desk__pad input { min-height: 2.75rem; font-weight: 600; }
 .desk__pad textarea {
   flex: 1 1 0; min-height: 5.5rem; resize: none; line-height: 1.75rem; padding-top: .3rem;
@@ -178,7 +177,7 @@
 /* The mat: a dark cutting mat with a grid and a ruler, so the white sheets stand out on it. */
 .mat {
   --mat: #221D3D;
-  position: relative; min-height: 0; display: flex; flex-direction: column; gap: .8rem; padding: 1.6rem 1.3rem 1.1rem; border-radius: 26px; color: #F1EEFF;
+  position: relative; min-height: 0; display: flex; flex-direction: column; gap: .8rem; padding: 1.6rem 1.3rem 1.1rem; border-radius: var(--r-card); color: #F1EEFF;
   background-color: var(--mat);
   background-image:
     linear-gradient(rgba(167, 139, 250, .16) 1px, transparent 1px), linear-gradient(90deg, rgba(167, 139, 250, .16) 1px, transparent 1px),

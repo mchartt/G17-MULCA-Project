@@ -209,7 +209,7 @@ export function createScore(canvas: HTMLCanvasElement, opts: { compact: boolean;
 
   // Camera: from the desk, a little to the side, to the board seen almost from above.
   const desk = opts.compact
-    ? { pos: new Vector3(0.6, 12.5, 19), look: new Vector3(-0.6, 1, 0) }
+    ? { pos: new Vector3(-3.5, 9, 11), look: new Vector3(-3.5, 1.4, -0.5) }
     : { pos: new Vector3(2.6, 11.5, 15.5), look: new Vector3(-1.4, 1.2, -0.4) };
   const plan = opts.compact
     ? { pos: new Vector3(-6.4, 12.5, 0.75), look: new Vector3(-6.4, 0, 0.7) }

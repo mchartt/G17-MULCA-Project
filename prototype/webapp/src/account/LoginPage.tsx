@@ -38,7 +38,7 @@ export function PrivacyNotice({ id, heading = true }: { id?: string; heading?: b
 function BrandPanel() {
   return (
     <aside className="brandpanel" aria-labelledby="brandpanel-title">
-      <img src="/brand/group-at-laptop.webp" width={1672} height={941} alt="Three students around a laptop, working on their group project." decoding="async" />
+      <img src="/brand/team-laptop.webp" width={1600} height={900} alt="Two students at a laptop planning their group project, two teammates talking behind them." decoding="async" />
       <h2 id="brandpanel-title">Cadence connects your tasks, your plan and your decisions.</h2>
       <PrivacyNotice id="privacy" />
     </aside>

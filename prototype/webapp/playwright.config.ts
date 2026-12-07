@@ -8,7 +8,12 @@ const port = process.env.FAKE_WEB_PORT ?? "8090";
 export default defineConfig({
   testDir: "e2e",
   timeout: 60_000,
-  use: { baseURL: `http://127.0.0.1:${port}`, trace: "retain-on-failure" },
+  use: {
+    baseURL: `http://127.0.0.1:${port}`,
+    trace: "retain-on-failure",
+    // CHROME points at a preinstalled browser, as in the axe and shots scripts.
+    launchOptions: process.env.CHROME ? { executablePath: process.env.CHROME } : {},
+  },
   webServer: {
     command: process.env.FAKE_STACK_CMD ?? "python e2e/fake_stack.py",
     url: `http://127.0.0.1:${port}/api/session`,

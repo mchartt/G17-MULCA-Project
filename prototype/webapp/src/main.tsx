@@ -1,4 +1,6 @@
-import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource-variable/newsreader/opsz.css";
+import "@fontsource-variable/newsreader/opsz-italic.css";
 import "@fontsource-variable/jetbrains-mono";
 import { config } from "@fortawesome/fontawesome-svg-core";
 import "@fortawesome/fontawesome-svg-core/styles.css";

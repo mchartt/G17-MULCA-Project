@@ -4,9 +4,9 @@ import { ScoreStill } from "./ScoreStill";
 
 /** The three beats of the picture, in words: the same story for every visitor, with or without the scene. */
 const BEATS = [
-  { at: 0, title: "Messages come in", text: "Who does what, what waits, what was said: loose in the chat." },
-  { at: 0.3, title: "Cadence drafts a plan", text: "Each one lands on its owner's line, as a dashed proposal." },
-  { at: 0.7, title: "Your group confirms it", text: "One click from any member, and it is solid in the plan." },
+  { at: 0, title: "Messages come in.", text: "Tasks, deadlines and decisions, mixed into the chat." },
+  { at: 0.3, title: "Cadence suggests tasks.", text: "Each one goes on its owner's line, dashed." },
+  { at: 0.7, title: "Your group confirms.", text: "One click from any member and it is in the plan." },
 ];
 
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -23,12 +23,12 @@ function webgl() {
 const saveData = () => Boolean((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData);
 
 /**
- * The landing's opening: the copy on the left, "the score" behind it.
+ * The landing's second section: the copy on the left, "the score" behind it.
  * The 3D scene (scene.ts, three.js) is loaded after the first paint, runs only
  * while the section is on screen and the tab is visible, and is replaced by
  * a still SVG for reduced motion, missing WebGL or Save-Data.
  */
-export function ScoreHero({ children }: { children: ReactNode }) {
+export function ScoreHero({ children, titleId }: { children: ReactNode; titleId: string }) {
   const section = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [mode, setMode] = useState<"loading" | "live" | "still">(() => (calm() || saveData() ? "still" : "loading"));
@@ -113,7 +113,7 @@ export function ScoreHero({ children }: { children: ReactNode }) {
   }, []);
 
   return (
-    <section className={`score score--${mode}`} ref={section} aria-labelledby="hero-title">
+    <section className={`score score--${mode}`} ref={section} aria-labelledby={titleId}>
       <div className="score__pin">
         <div className="score__stage" aria-hidden="true">
           {mode === "still" ? <ScoreStill /> : <canvas ref={canvas} className="score__canvas" />}

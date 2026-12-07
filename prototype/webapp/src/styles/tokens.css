@@ -6,7 +6,7 @@
    glass, the glows and the doodle wallpaper that sat on top of them.
 
    The one rule of Quorum: "The agent proposes; the team decides."
-     - Harbor (blue)  = a person acts or commits. Solid.
+     - Person (deep violet, was Harbor blue) = a person acts or commits. Solid.
      - Iris (violet)  = the agent speaks or proposes. Dashed ("ghost") until
                         the team confirms, then it becomes solid and neutral.
    Contrast pairs are recomputed by docs/redesign/contrast.mjs. */
@@ -24,11 +24,13 @@
   --ink3: #667080;            /* meta text */
   --off: #9AA3B2;             /* disabled */
 
-  /* Harbor: human, commit */
-  --act: #1F4FD8;
-  --act-h: #1A41B5;
-  --act-a: #173791;
-  --act-s: #EBF0FD;           /* selected */
+  /* A person acts or commits (v4.1, 07/12: deep violet instead of Harbor blue,
+     so the app and the public pages share one colour; the agent still reads as
+     the agent by its dashed outline and lavender fill, see --ag-*). */
+  --act: #4C35C9;             /* 8.0:1 on white */
+  --act-h: #3F2AAE;
+  --act-a: #33228F;
+  --act-s: #EEEBFD;           /* selected */
 
   /* Iris: the agent */
   --ag-fg: #4F31C4;
@@ -94,5 +96,5 @@
   --slow: 700ms;
 
   --focus: 2px solid var(--act);
-  --ring: 0 0 0 3px rgba(31, 79, 216, 0.18);     /* focus halo of fields */
+  --ring: 0 0 0 3px rgba(76, 53, 201, 0.2);     /* focus halo of fields */
 }

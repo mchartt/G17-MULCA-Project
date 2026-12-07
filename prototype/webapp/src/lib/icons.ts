@@ -45,6 +45,7 @@ export {
   faUsers,
   faWifi,
   faXmark,
+  faBars,
   faPlus,
   faDiagramProject,
   faLightbulb,

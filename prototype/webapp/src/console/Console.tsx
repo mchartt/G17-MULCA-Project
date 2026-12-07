@@ -36,6 +36,15 @@ const STATUS_TEXT: Partial<Record<SocketStatus, string>> = {
 const SHEET = "(max-width: 1100px)";
 const asSheet = () => typeof matchMedia === "function" && matchMedia(SHEET).matches;
 
+/** Whether the member left Quick access open on a wide screen, last time, in this browser. */
+const QUICK_KEY = "cadence:quick";
+function quickRemembered(): boolean {
+  try { return localStorage.getItem(QUICK_KEY) === "open"; } catch { return false; }
+}
+function rememberQuick(open: boolean) {
+  try { localStorage.setItem(QUICK_KEY, open ? "open" : "closed"); } catch { /* private mode: nothing to remember */ }
+}
+
 /** Whether Quick access is a sheet right now; follows the window (a rotated tablet, a resized browser). */
 function useSheet(): boolean {
   const [sheet, setSheet] = useState(asSheet);
@@ -60,11 +69,14 @@ function useSheet(): boolean {
 export function Console({ token, onLeave }: { token: string; onLeave: () => void }) {
   const [space, dispatch] = useReducer(reduce, emptySpace);
   const [status, setStatus] = useState<SocketStatus>("connecting");
-  // Quick access: a column on wide screens, a sheet (closed at first) on narrow ones.
+  // Quick access: a column on wide screens, a sheet on narrow ones. Closed at
+  // first (v4.1, 07/12: the chat gets the room); on wide screens the member's
+  // choice is remembered in this browser.
   const sheet = useSheet();
-  const [quickOpen, setQuickOpen] = useState(!sheet);
+  const [quickOpen, setQuickOpen] = useState(() => !sheet && quickRemembered());
   // Crossing the breakpoint resets it: a column that turns into a sheet closes, so it never covers the page by surprise.
-  useEffect(() => setQuickOpen(!sheet), [sheet]);
+  useEffect(() => setQuickOpen(!sheet && quickRemembered()), [sheet]);
+  useEffect(() => { if (!sheet) rememberQuick(quickOpen); }, [quickOpen, sheet]);
   const quickButton = useRef<HTMLButtonElement>(null);
   // The page beside the chat: the chat is where a space opens.
   const [view, setView] = useState<View>("chat");
@@ -468,11 +480,12 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
         <header className="console__bar">
           <h2 className="console__title">{PAGE_TITLES[view]}</h2>
           <div className="console__tools">
-            <button className="btn btn--ghost btn--small" onClick={() => setDialog("profile")}>
-              <FontAwesomeIcon icon={faUserPen} /> Your profile
+            {/* Two quiet icon buttons, named for screen readers and on hover; Quick access keeps its word. */}
+            <button className="icon-btn console__icon" title="Your profile" onClick={() => setDialog("profile")}>
+              <FontAwesomeIcon icon={faUserPen} /><span className="sr-only">Your profile</span>
             </button>
-            <button className="btn btn--ghost btn--small" onClick={() => { setView("chat"); setTouring(true); }}>
-              <FontAwesomeIcon icon={faCircleQuestion} /> Tour
+            <button className="icon-btn console__icon" title="Tour: how this space works" onClick={() => { setView("chat"); setTouring(true); }}>
+              <FontAwesomeIcon icon={faCircleQuestion} /><span className="sr-only">Tour</span>
             </button>
             <button ref={quickButton} className="btn btn--soft btn--small" aria-expanded={quickOpen} aria-controls="quick" data-tour={quickOpen ? undefined : "rail"} onClick={() => setQuickOpen(!quickOpen)}>
               <FontAwesomeIcon icon={faBolt} /> Quick access

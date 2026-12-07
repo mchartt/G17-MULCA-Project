@@ -86,7 +86,15 @@ export function TasksPage({ tasks, members, today, me, nameOf, onTask, onNew, on
       <div id="tasks-panel" role="tabpanel" aria-labelledby={`tab-${tab}`} className="tasks-panel">
         <p className="muted small">{TAB_HELP[tab]}</p>
         {shown.length === 0 ? (
-          <p className="tasks-empty">{tab === "done" ? "Nothing finished yet." : tab === "soon" ? "Nothing due in the next 7 days." : "Nothing here."}</p>
+          tasks.length === 0 ? (
+            <div className="page-empty">
+              <p className="page-empty__title">No tasks yet.</p>
+              <p className="muted">Add the first one, or paste the assignment from Quick access and Cadence proposes them.</p>
+              <button className="btn btn--soft btn--small" onClick={onNew}><FontAwesomeIcon icon={faPlus} /> Add the first task</button>
+            </div>
+          ) : (
+            <p className="tasks-empty">{tab === "done" ? "Nothing finished yet." : tab === "soon" ? "Nothing due in the next 7 days." : "No tasks in this tab."}</p>
+          )
         ) : (
           <ul className="task-list">
             {shown.map((t) => {

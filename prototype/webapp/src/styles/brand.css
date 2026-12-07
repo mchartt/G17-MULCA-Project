@@ -462,3 +462,110 @@
   .landing .nav__cta, .login-page .nav__cta { min-height: 44px; }
   .landing .nav__opt, .login-page .nav__opt { display: none; }
 }
+
+/* ---------- The app, v4.1 (07/12) ---------- */
+/* Header: two quiet icon buttons, Quick access keeps its word. */
+.console__icon { width: 2.25rem; height: 2.25rem; border-radius: var(--r-field); color: var(--ink2); }
+.console__icon:hover { background: var(--subtle); color: var(--ink); }
+.console__tools { align-items: center; gap: .25rem; }
+
+/* One way to say "nothing here yet": a sentence, why, and the action. */
+.page-empty { margin: 1rem 0; padding: 2rem 1.5rem; border: 1.5px dashed var(--line); border-radius: var(--r-card); background: var(--surface);
+  display: grid; justify-items: center; gap: .55rem; text-align: center; }
+.page-empty__title { font-weight: 650; font-size: var(--t-base); color: var(--ink); }
+.page-empty .muted { max-width: 46ch; font-size: var(--t-sm); }
+.page-empty .btn { margin-top: .35rem; }
+.projects__empty .btn { margin-top: .6rem; }
+
+/* Home: the profile prompt as a small card, not a long underlined link. */
+.me__empty { display: grid !important; gap: .1rem; justify-items: start; padding: .5rem .8rem !important; border-radius: var(--r-field); background: var(--brand-mist) !important;
+  text-decoration: none !important; color: var(--brand-ink) !important; }
+.me__empty:hover { background: #DED8FF !important; }
+.me__empty-cta { font-weight: 650; }
+.me__empty-cta::after { content: " →"; }
+.me__empty-why { font-size: var(--t-cap); color: var(--brand-text); font-weight: 400; }
+
+/* Signed in, the floating nav only points home. */
+.nav--in .nav__opt:last-child { background: var(--brand-mist); }
+
+/* The new-project desk: a light lavender mat with a dashed edge, in the site's palette. */
+.desk-page .mat { --mat: #F5F2FF; color: var(--brand-ink); background-color: var(--mat); border: 1.5px dashed rgba(108, 92, 231, .45);
+  background-image: radial-gradient(rgba(108, 92, 231, .22) 1px, transparent 1.2px); background-size: 18px 18px; background-position: 0 0;
+  box-shadow: var(--shadow-card); }
+.desk-page .mat::before { display: none; }
+.desk-page .mat--over { background-color: #ECE7FF; border-color: var(--brand-violet); box-shadow: 0 0 0 3px rgba(108, 92, 231, .18), var(--shadow-card); }
+.desk-page .mat__label .muted, .desk-page .mat__count, .desk-page .mat__tools .muted { color: var(--brand-text); }
+.desk-page .mat__hint p { color: var(--brand-ink); }
+.desk-page .mat__ghost { border-color: rgba(108, 92, 231, .55); background: #fff; }
+.desk-page .doc { box-shadow: 0 1px 2px rgba(42, 32, 102, .08), 0 10px 22px -8px rgba(42, 32, 102, .25); }
+.desk-page .doc:hover { box-shadow: 0 2px 4px rgba(42, 32, 102, .1), 0 18px 32px -10px rgba(42, 32, 102, .3); }
+.desk-page .mat :focus-visible { outline: 2px solid var(--brand-violet-deep); }
+
+/* The rail: on wide screens the panel is just the rail's content. */
+.side__menu { display: none; }
+.side__panel { display: contents; }
+
+/* Phones: the rail folds into a top bar with the project's name and a menu;
+   the chat takes the rest of the screen, its message box at the bottom. */
+@media (max-width: 760px) {
+  .console, .console--no-quick { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "side" "main";
+    height: 100vh; height: 100dvh; min-height: 0; }
+  .console > .side { position: relative; z-index: 35; overflow: visible; padding: .45rem .6rem .45rem .9rem; gap: 0; box-shadow: 0 1px 0 var(--line-s); }
+  .console > .side > .brand { display: none; }
+  .side__head { display: flex; align-items: center; gap: .35rem; }
+  .side__group { flex: 1 1 auto; min-width: 0; margin-top: 0 !important; font-size: 1.02rem !important; line-height: 1.3 !important; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .side__gear { width: 2.75rem; height: 2.75rem; }
+  .side__menu { display: inline-flex; align-items: center; gap: .45rem; min-height: 44px; padding: 0 .85rem; border: 1px solid var(--line); border-radius: var(--r-field);
+    background: var(--surface); color: var(--ink); font: inherit; font-size: var(--t-sm); font-weight: 600; cursor: pointer; }
+  .side__menu[aria-expanded="true"] { background: var(--act-s); border-color: var(--act); color: var(--act); }
+  .side__panel { display: none; }
+  .side__panel.is-open { display: flex; flex-direction: column; gap: 1.25rem; position: absolute; top: 100%; left: 0; right: 0;
+    max-height: calc(100dvh - 4rem); overflow-y: auto; padding: 1rem; background: var(--surface); border-bottom: 1px solid var(--line-s);
+    box-shadow: var(--shadow-float), 0 0 0 100vmax rgba(42, 32, 102, .32); }
+  .side__page { min-height: 44px; }
+  .console__main { min-height: 0; }
+  .console__bar { min-height: 3rem; padding: .35rem .75rem; }
+  .console__title { font-size: var(--t-base); }
+  .console__tools .btn--small { min-height: 2.5rem; }
+  /* The setup card stays small: the room code in one row, the steps on one line. */
+  .setup__code span { width: 1.55rem; height: 2rem; font-size: var(--t-xs); }
+  .setup__code { flex-wrap: nowrap; gap: .2rem; }
+  /* The setup card leaves the chat its room: no step row, no code boxes (the two copy buttons are enough). */
+  .setup__steps, .setup__code { display: none; }
+  .setup { margin: .5rem .6rem 0; }
+  .setup__card { margin-top: .4rem; padding-top: .5rem; }
+  /* The menu lists the pages one under the other. */
+  .side__panel .side__pages { display: grid; overflow: visible; gap: .15rem; }
+  /* Home on a phone: name and actions on one row, the profile prompt below. */
+  .me { flex-wrap: wrap; }
+  .me__empty { order: 3; flex-basis: 100%; }
+}
+@media (max-width: 760px) {
+  /* The desk on a phone: name and description first, then the documents. */
+  .desk-page .desk { display: flex; flex-direction: column; }
+  .desk-page .desk__head { order: 0; }
+  .desk-page .desk__pad { order: 1; }
+  .desk-page .mat { order: 2; min-height: 19rem; padding-top: 1.1rem; }
+  .desk-page .mat__hint { gap: .8rem; }
+  .desk-page .mat__ghost { width: 3.2rem; }
+}
+@media (max-width: 760px) {
+  /* The chat keeps at least half the screen: the setup card and the empty card stay compact. */
+  .setup__count { display: none; }
+  .setup__head { padding-bottom: .1rem; }
+  .setup__card p { font-size: var(--t-xs); line-height: 1.4; }
+  .chat__empty { padding: 1rem 1.1rem; gap: .35rem; }
+  .chat__empty-title { font-size: 1.05rem; }
+  .chat__empty p:not(.chat__empty-title) { font-size: var(--t-xs); line-height: 1.45; }
+  .chat__empty-mark { display: none; }
+}
+@media (max-width: 760px) {
+  /* The bar stays bright above the menu's dimmed page: its Close button is the way out. */
+  .console > .side { background: var(--surface); }
+  .side__head { position: relative; z-index: 2; background: var(--surface); }
+  .side__panel.is-open { z-index: 1; }
+}
+@media (max-width: 760px) {
+  .console > .side { padding: 0; }
+  .side__head { padding: .45rem .6rem .45rem .9rem; }
+}

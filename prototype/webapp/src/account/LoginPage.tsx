@@ -110,7 +110,7 @@ export function LoginPage({ path, onNavigate, onEnter }: Props) {
   if (account && path.startsWith("/login/new")) {
     return (
       <div className="login-page login-page--fit">
-        <Nav />
+        <Nav signedIn />
         <main className="desk-page" aria-labelledby="desk-title">
           {offline && <Offline />}
           <ProjectDesk disabled={offline} onEnter={onEnter} onBack={() => onNavigate("/login")} />
@@ -122,7 +122,7 @@ export function LoginPage({ path, onNavigate, onEnter }: Props) {
   if (account && guided) {
     return (
       <div className="login-page login-page--welcome">
-        <Nav />
+        <Nav signedIn />
         <main className="entry entry--welcome">
           <Welcome
             user={account.user}
@@ -141,7 +141,7 @@ export function LoginPage({ path, onNavigate, onEnter }: Props) {
   if (account) {
     return (
       <div className="login-page login-page--fit">
-        <Nav />
+        <Nav signedIn />
         <main className="home-page" aria-labelledby="home-title">
           {offline && <Offline />}
           <Home

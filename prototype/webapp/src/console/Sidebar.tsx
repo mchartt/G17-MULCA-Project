@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
-import { faBookmark, faCheck, faComments, faCopy, faDiagramProject, faFlag, faGear, faLightbulb, faListCheck, faPlug, faRightFromBracket } from "../lib/icons";
+import { faBars, faBookmark, faCheck, faComments, faCopy, faDiagramProject, faFlag, faGear, faLightbulb, faListCheck, faPlug, faRightFromBracket, faXmark } from "../lib/icons";
 import type { MemberId } from "../lib/types";
 import { copyText, inviteLink } from "../lib/invite";
 import { LogoMark } from "../brand/Logo";
@@ -30,6 +30,8 @@ const MEMBERS_SHOWN = 3;
 
 export function Sidebar({ space, view, onView, onLeave, onSettings, onMember, onConnect, inert }: Props) {
   const [copied, setCopied] = useState(false);
+  // Phones: the rail folds into a top bar; the pages, members and room open from "Menu".
+  const [menu, setMenu] = useState(false);
   const [allMembers, setAllMembers] = useState(false);
   const [find, setFind] = useState("");
   // You first, then the others as they joined.
@@ -66,12 +68,17 @@ export function Sidebar({ space, view, onView, onLeave, onSettings, onMember, on
         <button className="icon-btn side__gear" aria-label="Project settings" title="Project settings" onClick={onSettings}>
           <FontAwesomeIcon icon={faGear} />
         </button>
+        <button className="side__menu" aria-expanded={menu} aria-controls="side-panel" onClick={() => setMenu(!menu)}>
+          <FontAwesomeIcon icon={menu ? faXmark : faBars} /> {menu ? "Close" : "Menu"}
+        </button>
       </div>
+
+      <div id="side-panel" className={`side__panel${menu ? " is-open" : ""}`}>
 
       <ul className="side__pages" aria-label="Pages" data-tour="pages">
         {PAGES.map((page) => (
           <li key={page.key}>
-            <button className="side__page" aria-current={view === page.key ? "page" : undefined} onClick={() => onView(page.key)}>
+            <button className="side__page" aria-current={view === page.key ? "page" : undefined} onClick={() => { onView(page.key); setMenu(false); }}>
               <FontAwesomeIcon icon={page.icon} className="side__icon" /> {page.label}
             </button>
           </li>
@@ -122,6 +129,7 @@ export function Sidebar({ space, view, onView, onLeave, onSettings, onMember, on
 
       <div className="side__foot">
         <button className="btn btn--link" onClick={onLeave}><FontAwesomeIcon icon={faRightFromBracket} /> Back to my spaces</button>
+      </div>
       </div>
     </nav>
   );

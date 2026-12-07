@@ -18,16 +18,16 @@ const color = { Marco: "var(--m1)", Sara: "var(--m2)", Ada: "var(--m3)" };
 const evidence = (chat: Line[]) => chat.map((m, i) => ({ speaker: m.who, text: m.text, at_ms: i }));
 
 const OWNER_CHAT: Line[] = [
-  { who: "Marco", color: color.Marco, text: "Someone has to write the user test plan before Thursday." },
+  { who: "Marco", color: color.Marco, text: "Someone has to write the conclusion slides before Thursday." },
   { who: "Sara", color: color.Sara, text: "Yes, we can't run the tests without it." },
 ];
 const BLOCKER_CHAT: Line[] = [
-  { who: "Ada", color: color.Ada, text: "The API still needs two endpoints, maybe next week." },
-  { who: "Sara", color: color.Sara, text: "I planned to test the dashboard on Friday though." },
+  { who: "Ada", color: color.Ada, text: "The survey is still open, results maybe next week." },
+  { who: "Sara", color: color.Sara, text: "I planned to make the charts on Friday though." },
 ];
 const DECISION_CHAT: Line[] = [
-  { who: "Marco", color: color.Marco, text: "Think-aloud or SUS for the user test?" },
-  { who: "Sara", color: color.Sara, text: "Think-aloud tells us more. SUS is quicker to run." },
+  { who: "Marco", color: color.Marco, text: "Interviews or a survey for our research?" },
+  { who: "Sara", color: color.Sara, text: "Interviews tell us more. A survey is quicker to run." },
   { who: "Ada", color: color.Ada, text: "We said the same thing yesterday…" },
 ];
 
@@ -45,13 +45,13 @@ const SCENARIOS: Scenario[] = [
       status: "pending",
       rationale: "Stepping in because this task has no owner yet.",
       payload: {
-        title: "Write the user test plan",
+        title: "Write the conclusion slides",
         owner_id: 2,
         due_date: "2026-11-27",
-        context: { strategy_id: "cs5_owner_and_date", topic: "User test plan", evidence: evidence(OWNER_CHAT) },
+        context: { strategy_id: "cs5_owner_and_date", topic: "Conclusion slides", evidence: evidence(OWNER_CHAT) },
       },
     },
-    outcome: (c) => (c.action === "take" ? "Added to Tasks: Write the user test plan · You · 27 Nov" : "Added to Tasks: Write the user test plan · Sara · 27 Nov"),
+    outcome: (c) => (c.action === "take" ? "Added to Tasks: Write the conclusion slides · You · 27 Nov" : "Added to Tasks: Write the conclusion slides · Sara · 27 Nov"),
   },
   {
     need: "Dependency",
@@ -62,14 +62,14 @@ const SCENARIOS: Scenario[] = [
       status: "pending",
       rationale: "Friday's test waits on work that is not ready.",
       payload: {
-        title: "Test the dashboard",
+        title: "Make the results charts",
         certainty: "blocked",
-        depends_on_title: "Finish the API endpoints",
+        depends_on_title: "Close the survey and share the results",
         ways_forward: ["Test with mock data on Friday", "Move the test to Monday"],
-        context: { strategy_id: "cs7_blockers_dependencies", topic: "Dashboard test", evidence: evidence(BLOCKER_CHAT) },
+        context: { strategy_id: "cs7_blockers_dependencies", topic: "Results charts", evidence: evidence(BLOCKER_CHAT) },
       },
     },
-    outcome: () => "In the plan: Test the dashboard waits on Finish the API endpoints",
+    outcome: () => "In the plan: Make the results charts waits on Close the survey and share the results",
   },
   {
     need: "Decision",
@@ -80,15 +80,15 @@ const SCENARIOS: Scenario[] = [
       status: "pending",
       rationale: "The same question came back with two options and no choice.",
       payload: {
-        question: "Which method for the user test?",
+        question: "Which method for the research?",
         options: [
-          { label: "Think-aloud", argument: "richer findings" },
-          { label: "SUS", argument: "quicker to run" },
+          { label: "Interviews", argument: "richer answers" },
+          { label: "Survey", argument: "quicker to run" },
         ],
-        context: { strategy_id: "cs3_close_decision", topic: "User test method", evidence: evidence(DECISION_CHAT) },
+        context: { strategy_id: "cs3_close_decision", topic: "Research method", evidence: evidence(DECISION_CHAT) },
       },
     },
-    outcome: (c) => `Added to Decisions: ${c.option === 1 ? "SUS" : "Think-aloud"}, with its reason`,
+    outcome: (c) => `Added to Decisions: ${c.option === 1 ? "Survey" : "Interviews"}, with its reason`,
   },
 ];
 

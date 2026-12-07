@@ -14,7 +14,7 @@ describe("LiveDemo", () => {
     render(<LiveDemo />);
     await userEvent.click(screen.getByRole("button", { name: /confirm/i }));
     expect(screen.getByText("Confirmed by You")).toBeInTheDocument();
-    expect(screen.getByText(/Added to Tasks: Write the user test plan · Sara · 27 Nov/)).toBeInTheDocument();
+    expect(screen.getByText(/Added to Tasks: Write the conclusion slides · Sara · 27 Nov/)).toBeInTheDocument();
     expect(fetchSpy).not.toHaveBeenCalled();
     fetchSpy.mockRestore();
   });
@@ -23,8 +23,8 @@ describe("LiveDemo", () => {
     render(<LiveDemo />);
     await userEvent.click(screen.getByRole("tab", { name: "Decision" }));
     expect(screen.getByRole("tab", { name: "Decision" })).toHaveAttribute("aria-selected", "true");
-    await userEvent.click(screen.getByRole("button", { name: "SUS" }));
-    expect(screen.getByText(/Added to Decisions: SUS/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Survey" }));
+    expect(screen.getByText(/Added to Decisions: Survey/)).toBeInTheDocument();
   });
 
   it("arrow keys move between situations", async () => {
@@ -32,6 +32,6 @@ describe("LiveDemo", () => {
     screen.getByRole("tab", { name: "Ownership" }).focus();
     await userEvent.keyboard("{ArrowRight}");
     expect(screen.getByRole("tab", { name: "Dependency" })).toHaveFocus();
-    expect(screen.getByText("Finish the API endpoints")).toBeInTheDocument();
+    expect(screen.getByText("Close the survey and share the results")).toBeInTheDocument();
   });
 });

@@ -1,27 +1,32 @@
 /**
- * The landing's signature scene: "the score".
+ * The landing's signature scene: the group's board, in 3D.
  *
- * A sheet of paper with five staff lines, one per member, and weeks as bars.
- * At the start the group's messages hang over it as loose slips. As the
- * visitor scrolls, they fall onto their owner's line one beat after the
- * other and become blocks: Cadence's proposals, outlined in Cadence violet, dashed.
- * The ties between them are drawn (what waits on what), the camera turns
- * from a desk view to the plan seen from above, and members ink the
- * proposals one by one. Two stay in pencil: nobody confirmed them yet.
+ * A white board with a lavender dot grid (the FigJam look of the site), one
+ * row per member and weeks as columns. At the start the group's messages
+ * float over it as white slips, each with its chat line written on it. As
+ * the visitor scrolls, they fall onto their owner's row one after the other
+ * and become stickies with the task written on them: Cadence's suggestions,
+ * dashed violet. Connectors are drawn (what waits on what), the camera turns
+ * from a desk view to the board seen from above, and members confirm the
+ * suggestions one by one: the sticky turns lavender and solid. Two stay
+ * dashed: nobody confirmed them yet.
  *
  * Plain three.js, loaded only on the landing (dynamic import in ScoreHero).
- * One rAF loop that runs only while the hero is on screen and the tab is
+ * One rAF loop that runs only while the section is on screen and the tab is
  * visible; everything is created once and disposed on unmount.
  */
 import {
-  AmbientLight, BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, Color, DirectionalLight, EdgesGeometry,
-  Fog, Group, Line, LineBasicMaterial, LineDashedMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
-  PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, QuadraticBezierCurve3, Scene, ShadowMaterial, SRGBColorSpace,
+  AmbientLight, BoxGeometry, CircleGeometry, DoubleSide, Color, DirectionalLight, EdgesGeometry,
+  Fog, Group, LineDashedMaterial, LineSegments, Mesh, MeshBasicMaterial, MeshStandardMaterial,
+  PCFSoftShadowMap, PerspectiveCamera, PlaneGeometry, Scene, ShadowMaterial, SRGBColorSpace,
   Vector3, WebGLRenderer, type Material, type Texture,
 } from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { label, seeded, strip } from "./paper";
-import { INK, LANES, MEMBER_COLORS, MILESTONE_WEEK, PAPER, PENCIL, RULE, SHEET, TASKS, TIES, TODAY_WEEK, WEEKS } from "./plan";
+import { dotGrid, label, ribbon, ribbonPath, seeded, stickyText, strip } from "./paper";
+import {
+  CONFIRMED, DOT, INK, LANES, MEMBER_COLORS, MEMBERS, MILESTONE_LABEL, MILESTONE_WEEK, MUTED, PAPER, PENCIL, RULE, SHEET,
+  TASKS, TIES, TODAY_WEEK, WEEKS,
+} from "./plan";
 
 export type ScoreHandle = {
   /** 0..1: how far the story has gone (scroll, or time on small screens). */
@@ -34,8 +39,9 @@ export type ScoreHandle = {
   dispose(): void;
 };
 
-const W = 2.15;                 // one week, in world units
-const LANE = 1.05;              // distance between two staff lines
+const W = 2.3;                  // one week, in world units
+const LANE = 1.25;              // distance between two rows
+const DEPTH = 0.86;             // a sticky's depth (row height)
 const HALF = (WEEKS * W) / 2;
 const xOf = (week: number) => week * W - HALF;
 const zOf = (lane: number) => (lane - (LANES - 1) / 2) * LANE;
@@ -50,163 +56,167 @@ type Block = {
   group: Group;
   body: Mesh<RoundedBoxGeometry, MeshStandardMaterial>;
   outline: LineSegments<EdgesGeometry, LineDashedMaterial>;
-  words: Mesh<BufferGeometry, MeshBasicMaterial>;
-  cap: Mesh<PlaneGeometry, MeshBasicMaterial>;
+  said: Mesh<PlaneGeometry, MeshBasicMaterial>;   // the chat line, while it floats
+  task: Mesh<PlaneGeometry, MeshBasicMaterial>;   // the task, once it lands
+  dot: Mesh<CircleGeometry, MeshBasicMaterial>;   // the owner's colour, once confirmed
   from: { pos: Vector3; rot: Vector3; sx: number };
   to: Vector3;
-  land: number;      // when it starts to fall (0..1)
-  ink: number | null; // when a member inks it, or null: it stays a proposal
+  land: number;       // when it starts to fall (0..1)
+  ink: number | null; // when a member confirms it, or null: it stays a suggestion
   bob: number;
 };
 
 export function createScore(canvas: HTMLCanvasElement, opts: { compact: boolean; onReady?: () => void }): ScoreHandle {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, opts.compact ? 1.5 : 1.75));
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, opts.compact ? 1.75 : 2));
   renderer.setClearColor(0x000000, 0);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = PCFSoftShadowMap;
 
   const scene = new Scene();
-  scene.fog = new Fog(new Color(PAPER), 16, 34);
-  const camera = new PerspectiveCamera(30, 1, 0.1, 80);
+  scene.fog = new Fog(new Color(PAPER), 22, 44);
+  const camera = new PerspectiveCamera(30, 1, 0.1, 90);
 
-  // Light: a low warm window light from the upper left, the same as the film still of the closing section.
-  scene.add(new AmbientLight(0xffffff, 1.6));
-  const sun = new DirectionalLight(0xffffff, 2.1);
-  sun.position.set(-7, 13, 7);
+  // Light: soft, neutral daylight from the upper left.
+  scene.add(new AmbientLight(0xffffff, 1.9));
+  const sun = new DirectionalLight(0xffffff, 1.6);
+  sun.position.set(-7, 14, 8);
   sun.castShadow = true;
   sun.shadow.mapSize.set(opts.compact ? 1024 : 2048, opts.compact ? 1024 : 2048);
-  Object.assign(sun.shadow.camera, { left: -13, right: 13, top: 9, bottom: -9, near: 1, far: 40 });
-  sun.shadow.radius = 6;
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 10, bottom: -10, near: 1, far: 44 });
+  sun.shadow.radius = 8;
   sun.shadow.bias = -0.0004;
   scene.add(sun);
 
-  // The sheet: flat paper (unlit, so it matches the page), and a shadow catcher above it.
-  const sheet = new Mesh(new PlaneGeometry(HALF * 2 + 7, LANES * LANE + 5), new MeshBasicMaterial({ color: SHEET }));
+  // The board: white with a lavender dot grid (unlit, so it matches the page), and a shadow catcher above it.
+  const bw = HALF * 2 + 6, bd = LANES * LANE + 5;
+  const grid = dotGrid(DOT, 1);
+  grid.repeat.set(bw / 0.42, bd / 0.42);
+  const sheet = new Mesh(new PlaneGeometry(bw, bd), new MeshBasicMaterial({ color: SHEET, map: grid }));
   sheet.rotation.x = -Math.PI / 2;
-  sheet.position.set(0.4, -0.002, 0.2);
+  sheet.position.set(-0.6, -0.002, 0.3);
   scene.add(sheet);
-  const shade = new Mesh(new PlaneGeometry(60, 40), new ShadowMaterial({ color: 0x15181e, opacity: 0.2 }));
+  const shade = new Mesh(new PlaneGeometry(70, 50), new ShadowMaterial({ color: 0x2a2066, opacity: 0.14 }));
   shade.rotation.x = -Math.PI / 2;
   shade.receiveShadow = true;
   scene.add(shade);
 
-  // The staff: five lines, one per member, each with its colour where the line starts.
+  // Rows: one per member, with the member's colour and name at the start.
   const staff = new Group();
+  const top = zOf(0) - 0.85;
+  const bottom = zOf(LANES - 1) + 0.75;
   for (let l = 0; l < LANES; l++) {
-    const line = strip(HALF * 2, 0.018, RULE);
-    line.position.set(0, 0.001, zOf(l));
-    staff.add(line);
-    const dot = new Mesh(new CircleGeometry(0.09, 24), new MeshBasicMaterial({ color: MEMBER_COLORS[l] }));
+    if (l < LANES - 1) {
+      const line = strip(HALF * 2, 0.02, RULE);
+      line.position.set(0, 0.001, zOf(l) + LANE / 2);
+      staff.add(line);
+    }
+    const dot = new Mesh(new CircleGeometry(0.15, 32), new MeshBasicMaterial({ color: MEMBER_COLORS[l] }));
     dot.rotation.x = -Math.PI / 2;
-    dot.position.set(-HALF - 0.35, 0.002, zOf(l));
-    staff.add(dot);
+    dot.position.set(-HALF - 1.85, 0.002, zOf(l));
+    const name = label(MEMBERS[l], INK, 0.34, 600);
+    name.position.set(-HALF - 1.6, 0.002, zOf(l));
+    staff.add(dot, name);
   }
-  // Bars: one per week, with its number printed above the staff.
-  const top = zOf(0) - 0.55;
-  const bottom = zOf(LANES - 1) + 0.55;
+  // Weeks: a light column line and its name above the board.
   for (let w = 0; w <= WEEKS; w++) {
     if (w === MILESTONE_WEEK) continue;
-    const bar = strip(0.016, bottom - top, RULE);
+    const bar = strip(0.02, bottom - top, RULE);
     bar.position.set(xOf(w), 0.001, (top + bottom) / 2);
     staff.add(bar);
     if (w < WEEKS) {
-      const n = label(`W${w + 1}`, "#8C8678", 0.32);
-      n.position.set(xOf(w) + 0.08, 0.002, top - 0.3);
+      const n = label(`Week ${w + 1}`, MUTED, 0.3, 500);
+      n.position.set(xOf(w) + 0.12, 0.002, top - 0.32);
       staff.add(n);
     }
   }
-  // The demo: a final barline (thin, thick) and the next beat in violet, the brand's mark drawn into the plan.
+  // The presentation: a violet line across the board, with its date.
   const mx = xOf(MILESTONE_WEEK);
-  const thin = strip(0.035, bottom - top, INK);
-  thin.position.set(mx - 0.16, 0.002, (top + bottom) / 2);
-  const thick = strip(0.13, bottom - top, INK);
-  thick.position.set(mx, 0.002, (top + bottom) / 2);
-  const beat = new Mesh(new CircleGeometry(0.13, 32), new MeshBasicMaterial({ color: PENCIL }));
-  beat.rotation.x = -Math.PI / 2;
-  beat.position.set(mx + 0.42, 0.003, zOf(2));
-  const demo = label("Demo · 2 Dec", INK, 0.34, 600);
-  demo.position.set(mx - 0.2, 0.003, top - 0.3);
-  staff.add(thin, thick, beat, demo);
+  const bar = strip(0.07, bottom - top + 0.3, PENCIL);
+  bar.position.set(mx, 0.002, (top + bottom) / 2 + 0.15);
+  const flag = label(MILESTONE_LABEL, PENCIL, 0.34, 650);
+  flag.position.set(mx + 0.14, 0.003, top - 0.32);
+  staff.add(bar, flag);
   scene.add(staff);
 
-  // Today: a violet line across the staff. It appears once the plan has landed.
-  const today = strip(0.03, bottom - top + 0.5, PENCIL, 0);
-  today.position.set(xOf(TODAY_WEEK), 0.004, (top + bottom) / 2 + 0.25);
-  const todayLabel = label("Today", PENCIL, 0.3, 600);
-  todayLabel.position.set(xOf(TODAY_WEEK) + 0.1, 0.004, bottom + 0.35);
+  // Today: a small marker in the week header, not a line across the stickies.
+  const today = new Mesh(new CircleGeometry(0.1, 24), new MeshBasicMaterial({ color: "#7A68E8", transparent: true, opacity: 0 }));
+  today.rotation.x = -Math.PI / 2;
+  today.position.set(xOf(TODAY_WEEK), 0.004, top - 0.75);
+  const todayLabel = label("Today", "#7A68E8", 0.28, 650);
+  todayLabel.position.set(xOf(TODAY_WEEK) + 0.18, 0.004, top - 0.75);
   (todayLabel.material as MeshBasicMaterial).opacity = 0;
   scene.add(today, todayLabel);
 
-  // The blocks: one per task. They start as message slips hanging over the desk.
+  // The stickies: one per task. They start as message slips hanging over the board.
   const rand = seeded(17);
   const byStart = [...TASKS].sort((a, b) => a.start - b.start);
   const inkOrder = byStart.filter((t) => !t.pencil);
-  const wordsGeo = new BufferGeometry();
-  {
-    // Two short lines of "text" on top of a slip: it reads as a message, not a box.
-    const quads: number[] = [];
-    const add = (x0: number, x1: number, z: number) => {
-      const y = 0.081, h = 0.035;
-      quads.push(x0, y, z - h, x1, y, z - h, x1, y, z + h, x0, y, z - h, x1, y, z + h, x0, y, z + h);
-    };
-    add(-0.42, 0.32, -0.1);
-    add(-0.42, 0.05, 0.1);
-    wordsGeo.setAttribute("position", new BufferAttribute(new Float32Array(quads), 3));
-  }
   const blocks: Block[] = byStart.map((t, i) => {
-    const len = t.len * W - 0.14;
+    const len = t.len * W - 0.16;
     const group = new Group();
-    const body = new Mesh(new RoundedBoxGeometry(len, 0.15, 0.6, 3, 0.05), new MeshStandardMaterial({ color: SHEET, roughness: 0.92, metalness: 0 }));
+    const body = new Mesh(new RoundedBoxGeometry(len, 0.12, DEPTH, 4, 0.08), new MeshStandardMaterial({ color: SHEET, roughness: 0.95, metalness: 0 }));
     body.castShadow = true;
-    const outline = new LineSegments(new EdgesGeometry(new BoxGeometry(len + 0.02, 0.16, 0.62)), new LineDashedMaterial({ color: PENCIL, dashSize: 0.11, gapSize: 0.07, transparent: true }));
+    const outline = new LineSegments(new EdgesGeometry(new BoxGeometry(len + 0.03, 0.13, DEPTH + 0.03)), new LineDashedMaterial({ color: PENCIL, dashSize: 0.12, gapSize: 0.08, transparent: true }));
     outline.computeLineDistances();
-    const words = new Mesh(wordsGeo, new MeshBasicMaterial({ color: INK, transparent: true, opacity: 0.55 }));
-    const cap = new Mesh(new PlaneGeometry(0.16, 0.6), new MeshBasicMaterial({ color: MEMBER_COLORS[t.lane], transparent: true, opacity: 0 }));
-    cap.rotation.x = -Math.PI / 2;
-    cap.position.set(-len / 2 + 0.08, 0.077, 0);
-    group.add(body, outline, words, cap);
+    const said = stickyText(t.message, "", len, DEPTH, MUTED, MUTED, true) as Block["said"];
+    const task = stickyText(t.title, `${MEMBERS[t.lane]}${t.pencil ? " · not confirmed" : ""}`, len, DEPTH, INK, MUTED) as Block["task"];
+    said.position.y = task.position.y = 0.064;
+    task.material.opacity = 0;
+    const dot = new Mesh(new CircleGeometry(0.09, 24), new MeshBasicMaterial({ color: MEMBER_COLORS[t.lane], transparent: true, opacity: 0 }));
+    dot.rotation.x = -Math.PI / 2;
+    dot.position.set(len / 2 - 0.22, 0.065, -DEPTH / 2 + 0.2);
+    group.add(body, outline, said, task, dot);
     scene.add(group);
     const k = inkOrder.indexOf(t);
     return {
-      group, body, outline, words, cap,
+      group, body, outline, said, task, dot,
       from: {
-        pos: new Vector3(mix(-7.5, 7.5, rand()), mix(2.4, 6.2, rand()), mix(-4.2, 3.2, rand())),
-        rot: new Vector3((rand() - 0.5) * 1.1, (rand() - 0.5) * 1.6, (rand() - 0.5) * 1.1),
-        sx: Math.min(1, 1.6 / len),
+        pos: new Vector3(mix(-7.5, 7.5, rand()), mix(2.2, 5, rand()), mix(-4.2, 3.2, rand())),
+        rot: new Vector3((rand() - 0.5) * 0.5, (rand() - 0.5) * 0.9, (rand() - 0.5) * 0.5),
+        sx: Math.min(1, 2.4 / len),
       },
-      to: new Vector3(xOf(t.start) + len / 2 + 0.07, 0.075, zOf(t.lane)),
-      land: 0.06 + i * 0.024,
-      ink: k < 0 ? null : 0.7 + k * 0.021,
+      to: new Vector3(xOf(t.start) + len / 2 + 0.08, 0.06, zOf(t.lane)),
+      land: 0.06 + i * 0.032,
+      ink: k < 0 ? null : 0.7 + k * 0.03,
       bob: rand() * Math.PI * 2,
     };
   });
 
-  // The ties: what waits on what, drawn from the end of one block to the start of the other.
+  // The connectors: what waits on what. Soft curves lying flat on the board
+  // (FigJam style): out of the end of one sticky, through the gap between two
+  // weeks, into the start of the other. Each is a flat ribbon, drawn on scroll.
   const ties = TIES.map(([a, b]) => {
     const ta = TASKS.find((t) => t.id === a)!;
     const tb = TASKS.find((t) => t.id === b)!;
-    const p0 = new Vector3(xOf(ta.start + ta.len) - 0.05, 0.16, zOf(ta.lane));
-    const p2 = new Vector3(xOf(tb.start) + 0.12, 0.16, zOf(tb.lane));
-    const p1 = new Vector3((p0.x + p2.x) / 2, 0.9 + Math.abs(ta.lane - tb.lane) * 0.12, (p0.z + p2.z) / 2);
-    const pts = new QuadraticBezierCurve3(p0, p1, p2).getPoints(48);
-    const line = new Line(new BufferGeometry().setFromPoints(pts), new LineBasicMaterial({ color: INK, transparent: true, opacity: 0.75 }));
-    line.geometry.setDrawRange(0, 0);
-    scene.add(line);
-    return line;
+    const ax = xOf(ta.start + ta.len) + 0.02, bx = xOf(tb.start) + 0.06, az = zOf(ta.lane), bz = zOf(tb.lane);
+    const pts = ribbonPath(ax, az, bx, bz);
+    const geo = ribbon(pts, 0.05, 0.13);
+    const mesh = new Mesh(geo, new MeshBasicMaterial({ color: PENCIL, transparent: true, depthWrite: false, side: DoubleSide }));
+    scene.add(mesh);
+    const count = geo.index!.count;
+    geo.setDrawRange(0, 0);
+    const end = new Mesh(new CircleGeometry(0.075, 20), new MeshBasicMaterial({ color: PENCIL, transparent: true, opacity: 0 }));
+    end.rotation.x = -Math.PI / 2;
+    end.position.set(bx, 0.135, bz);
+    scene.add(end);
+    return (k: number) => {
+      geo.setDrawRange(0, Math.floor((count / 6) * k) * 6);
+      end.material.opacity = k >= 1 ? 1 : 0;
+    };
   });
 
-  // Camera: from the desk, a little to the side, to the plan seen almost from above.
+  // Camera: from the desk, a little to the side, to the board seen almost from above.
   const desk = opts.compact
-    ? { pos: new Vector3(0.6, 7.5, 15.5), look: new Vector3(-0.6, 0.6, 0) }
-    : { pos: new Vector3(3.2, 6.4, 13.2), look: new Vector3(-3.4, 0.9, -0.2) };
+    ? { pos: new Vector3(0.6, 12.5, 19), look: new Vector3(-0.6, 1, 0) }
+    : { pos: new Vector3(2.6, 11.5, 15.5), look: new Vector3(-1.4, 1.2, -0.4) };
   const plan = opts.compact
-    ? { pos: new Vector3(0.2, 19.5, 5.4), look: new Vector3(0.2, 0, 0.6) }
-    : { pos: new Vector3(1.4, 15.2, 5.6), look: new Vector3(-2.6, 0, 0.5) };
+    ? { pos: new Vector3(-6.4, 12.5, 0.75), look: new Vector3(-6.4, 0, 0.7) }
+    : { pos: new Vector3(-0.9, 21, 0.35), look: new Vector3(-0.9, 0, 0.3) };
   const look = new Vector3();
-  const ink = new Color(INK);
-  const paper = new Color(SHEET);
+  const confirmed = new Color(CONFIRMED);
+  const white = new Color(SHEET);
 
   let target = 0;
   let p = 0;
@@ -225,31 +235,40 @@ export function createScore(canvas: HTMLCanvasElement, opts: { compact: boolean;
     spy += (py - spy) * 0.05;
 
     // Camera.
-    const c = easeInOut(span(p, 0.3, 0.95));
+    const c = easeInOut(span(p, 0.25, 0.72));
     camera.position.lerpVectors(desk.pos, plan.pos, c);
-    camera.position.x += spx * 0.5 * (1 - c * 0.6) + Math.sin(time * 0.15) * 0.12;
-    camera.position.y += spy * 0.3 + Math.sin(time * 0.21) * 0.06;
+    camera.position.x += (spx * 0.5 + Math.sin(time * 0.15) * 0.1) * (1 - c);
+    camera.position.y += (spy * 0.3 + Math.sin(time * 0.21) * 0.05) * (1 - c);
     look.lerpVectors(desk.look, plan.look, c);
+    if (opts.compact) {
+      // Phones: the board is wider than the screen, so the view slides from the first weeks to the presentation.
+      const pan = easeInOut(span(p, 0.7, 1)) * 11;
+      camera.position.x += pan;
+      look.x += pan;
+    }
     camera.lookAt(look);
 
-    // Blocks.
+    // Stickies.
     for (const b of blocks) {
       const fall = easeInOut(span(p, b.land, b.land + 0.2));
       const float = (1 - fall) * Math.sin(time * 0.7 + b.bob) * 0.14;
       b.group.position.set(mix(b.from.pos.x, b.to.x, fall), mix(b.from.pos.y, b.to.y, fall) + float, mix(b.from.pos.z, b.to.z, fall));
       b.group.rotation.set(b.from.rot.x * (1 - fall), b.from.rot.y * (1 - fall) + (1 - fall) * Math.sin(time * 0.3 + b.bob) * 0.08, b.from.rot.z * (1 - fall));
       b.group.scale.x = mix(b.from.sx, 1, easeOut(span(p, b.land + 0.08, b.land + 0.22)));
-      b.words.material.opacity = 0.55 * (1 - span(p, b.land + 0.1, b.land + 0.2));
-      b.words.visible = b.words.material.opacity > 0.01;
-      const inked = b.ink === null ? 0 : easeOut(span(p, b.ink, b.ink + 0.07));
-      b.body.material.color.copy(paper).lerp(ink, inked);
-      b.outline.material.opacity = 1 - inked;
+      // The chat line fades into the task as it lands.
+      const swap = span(p, b.land + 0.12, b.land + 0.2);
+      b.said.material.opacity = 1 - swap;
+      b.said.visible = swap < 0.99;
+      b.task.material.opacity = swap;
+      const inked = b.ink === null ? 0 : easeOut(span(p, b.ink, b.ink + 0.06));
+      b.body.material.color.copy(white).lerp(confirmed, inked);
+      b.outline.material.opacity = (1 - inked) * (0.35 + 0.65 * swap);
       b.outline.visible = inked < 0.99;
-      b.cap.material.opacity = inked;
+      b.dot.material.opacity = inked;
     }
-    // Ties and today.
+    // Connectors and today.
     const tie = span(p, 0.5, 0.68);
-    ties.forEach((l, i) => l.geometry.setDrawRange(0, Math.floor(49 * clamp01(tie * 1.6 - i * 0.15))));
+    ties.forEach((draw, i) => draw(clamp01(tie * 1.6 - i * 0.15)));
     const todayIn = span(p, 0.42, 0.55);
     (today.material as MeshBasicMaterial).opacity = todayIn;
     (todayLabel.material as MeshBasicMaterial).opacity = todayIn;
@@ -263,7 +282,7 @@ export function createScore(canvas: HTMLCanvasElement, opts: { compact: boolean;
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.fov = camera.aspect < 1 ? 46 : 30;
+    camera.fov = camera.aspect < 1 ? 50 : camera.aspect < 1.6 ? 36 : 30;
     camera.updateProjectionMatrix();
   }
   resize();

@@ -68,8 +68,8 @@
 .stage[data-step="0"] .stage__card, .stage[data-step="0"] .stage__done, .stage[data-step="1"] .stage__done { opacity: 0; transform: translateY(18px) scale(.97); }
 .stage[data-step="1"] .stage__card { box-shadow: 0 0 0 6px rgba(150, 128, 244, .16), var(--shadow-card); }
 .stage[data-step="2"] .stage__card { border-style: solid; border-color: var(--line); background: var(--surface); }
-.stage[data-step="2"] .stage__buttons { opacity: .4; }
-.stage[data-step="2"] .stage__msg { filter: saturate(.6); opacity: .7; }
+.stage[data-step="2"] .stage__buttons > * { background: var(--subtle); color: var(--ink2); border-color: var(--line); }
+.stage[data-step="2"] .stage__msg { filter: saturate(.6); opacity: .86; }
 
 .guide { max-width: 76rem; margin: 0 auto; padding: clamp(5rem, 10vw, 8rem) clamp(1.25rem, 5vw, 3rem) 0; }
 .guide ol { list-style: none; padding: 0; margin-top: 2.2rem; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; counter-reset: g; }

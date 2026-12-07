@@ -4,9 +4,9 @@ import { ScoreStill } from "./ScoreStill";
 
 /** The three beats of the picture, in words: the same story for every visitor, with or without the scene. */
 const BEATS = [
-  { at: 0, title: "Messages come in.", text: "Tasks, deadlines and decisions, mixed into the chat." },
-  { at: 0.3, title: "Cadence suggests tasks.", text: "Each one goes on its owner's line, dashed." },
-  { at: 0.7, title: "Your group confirms.", text: "One click from any member and it is in the plan." },
+  { at: 0, title: "Your group talks.", text: "Who reads what, who books the room: it is all in the chat." },
+  { at: 0.3, title: "Cadence suggests tasks.", text: "Each message becomes a task on its owner's row, dashed until confirmed." },
+  { at: 0.7, title: "Your group confirms.", text: "One click from any member and the task is in the plan." },
 ];
 
 const calm = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -62,9 +62,9 @@ export function ScoreHero({ children, titleId }: { children: ReactNode; titleId:
     };
     const run = () => { if (handle && visible && !document.hidden) handle.start(); else handle?.stop(); };
 
-    // Small screens: once the scene is seen, play it in about seven seconds.
+    // Small screens: once the scene is seen, play it in about eleven seconds.
     const tick = (t0: number) => (t: number) => {
-      played = Math.min(1, (t - t0) / 7000);
+      played = Math.min(1, (t - t0) / 11000);
       push();
       if (played < 1 && alive) clock = requestAnimationFrame(tick(t0));
     };
@@ -83,7 +83,7 @@ export function ScoreHero({ children, titleId }: { children: ReactNode; titleId:
     // Load three.js after the first paint, when the browser is idle: the headline is the first thing to see.
     const idle = (cb: () => void) => ("requestIdleCallback" in window ? (window as Window & { requestIdleCallback: (f: () => void, o?: object) => number }).requestIdleCallback(cb, { timeout: 1200 }) : setTimeout(cb, 300));
     idle(() => {
-      Promise.all([import("./scene"), document.fonts?.load('500 32px "JetBrains Mono Variable"').catch(() => null)])
+      Promise.all([import("./scene"), Promise.all([document.fonts?.load('500 32px "JetBrains Mono Variable"'), document.fonts?.load('650 32px "Schibsted Grotesk Variable"'), document.fonts?.load('italic 500 32px "Schibsted Grotesk Variable"')]).catch(() => null)])
         .then(([{ createScore }]) => {
           if (!alive) return;
           handle = createScore(cv, { compact: !pinned, onReady: () => alive && setMode("live") });
@@ -115,14 +115,17 @@ export function ScoreHero({ children, titleId }: { children: ReactNode; titleId:
   return (
     <section className={`score score--${mode}`} ref={section} aria-labelledby={titleId}>
       <div className="score__pin">
-        <div className="score__stage" aria-hidden="true">
-          {mode === "still" ? <ScoreStill /> : <canvas ref={canvas} className="score__canvas" />}
-        </div>
         <div className="score__copy">{children}</div>
+        <div className="score__board">
+          <p className="score__bar" aria-hidden="true"><span className="score__dots"><i /><i /><i /></span> Group project · Plan</p>
+          <div className="score__stage" aria-hidden="true">
+            {mode === "still" ? <ScoreStill /> : <canvas ref={canvas} className="score__canvas" />}
+          </div>
+        </div>
         <ol className="score__beats" aria-label="How Cadence works, in the picture">
           {BEATS.map((b, i) => (
             <li key={b.title} className={i === beat ? "is-on" : i < beat ? "is-past" : undefined} aria-current={i === beat ? "step" : undefined}>
-              <span className="score__n">{String(i + 1).padStart(2, "0")}</span>
+              <span className="score__n">{i + 1}</span>
               <span className="score__beat"><strong>{b.title}</strong> {b.text}</span>
             </li>
           ))}

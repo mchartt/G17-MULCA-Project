@@ -57,3 +57,4 @@ export {
   faCalendarWeek,
   faPenToSquare,
 } from "@fortawesome/free-solid-svg-icons";
+export { faDiscord, faSlack } from "@fortawesome/free-brands-svg-icons";

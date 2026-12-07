@@ -315,7 +315,7 @@ def build_app():
             store_factory=store_factory,
             day_summarizer=day_summarizer,
             embedder=embedder,
-            web_searcher=web_searcher,
+            web_searcher=None if uses_azure() else web_searcher,
             assistant_name=ASSISTANT_NAME,
         )
 
@@ -343,6 +343,7 @@ def build_app():
             client=client,
             db_dir=db_dir,
             usage_tracker=usage_tracker,
+            web_search=web_searcher.search if web_searcher is not None else None,
         ),
     )
 

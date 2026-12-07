@@ -81,6 +81,11 @@ BUSY = "The coordinator is already working on a request for this group: its answ
 FOCUS_SECONDS = 30 * 60
 MAX_TASKS_TEXT = 4000
 MAX_QUESTION = 500
+WEB_SEARCH_REQUEST = re.compile(
+    r"^(?:@?(?:cadence|coordinator)[,:]?\s+)?"
+    r"(?P<command>cerca (?:sul web|su internet|in rete)|search (?:the web|online))"
+    r"[:\s]+(?P<query>.+)$", re.IGNORECASE | re.DOTALL,
+)
 NOT_SAVED = (
     "Nothing saved answers this. I can only read the plan, the milestones and the decisions the group confirmed."
 )
@@ -104,6 +109,7 @@ class PlanCommands:
         answered: Callable[[str], Awaitable[None]] | None = None,
         silent: Callable[[str], Awaitable[None]] | None = None,
         clock: Callable[[], float] = time.monotonic,
+        web_search: Callable[[str], Awaitable[str]] | None = None,
     ) -> None:
         self._participants = participants
         self._store = store
@@ -120,6 +126,7 @@ class PlanCommands:
         self._remember = remember
         self._answered = answered
         self._silent = silent
+        self._web_search = web_search
         self._task: asyncio.Task | None = None
         self._dependencies: asyncio.Task | None = None
         self._owners: asyncio.Task | None = None
@@ -463,6 +470,25 @@ class PlanCommands:
         question = str(message.args.get("question", "")).strip()[:MAX_QUESTION]
         if not question:
             await self._notice(False, "Write what you want to ask Cadence.", message.request_id)
+            return
+        web_request = WEB_SEARCH_REQUEST.fullmatch(question)
+        if self._web_search is not None and web_request and message.args.get("maybe") is not True:
+            # Search only the explicitly supplied query; keep the project out of it.
+            result = await self._web_search(web_request["query"].strip())
+            if "\n\nSources:\n" not in result:
+                result = (
+                    "La ricerca web non ha restituito fonti verificabili."
+                    if web_request["command"].casefold().startswith("cerca")
+                    else "Web search did not return verifiable sources."
+                )
+            if self._remember is not None:
+                await self._remember(message.member_id, "" if post else question, result)
+            if post is not None:
+                await post(result)
+            else:
+                if self._answered is not None:
+                    await self._answered(result)
+                await self._notice(True, result, message.request_id)
             return
         store = self._store()
         state = await store.load_state()

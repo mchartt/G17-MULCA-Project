@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#1C1940" />
+  <meta name="description" content="Cadence, a group coordinator for student project groups: the project documentation as a book you can leaf through." />
+  <title>Cadence – project documentation</title>
+  <link rel="icon" href="./brand/cadence-mark-512.png" />
+  <script type="module" crossorigin src="./assets/index-Mwtw7Bnw.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-B9mITo3p.css">
+</head>
+<body>
+  <a class="skip" href="#reading" id="skip-link">Skip to the reading mode</a>
+
+  <header class="top">
+    <a class="brand" href="#p=1" aria-label="Cadence, back to the cover">
+      <img src="./brand/cadence-mark-512.png" alt="" width="22" height="22" />
+      <span class="brand-name">Cadence</span>
+      <span class="brand-sub">Project documentation</span>
+    </a>
+    <nav class="top-actions" aria-label="Book">
+      <button type="button" class="tbtn" data-panel="contents" aria-controls="panel" aria-expanded="false">Contents</button>
+      <button type="button" class="tbtn" data-panel="pages" aria-controls="panel" aria-expanded="false">Pages</button>
+      <button type="button" class="tbtn" data-panel="search" aria-controls="panel" aria-expanded="false">Search</button>
+      <button type="button" class="tbtn" id="mode-btn" aria-pressed="false">Reading mode</button>
+      <a class="tbtn tbtn-solid" id="download" href="./book.pdf" download="cadence-documentation.pdf"><span class="long">Download </span>PDF</a>
+    </nav>
+  </header>
+
+  <aside class="panel" id="panel" aria-label="Contents, pages and search" hidden>
+    <div class="panel-head">
+      <h2 id="panel-title">Contents</h2>
+      <button type="button" class="icon-btn" id="panel-close" aria-label="Close the panel">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15" /></svg>
+      </button>
+    </div>
+    <div class="panel-body" data-view="contents"><ol class="toc" id="toc"></ol></div>
+    <div class="panel-body" data-view="pages" hidden><ol class="thumbs" id="thumbs"></ol></div>
+    <div class="panel-body" data-view="search" hidden>
+      <form class="search" id="search-form" role="search">
+        <label for="search-input" class="vh">Search the book</label>
+        <input id="search-input" type="search" placeholder="Search the book" autocomplete="off" />
+      </form>
+      <p class="search-status" id="search-status" aria-live="polite"></p>
+      <ol class="results" id="results"></ol>
+    </div>
+  </aside>
+
+  <main class="stage" id="stage" aria-label="The book">
+    <div class="desk" id="desk">
+      <div class="board" id="board" aria-hidden="true">
+        <div class="endpaper endpaper-left"></div>
+        <div class="endpaper endpaper-right"></div>
+        <div class="edges edges-left" id="edges-left"></div>
+        <div class="edges edges-right" id="edges-right"></div>
+      </div>
+      <div class="flip-host" id="flip-host"></div>
+      <div class="fade-host" id="fade-host" hidden></div>
+    </div>
+    <p class="loading" id="loading" role="status">Opening the book…</p>
+  </main>
+
+  <section class="reading" id="reading" aria-label="Reading mode: every page with selectable text" hidden></section>
+
+  <footer class="dock" aria-label="Page navigation">
+    <button type="button" class="icon-btn nav" id="prev" aria-label="Previous page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5L7 10l5.5 5.5" /></svg>
+    </button>
+    <form class="jump" id="jump-form">
+      <label for="jump-input" class="vh">Go to page</label>
+      <input id="jump-input" inputmode="numeric" pattern="[0-9]*" autocomplete="off" />
+      <span class="of" id="page-of">of –</span>
+    </form>
+    <button type="button" class="icon-btn nav" id="next" aria-label="Next page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5L13 10l-5.5 5.5" /></svg>
+    </button>
+    <span class="dock-sep" aria-hidden="true"></span>
+    <button type="button" class="icon-btn" id="zoom" aria-label="Zoom into this page">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5" /><path d="M12.3 12.3L17 17M8.5 6.3v4.4M6.3 8.5h4.4" /></svg>
+    </button>
+    <button type="button" class="icon-btn" id="fullscreen" aria-label="Full screen">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 7.5v-4h4M12.5 3.5h4v4M16.5 12.5v4h-4M7.5 16.5h-4v-4" /></svg>
+    </button>
+  </footer>
+
+  <div class="zoom" id="zoom-view" role="dialog" aria-modal="true" aria-label="Zoomed page" hidden>
+    <div class="zoom-bar">
+      <span id="zoom-label">Page 1</span>
+      <span class="zoom-tools">
+        <button type="button" class="tbtn" id="zoom-out" aria-label="Zoom out">−</button>
+        <span id="zoom-level">150%</span>
+        <button type="button" class="tbtn" id="zoom-in" aria-label="Zoom in">+</button>
+        <button type="button" class="tbtn" id="zoom-close">Close</button>
+      </span>
+    </div>
+    <div class="zoom-scroll" id="zoom-scroll"></div>
+  </div>
+
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro-scene">
+      <div class="book3d" id="book3d">
+        <div class="b-back"></div>
+        <div class="b-block">
+          <span class="b-block-top"></span>
+          <span class="b-block-side"></span>
+          <span class="b-block-bottom"></span>
+        </div>
+        <div class="b-spine"><span>Cadence</span></div>
+        <div class="b-cover" id="b-cover">
+          <div class="b-cover-front">
+            <div class="cv-topo"></div>
+            <div class="cv-frame"><i></i><i></i><i></i><i></i></div>
+            <div class="cv-content">
+              <p class="cv-kicker">Advanced User Interfaces, Politecnico di Milano</p>
+              <img class="cv-mark" src="./brand/cadence-mark-512.png" alt="" />
+              <h1 class="cv-title">Cadence</h1>
+              <p class="cv-sub">A group coordinator that listens to the chat and proposes the next step.</p>
+              <p class="cv-foot">Group 17, project documentation</p>
+            </div>
+            <div class="cv-gloss"></div>
+          </div>
+          <div class="b-cover-inside"></div>
+        </div>
+      </div>
+    </div>
+    <button type="button" class="intro-skip" id="intro-skip">Skip</button>
+  </div>
+
+</body>
+</html>

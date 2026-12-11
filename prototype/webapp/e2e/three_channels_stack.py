@@ -30,6 +30,7 @@ import re
 import sys
 import tempfile
 import time
+from datetime import date, timedelta
 from pathlib import Path
 from types import SimpleNamespace
 
@@ -71,7 +72,8 @@ def scripted(name: str, user: str) -> dict:
         "task_id": None,
         "title": "Print the survey results",
         "owner_id": ada,
-        "due_date": "2026-11-28",
+        # A week from today: a fixed date expires, and the writer drops a past due date.
+        "due_date": (date.today() + timedelta(days=7)).isoformat(),
         "topic": "Printing the survey results",
         "evidence": list(range(max(1, lines - 1), lines + 1)),
         "rationale": "Printing the survey results came up, but nobody took it.",

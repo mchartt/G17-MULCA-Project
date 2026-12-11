@@ -16,7 +16,7 @@
 - *The models are small on purpose.* Cadence runs on Azure for Students credits, so the judge is a fast Realtime model and the writer a mid-size one. Comparing Cadence's decisions with a stronger model is a natural next step, since some misses in chapter 6 may come from model size rather than from the strategy.
 - *Reading the chat is limited to one channel at a time.* Cards and the plan are shared across linked channels, but each channel's judge reads its own recent messages. A gap that only shows when the Discord and the Slack conversations are read together will be missed.
 - *Reopened decisions need more data.* Cadence can offer _Keep_ or _Reopen_ when a member argues again against a choice in the decision log, and a larger set of written cases will tune its rate of false positives.
-- *Hosting is a demo set-up.* The free Render plan sleeps after fifteen minutes and loses its files when it restarts. Data survives in a local run, not in the public demo.
+- *Hosting is a demo set-up.* The free Render plan sleeps after fifteen minutes and loses its files when it restarts. Data survives in a local run; in the public demo only if the optional snapshot to object storage is configured.
 - *Voice only on Discord.* Cadence can transcribe a Discord voice call and turn spoken agreements into cards. Slack bots cannot join huddles, so this cannot work on Slack.
 - *A few automated tests depend on timing.* Chapter 6 lists them; one concerns a Discord card that reaches the other channels in a live end-to-end test.
 
@@ -30,7 +30,7 @@
 
 *Documents from the plan.* Cadence already holds the charter, the tasks, the owners and the decision log. From them it could draft the documents a group writes anyway: meeting minutes, a progress report for the teacher, the skeleton of the final report with who writes which part. The draft would be a proposal like any card, and the group would edit it before using it.
 
-*A shared calendar.* Today deadlines and milestones live in the plan as dates. A calendar view in the web app, and an export to Google Calendar or Outlook, would show every deadline, milestone and meeting in one place, with reminders. Cadence could also use it to propose a time for a meeting when members say they are free, still as a card that a member confirms.
+*A shared calendar.* Today the web app can export milestones and dated tasks as an .ics file for Google, Outlook or Apple Calendar, but the file does not update by itself. A calendar view in the web app and a subscribed calendar that stays in sync would show every deadline, milestone and meeting in one place, with reminders. Cadence could also use it to propose a time for a meeting when members say they are free, still as a card that a member confirms.
 
 *A stronger judge where it matters.* The dependency and reopened-decision strategies would be the first to try with a stronger model, on the same written corpora, to see whether the extra cost buys fewer wrong cards.
 

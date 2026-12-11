@@ -38,6 +38,8 @@ Cadence is not a new place where the group has to go. It is a new member in the 
   [Reopened decision (K3)], [An old choice argued again gets _Keep_ or _Reopen_, with the reason saved in the log], [Cadence], [web, Discord, Slack],
   [Small job (CS2)], [A task one person could do while several discuss it gets _I'll take it_, without suggesting a name], [Cadence], [web, Discord, Slack],
   [Check-in], [What is late or at risk, with up to three ways to fix it], [member (`checkin`) or timer], [web, Discord, Slack],
+  [Progress question (CS6)], [Shortly before a task's due date, one question to its owner about how it is going; once per due date, not if the task was discussed or updated recently], [Cadence], [web, Discord, Slack],
+  [Calendar file], [Milestones and tasks with dates as an .ics file for Google, Outlook or Apple Calendar], [member], [web],
   [Questions], [Answers about plan, dates and decisions, citing what is saved; "why did we choose X?" cites the decision log], [member (mention, `ask`, `why`)], [web, Discord, Slack],
   [Task updates], [Status, due date or "waits on" of a task, asked in words or with `task`; the change waits for a click], [member], [web, Discord, Slack],
   [Catch-up], [What changed since the last visit (web) or in the group's other channels (Discord, Slack), shown only to the one who asks], [member (`catchup`)], [web, Discord, Slack],
@@ -69,7 +71,7 @@ Scenarios A to E follow one fictional group, *Sara, Luca, Giulia and Marco*, who
 
 === Scenario A. Starting the project
 
-Sara creates the space "HCI oral exam", writes a three-line profile (literature reviews, about eight free hours a week) and sends the invite link to Luca and Giulia. Each of them lands in the right space after creating an account and writes a profile too. Sara pastes the assignment in the brief dialog; Cadence answers with a charter card: the goal, three deliverables and three milestones. Luca confirms it. Cadence then asks once how they want to plan the work; Sara lists the tasks with `/planning`, and Cadence proposes who does what from the profiles, with the reason for each suggestion. Giulia confirms.
+Sara creates the space "HCI oral exam", writes a three-line profile (literature reviews, about eight free hours a week) and sends the invite link to Luca, Giulia and Marco. Each of them lands in the right space after creating an account and writes a profile too. Sara pastes the assignment in the brief dialog; Cadence answers with a charter card: the goal, three deliverables and three milestones. Luca confirms it. Cadence then asks once how they want to plan the work; Sara lists the tasks with `/planning`, and Cadence proposes who does what from the profiles, with the reason for each suggestion. Giulia confirms.
 
 #wide(grid(columns: (1fr, 1fr), column-gutter: 5mm, align: top,
   figure(shot("final/12b-charter-card-crop.png"), caption: [The charter card, waiting for a member.]),
@@ -134,7 +136,7 @@ Not every member likes the web app, and most groups already live in a Discord se
 #figure(wide(shot("live-channels/discord-decision-cadence-avatar.png", width: 82%)),
   caption: [A decision card on Discord after the group chose, 22 November 2026. The card keeps both options with the arguments members gave, and the border turns green once confirmed. Below it, a member talks to Cadence directly in plain words.]) <fig-live-decision>
 
-The next pictures are simulated chats: the four of us play the presentation group over one evening on Discord and Slack. In the first one nobody calls Cadence: the group agrees that the theory slide needs sources and moves on to fonts, and Cadence steps in on its own. Matteo confirms the card on Discord, and Gabriele sees it settled on Slack.
+The next pictures are simulated chats, rendered by our own script in the look of Discord and Slack rather than captured from the two apps: the four of us play the presentation group over one evening on Discord and Slack. In the first one nobody calls Cadence: the group agrees that the theory slide needs sources and moves on to fonts, and Cadence steps in on its own. Matteo confirms the card on Discord, and Gabriele sees it settled on Slack.
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/discord-cs5.png"), shot("channel-examples/slack-cs5-confirmed.png"))),
@@ -202,7 +204,7 @@ Each strategy is a YAML file in the server with a trigger description, cases whe
 
 === Rules in code, not in the prompt
 
-A prompt can ask a model to be discreet, but it cannot guarantee it. The rules that protect the group are therefore checked by the server, before and after the model writes a card (`proactive.py`): never in a private conversation, one draft at a time, at least 10 messages and 5 minutes since the last unsolicited card, never right after Cadence's own message, no card for something the plan already records, and none on a topic the group silenced with _Not now_. @sec-rules explains them and Annex B lists all twelve.
+A prompt can ask a model to be discreet, but it cannot guarantee it. The rules that protect the group are therefore checked by the server, before and after the model writes a card (`proactive.py`): never in a private conversation, one draft at a time, a minimum gap since the last unsolicited card (2 messages and 60 seconds for owner, decision and blocker cards, 10 messages and 5 minutes for the others), never right after Cadence's own message, no card for something the plan already records, and none on a topic the group silenced with _Not now_. @sec-rules explains them and Annex B lists all twelve.
 
 === Key prompts
 

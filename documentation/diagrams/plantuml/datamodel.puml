@@ -1,0 +1,56 @@
+@startuml datamodel
+!include _style.iuml
+skinparam class {
+  BackgroundColor #FFFFFF
+  BorderColor #C9CFDA
+  HeaderBackgroundColor #EEEBFD
+  FontStyle bold
+  AttributeFontSize 11
+}
+hide circle
+hide methods
+left to right direction
+entity "coord_member" as M {
+  member_id
+  display_name
+  discipline, skills, weekly_hours
+}
+entity "coord_charter" as C {
+  goal, deliverables
+  confirmed_by, confirmed_at
+}
+entity "coord_milestone" as MS {
+  milestone_id
+  title, due_date
+}
+entity "coord_task" as T {
+  task_id
+  title, owner_id, due_date
+  status, progress
+}
+entity "coord_task_dependency" as D {
+  task_id, depends_on
+  source (card and chat line)
+}
+entity "coord_decision" as DE {
+  decision_id
+  question, choice, reason
+  source, reopened_at
+}
+entity "coord_proposal" as P {
+  proposal_id
+  kind, status, payload
+  rationale, expires_at
+  resolved_by
+}
+entity "coord_snooze" as SN {
+  strategy_id, topic_key
+  until
+}
+M ||--o{ T
+T ||--o{ D
+M ||--o{ DE
+M ||--o{ P
+P ||..o{ SN
+C ||--o{ MS
+@enduml

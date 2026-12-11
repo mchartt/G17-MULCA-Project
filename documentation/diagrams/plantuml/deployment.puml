@@ -1,0 +1,28 @@
+@startuml deployment
+!include _style.iuml
+node "Student's laptop or phone" as U {
+  rectangle "Browser" as BR
+  rectangle "Discord app" as DA
+  rectangle "Slack app" as SA
+}
+node "Vercel" as V {
+  rectangle "Public site\ncadence-group-coordinator.vercel.app" as SITE
+}
+node "Render, free plan, Frankfurt\n(one Docker container)" as R {
+  rectangle "Web app + web adapter" as WEB
+  rectangle "Discord client, Slack hub" as BOTS
+  rectangle "MUCA-Server + coordinator" as MS
+  database "SQLite files\n(lost on restart)" as DB
+}
+cloud "Discord and Slack APIs" as API
+cloud "Azure OpenAI\nFrance Central" as AZ
+BR -down-> SITE : HTTPS
+BR -down-> WEB : HTTPS, WebSocket
+DA -down-> API
+SA -down-> API
+API -down-> BOTS : bot events, buttons
+WEB -right-> MS : WebSocket
+BOTS -down-> MS : WebSocket
+MS -down-> DB
+MS -right-> AZ : HTTPS
+@enduml

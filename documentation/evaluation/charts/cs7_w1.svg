@@ -1,0 +1,1512 @@
+<?xml version="1.0" encoding="utf-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN"
+  "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg xmlns:xlink="http://www.w3.org/1999/xlink" width="532.8pt" height="147.6pt" viewBox="0 0 532.8 147.6" xmlns="http://www.w3.org/2000/svg" version="1.1">
+ <metadata>
+  <rdf:RDF xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:cc="http://creativecommons.org/ns#" xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+   <cc:Work>
+    <dc:type rdf:resource="http://purl.org/dc/dcmitype/StillImage"/>
+    <dc:date>2026-12-10T10:07:23.260167</dc:date>
+    <dc:format>image/svg+xml</dc:format>
+    <dc:creator>
+     <cc:Agent>
+      <dc:title>Matplotlib v3.11.2, https://matplotlib.org/</dc:title>
+     </cc:Agent>
+    </dc:creator>
+   </cc:Work>
+  </rdf:RDF>
+ </metadata>
+ <defs>
+  <style type="text/css">*{stroke-linejoin: round; stroke-linecap: butt}</style>
+ </defs>
+ <g id="figure_1">
+  <g id="patch_1">
+   <path d="M 0 147.6 
+L 532.8 147.6 
+L 532.8 0 
+L 0 0 
+L 0 147.6 
+z
+" style="fill: none"/>
+  </g>
+  <g id="axes_1">
+   <g id="patch_2">
+    <path d="M 42.065 136.8 
+L 166.533333 136.8 
+L 166.533333 25.198437 
+L 42.065 25.198437 
+L 42.065 136.8 
+z
+" style="fill: none"/>
+   </g>
+   <g id="patch_3">
+    <path d="M 42.065 66.691326 
+L 122.367151 66.691326 
+L 122.367151 30.271236 
+L 42.065 30.271236 
+z
+" clip-path="url(#pb02776904f)" style="fill: #a9afbc; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_4">
+    <path d="M 42.065 131.727202 
+L 62.140538 131.727202 
+L 62.140538 95.307111 
+L 42.065 95.307111 
+z
+" clip-path="url(#pb02776904f)" style="fill: #4c35c9; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_1">
+    <g id="ytick_1">
+     <g id="line2d_1"/>
+     <g id="text_1">
+      <!-- Before -->
+      <g style="fill: #4a5361" transform="translate(13.96625 52.387531) scale(0.08 -0.08)">
+       <defs>
+        <path id="SchibstedGrotesk-Regular-10" d="M 513 0 
+L 513 4500 
+L 2228 4500 
+Q 2888 4500 3284 4229 
+Q 3681 3959 3681 3438 
+Q 3681 3119 3540 2908 
+Q 3400 2697 3179 2583 
+Q 2959 2469 2716 2441 
+L 2725 2453 
+Q 3219 2372 3536 2065 
+Q 3853 1759 3853 1209 
+Q 3853 763 3645 497 
+Q 3438 231 3094 115 
+Q 2750 0 2341 0 
+L 513 0 
+z
+M 1075 463 
+L 2341 463 
+Q 2706 463 2912 589 
+Q 3119 716 3201 912 
+Q 3284 1109 3284 1322 
+Q 3284 1625 3143 1822 
+Q 3003 2019 2747 2116 
+Q 2491 2213 2141 2213 
+L 1075 2213 
+L 1075 463 
+z
+M 1075 2675 
+L 2200 2675 
+Q 2569 2675 2831 2833 
+Q 3094 2991 3094 3363 
+Q 3094 3659 2892 3848 
+Q 2691 4038 2231 4038 
+L 1075 4038 
+L 1075 2675 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-a9" d="M 1878 -75 
+Q 1397 -75 1045 140 
+Q 694 356 503 751 
+Q 313 1147 313 1684 
+Q 313 2225 503 2622 
+Q 694 3019 1041 3234 
+Q 1388 3450 1856 3450 
+Q 2125 3450 2395 3364 
+Q 2666 3278 2889 3067 
+Q 3113 2856 3248 2489 
+Q 3384 2122 3384 1563 
+L 650 1563 
+L 650 1988 
+L 2928 1988 
+L 2778 1791 
+Q 2763 2234 2634 2503 
+Q 2506 2772 2301 2892 
+Q 2097 3013 1847 3013 
+Q 1550 3013 1334 2858 
+Q 1119 2703 1003 2406 
+Q 888 2109 888 1681 
+Q 888 1050 1145 706 
+Q 1403 363 1878 363 
+Q 2219 363 2451 534 
+Q 2684 706 2794 1031 
+L 3309 856 
+Q 3188 563 2984 355 
+Q 2781 147 2501 36 
+Q 2222 -75 1878 -75 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-b6" d="M 681 0 
+L 681 3988 
+Q 681 4366 859 4527 
+Q 1038 4688 1456 4688 
+L 1878 4688 
+L 1878 4250 
+L 1381 4250 
+Q 1288 4250 1247 4209 
+Q 1206 4169 1206 4075 
+L 1206 0 
+L 681 0 
+z
+M 178 2938 
+L 178 3375 
+L 1963 3375 
+L 1963 2938 
+L 178 2938 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-e2" d="M 1909 -75 
+Q 1434 -75 1071 148 
+Q 709 372 506 769 
+Q 303 1166 303 1688 
+Q 303 2209 506 2606 
+Q 709 3003 1071 3226 
+Q 1434 3450 1909 3450 
+Q 2384 3450 2746 3226 
+Q 3109 3003 3312 2606 
+Q 3516 2209 3516 1688 
+Q 3516 1166 3312 769 
+Q 3109 372 2746 148 
+Q 2384 -75 1909 -75 
+z
+M 1909 363 
+Q 2388 363 2664 719 
+Q 2941 1075 2941 1688 
+Q 2941 2303 2664 2658 
+Q 2388 3013 1909 3013 
+Q 1431 3013 1154 2658 
+Q 878 2303 878 1688 
+Q 878 1075 1154 719 
+Q 1431 363 1909 363 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-f3" d="M 509 0 
+L 509 3375 
+L 1003 3375 
+L 1003 2659 
+L 984 2741 
+Q 1134 3091 1436 3270 
+Q 1738 3450 2047 3450 
+Q 2138 3450 2223 3434 
+Q 2309 3419 2384 3381 
+L 2316 2888 
+Q 2144 2941 1975 2941 
+Q 1869 2941 1711 2898 
+Q 1553 2856 1398 2729 
+Q 1244 2603 1139 2353 
+Q 1034 2103 1034 1688 
+L 1034 0 
+L 509 0 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#SchibstedGrotesk-Regular-10"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-a9" transform="translate(66.546875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-b6" transform="translate(122.65625 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-e2" transform="translate(153.703125 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-f3" transform="translate(212.9375 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-a9" transform="translate(250.15625 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_2">
+     <g id="line2d_2"/>
+     <g id="text_2">
+      <!-- CS7-W1 -->
+      <g style="fill: #4a5361" transform="translate(10.79875 117.423407) scale(0.08 -0.08)">
+       <defs>
+        <path id="SchibstedGrotesk-Regular-11" d="M 2409 -75 
+Q 1772 -75 1292 225 
+Q 813 525 547 1054 
+Q 281 1584 281 2272 
+Q 281 2941 536 3459 
+Q 791 3978 1266 4276 
+Q 1741 4575 2403 4575 
+Q 3075 4575 3578 4228 
+Q 4081 3881 4247 3172 
+L 3650 3031 
+Q 3516 3588 3183 3850 
+Q 2850 4113 2394 4113 
+Q 1919 4113 1583 3872 
+Q 1247 3631 1069 3212 
+Q 891 2794 891 2253 
+Q 891 1703 1073 1281 
+Q 1256 859 1587 623 
+Q 1919 388 2369 388 
+Q 2859 388 3215 684 
+Q 3572 981 3669 1509 
+L 4284 1341 
+Q 4100 647 3594 286 
+Q 3088 -75 2409 -75 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-65" d="M 2044 -75 
+Q 1525 -75 1139 98 
+Q 753 272 515 601 
+Q 278 931 200 1397 
+L 869 1534 
+Q 891 981 1191 684 
+Q 1491 388 2028 388 
+Q 2353 388 2579 494 
+Q 2806 600 2926 794 
+Q 3047 988 3047 1250 
+Q 3047 1600 2845 1770 
+Q 2644 1941 2294 2019 
+L 1706 2150 
+Q 1544 2188 1330 2253 
+Q 1116 2319 916 2447 
+Q 716 2575 583 2794 
+Q 450 3013 450 3353 
+Q 450 3788 673 4056 
+Q 897 4325 1255 4450 
+Q 1613 4575 2016 4575 
+Q 2481 4575 2814 4426 
+Q 3147 4278 3351 4006 
+Q 3556 3734 3628 3356 
+L 2969 3219 
+Q 2944 3506 2828 3704 
+Q 2713 3903 2503 4008 
+Q 2294 4113 1981 4113 
+Q 1728 4113 1508 4038 
+Q 1288 3963 1150 3803 
+Q 1013 3644 1013 3388 
+Q 1013 3119 1198 2958 
+Q 1384 2797 1819 2697 
+L 2413 2559 
+Q 2728 2488 3009 2344 
+Q 3291 2200 3466 1942 
+Q 3641 1684 3641 1263 
+Q 3641 841 3448 541 
+Q 3256 241 2898 83 
+Q 2541 -75 2044 -75 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-14b" d="M 781 0 
+Q 1028 1163 1500 2136 
+Q 1972 3109 2669 4019 
+L 169 4019 
+L 169 4500 
+L 3225 4500 
+L 3225 4078 
+Q 2906 3600 2623 3119 
+Q 2341 2638 2108 2139 
+Q 1875 1641 1706 1109 
+Q 1538 578 1444 0 
+L 781 0 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-1a5" d="M 513 1725 
+L 513 2213 
+L 2609 2213 
+L 2609 1725 
+L 513 1725 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-7e" d="M 1131 0 
+L 194 4500 
+L 738 4500 
+L 1550 425 
+L 1541 425 
+L 2681 4500 
+L 3306 4500 
+L 4441 425 
+L 4431 425 
+L 5244 4500 
+L 5788 4500 
+L 4850 0 
+L 4019 0 
+L 2925 4094 
+L 3050 4094 
+L 1963 0 
+L 1131 0 
+z
+" transform="scale(0.015625)"/>
+        <path id="SchibstedGrotesk-Regular-145" d="M 1134 0 
+L 1134 3584 
+Q 888 3372 672 3226 
+Q 456 3081 191 2981 
+L 191 3513 
+Q 328 3578 481 3676 
+Q 634 3775 829 3967 
+Q 1025 4159 1281 4500 
+L 1684 4500 
+L 1684 0 
+L 1134 0 
+z
+" transform="scale(0.015625)"/>
+       </defs>
+       <use xlink:href="#SchibstedGrotesk-Regular-11"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-65" transform="translate(72.21875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-14b" transform="translate(133.5 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-1a5" transform="translate(176.078125 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-7e" transform="translate(219.296875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-145" transform="translate(312.75 0)"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="patch_5">
+    <path d="M 42.065 136.8 
+L 42.065 25.198437 
+" style="fill: none; stroke: #c9cfda; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_3">
+    <!-- 4 of 26 -->
+    <g style="fill: #15181e" transform="translate(125.478859 51.356281) scale(0.08 -0.08)">
+     <defs>
+      <path id="SchibstedGrotesk-Regular-148" d="M 2481 0 
+L 2481 1488 
+L 2488 1488 
+L 2488 4150 
+L 2625 3850 
+L 631 1481 
+L 444 1644 
+L 3556 1644 
+L 3556 1163 
+L 194 1163 
+L 194 1700 
+L 2566 4500 
+L 3031 4500 
+L 3031 0 
+L 2481 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-Regular-187" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-Regular-146" d="M 219 0 
+L 219 369 
+L 1800 1709 
+Q 2122 1984 2326 2209 
+Q 2531 2434 2628 2665 
+Q 2725 2897 2725 3181 
+Q 2725 3491 2617 3702 
+Q 2509 3913 2306 4019 
+Q 2103 4125 1809 4125 
+Q 1472 4125 1264 3992 
+Q 1056 3859 954 3634 
+Q 853 3409 834 3128 
+L 234 3313 
+Q 253 3613 451 3903 
+Q 650 4194 997 4384 
+Q 1344 4575 1806 4575 
+Q 2069 4575 2334 4500 
+Q 2600 4425 2823 4261 
+Q 3047 4097 3183 3833 
+Q 3319 3569 3319 3194 
+Q 3319 2659 3028 2239 
+Q 2738 1819 2216 1397 
+L 994 406 
+L 597 481 
+L 3406 481 
+L 3406 0 
+L 219 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-Regular-14a" d="M 1975 -75 
+Q 1156 -75 732 525 
+Q 309 1125 309 2159 
+Q 309 2666 412 3105 
+Q 516 3544 727 3873 
+Q 938 4203 1256 4389 
+Q 1575 4575 2006 4575 
+Q 2450 4575 2776 4392 
+Q 3103 4209 3290 3934 
+Q 3478 3659 3509 3375 
+L 2938 3228 
+Q 2919 3631 2676 3878 
+Q 2434 4125 2016 4125 
+Q 1700 4125 1490 3987 
+Q 1281 3850 1154 3625 
+Q 1028 3400 964 3133 
+Q 900 2866 879 2603 
+Q 859 2341 859 2131 
+L 809 2181 
+Q 941 2488 1245 2725 
+Q 1550 2963 2041 2963 
+Q 2434 2963 2767 2786 
+Q 3100 2609 3300 2270 
+Q 3500 1931 3500 1444 
+Q 3500 981 3309 639 
+Q 3119 297 2775 111 
+Q 2431 -75 1975 -75 
+z
+M 1975 375 
+Q 2434 375 2686 664 
+Q 2938 953 2938 1453 
+Q 2938 1956 2688 2234 
+Q 2438 2513 1994 2513 
+Q 1538 2513 1258 2223 
+Q 978 1934 978 1434 
+Q 978 947 1248 661 
+Q 1519 375 1975 375 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#SchibstedGrotesk-Regular-148"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(58.453125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-e2" transform="translate(83.84375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-b6" transform="translate(142.640625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(176.71875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-146" transform="translate(202.109375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-14a" transform="translate(259.984375 0)"/>
+    </g>
+   </g>
+   <g id="text_4">
+    <!-- 1 of 26 -->
+    <g style="fill: #15181e" transform="translate(65.252246 116.392157) scale(0.08 -0.08)">
+     <use xlink:href="#SchibstedGrotesk-Regular-145"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(34.328125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-e2" transform="translate(59.71875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-b6" transform="translate(118.515625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(152.59375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-146" transform="translate(177.984375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-14a" transform="translate(235.859375 0)"/>
+    </g>
+   </g>
+   <g id="text_5">
+    <!-- False cards on negative cases -->
+    <g style="fill: #15181e" transform="translate(42.065 19.198437) scale(0.086 -0.086)">
+     <defs>
+      <path id="SchibstedGrotesk-SemiBold-28" d="M 472 0 
+L 472 4500 
+L 3513 4500 
+L 3513 3822 
+L 1281 3822 
+L 1281 2691 
+L 3256 2691 
+L 3256 2009 
+L 1281 2009 
+L 1281 0 
+L 472 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-8f" d="M 1388 -78 
+Q 1059 -78 796 40 
+Q 534 159 381 386 
+Q 228 613 228 928 
+Q 228 1269 426 1523 
+Q 625 1778 1014 1918 
+Q 1403 2059 1978 2059 
+L 2484 2059 
+L 2428 1984 
+L 2428 2175 
+Q 2428 2538 2290 2722 
+Q 2153 2906 1834 2906 
+Q 1531 2906 1368 2747 
+Q 1206 2588 1181 2306 
+L 372 2459 
+Q 413 2738 598 2963 
+Q 784 3188 1106 3322 
+Q 1428 3456 1881 3456 
+Q 2313 3456 2603 3309 
+Q 2894 3163 3039 2855 
+Q 3184 2547 3184 2059 
+L 3184 763 
+Q 3184 656 3214 622 
+Q 3244 588 3341 588 
+L 3509 588 
+L 3509 0 
+L 3106 0 
+Q 2800 0 2628 164 
+Q 2456 328 2456 616 
+L 2456 806 
+L 2588 769 
+Q 2544 634 2459 487 
+Q 2375 341 2234 212 
+Q 2094 84 1886 3 
+Q 1678 -78 1388 -78 
+z
+M 1600 481 
+Q 1834 481 2023 592 
+Q 2213 703 2323 933 
+Q 2434 1163 2434 1513 
+L 2434 1569 
+L 1991 1569 
+Q 1625 1569 1419 1473 
+Q 1213 1378 1128 1239 
+Q 1044 1100 1044 963 
+Q 1044 844 1098 733 
+Q 1153 622 1275 551 
+Q 1397 481 1600 481 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-d3" d="M 1128 0 
+Q 819 0 637 164 
+Q 456 328 456 616 
+L 456 4688 
+L 1231 4688 
+L 1231 763 
+Q 1231 656 1261 622 
+Q 1291 588 1388 588 
+L 1672 588 
+L 1672 0 
+L 1128 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-f7" d="M 1725 -78 
+Q 1350 -78 1026 36 
+Q 703 150 486 389 
+Q 269 628 203 1003 
+L 938 1147 
+Q 969 819 1167 656 
+Q 1366 494 1697 494 
+Q 2025 494 2198 637 
+Q 2372 781 2372 981 
+Q 2372 1156 2242 1272 
+Q 2113 1388 1828 1434 
+L 1481 1494 
+Q 1306 1525 1112 1576 
+Q 919 1628 747 1726 
+Q 575 1825 467 1995 
+Q 359 2166 359 2428 
+Q 359 2763 537 2991 
+Q 716 3219 1020 3336 
+Q 1325 3453 1706 3453 
+Q 2078 3453 2373 3342 
+Q 2669 3231 2864 3018 
+Q 3059 2806 3119 2497 
+L 2375 2347 
+Q 2353 2497 2284 2620 
+Q 2216 2744 2080 2817 
+Q 1944 2891 1722 2891 
+Q 1463 2891 1294 2786 
+Q 1125 2681 1125 2488 
+Q 1125 2359 1201 2276 
+Q 1278 2194 1418 2141 
+Q 1559 2088 1750 2050 
+L 2125 1978 
+Q 2391 1934 2625 1826 
+Q 2859 1719 3004 1525 
+Q 3150 1331 3150 1016 
+Q 3150 666 2965 420 
+Q 2781 175 2459 48 
+Q 2138 -78 1725 -78 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-a9" d="M 1941 -78 
+Q 1450 -78 1072 137 
+Q 694 353 478 750 
+Q 263 1147 263 1688 
+Q 263 2228 475 2625 
+Q 688 3022 1063 3237 
+Q 1438 3453 1928 3453 
+Q 2203 3453 2483 3368 
+Q 2763 3284 2995 3070 
+Q 3228 2856 3372 2479 
+Q 3516 2103 3516 1525 
+L 759 1525 
+L 759 2016 
+L 2828 2016 
+L 2709 1838 
+Q 2691 2216 2580 2445 
+Q 2469 2675 2295 2779 
+Q 2122 2884 1909 2884 
+Q 1641 2884 1456 2739 
+Q 1272 2594 1176 2323 
+Q 1081 2053 1081 1684 
+Q 1081 1134 1297 823 
+Q 1513 513 1934 513 
+Q 2222 513 2425 659 
+Q 2628 806 2728 1097 
+L 3447 897 
+Q 3325 569 3100 353 
+Q 2875 138 2575 30 
+Q 2275 -78 1941 -78 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-187" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-9f" d="M 1925 -78 
+Q 1413 -78 1041 137 
+Q 669 353 467 750 
+Q 266 1147 266 1688 
+Q 266 2231 467 2628 
+Q 669 3025 1041 3239 
+Q 1413 3453 1922 3453 
+Q 2294 3453 2606 3318 
+Q 2919 3184 3137 2921 
+Q 3356 2659 3444 2278 
+L 2694 2109 
+Q 2619 2481 2420 2673 
+Q 2222 2866 1919 2866 
+Q 1506 2866 1297 2547 
+Q 1088 2228 1088 1681 
+Q 1088 1134 1295 821 
+Q 1503 509 1919 509 
+Q 2216 509 2416 687 
+Q 2616 866 2700 1219 
+L 3431 1063 
+Q 3363 775 3219 561 
+Q 3075 347 2873 205 
+Q 2672 63 2431 -7 
+Q 2191 -78 1925 -78 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-f3" d="M 469 0 
+L 469 3375 
+L 1209 3375 
+L 1209 2631 
+L 1181 2725 
+Q 1338 3091 1631 3272 
+Q 1925 3453 2256 3453 
+Q 2350 3453 2445 3437 
+Q 2541 3422 2628 3384 
+L 2559 2706 
+Q 2369 2763 2188 2763 
+Q 2053 2763 1889 2714 
+Q 1725 2666 1578 2534 
+Q 1431 2403 1336 2158 
+Q 1241 1913 1241 1522 
+L 1241 0 
+L 469 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-a5" d="M 1609 -78 
+Q 1194 -78 880 134 
+Q 566 347 395 745 
+Q 225 1144 225 1694 
+Q 225 2244 397 2637 
+Q 569 3031 883 3242 
+Q 1197 3453 1619 3453 
+Q 1975 3453 2281 3284 
+Q 2588 3116 2763 2722 
+L 2681 2709 
+L 2681 4688 
+L 3456 4688 
+L 3456 0 
+L 2722 0 
+L 2722 688 
+L 2734 641 
+Q 2578 272 2276 97 
+Q 1975 -78 1609 -78 
+z
+M 1872 522 
+Q 2109 522 2300 647 
+Q 2491 772 2603 1030 
+Q 2716 1288 2716 1681 
+Q 2716 2272 2472 2562 
+Q 2228 2853 1878 2853 
+Q 1509 2853 1279 2545 
+Q 1050 2238 1050 1675 
+Q 1050 1131 1272 826 
+Q 1494 522 1872 522 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-e2" d="M 1938 -78 
+Q 1441 -78 1061 145 
+Q 681 369 470 767 
+Q 259 1166 259 1688 
+Q 259 2209 470 2607 
+Q 681 3006 1061 3229 
+Q 1441 3453 1938 3453 
+Q 2434 3453 2812 3229 
+Q 3191 3006 3403 2607 
+Q 3616 2209 3616 1688 
+Q 3616 1166 3403 767 
+Q 3191 369 2811 145 
+Q 2431 -78 1938 -78 
+z
+M 1938 509 
+Q 2334 509 2565 826 
+Q 2797 1144 2797 1688 
+Q 2797 2234 2565 2550 
+Q 2334 2866 1938 2866 
+Q 1538 2866 1308 2550 
+Q 1078 2234 1078 1688 
+Q 1078 1144 1308 826 
+Q 1538 509 1938 509 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-da" d="M 469 0 
+L 469 3375 
+L 1209 3375 
+L 1209 2603 
+L 1188 2741 
+Q 1334 3059 1618 3256 
+Q 1903 3453 2309 3453 
+Q 2688 3453 2942 3283 
+Q 3197 3113 3326 2805 
+Q 3456 2497 3456 2084 
+L 3456 0 
+L 2681 0 
+L 2681 2031 
+Q 2681 2413 2542 2633 
+Q 2403 2853 2075 2853 
+Q 1697 2853 1469 2547 
+Q 1241 2241 1241 1631 
+L 1241 0 
+L 469 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-b7" d="M 1741 -1297 
+Q 947 -1297 567 -1083 
+Q 188 -869 188 -422 
+Q 188 -156 323 25 
+Q 459 206 731 297 
+Q 616 375 545 497 
+Q 475 619 475 763 
+Q 475 947 590 1089 
+Q 706 1231 919 1294 
+Q 672 1444 533 1692 
+Q 394 1941 394 2266 
+Q 394 2625 567 2892 
+Q 741 3159 1055 3306 
+Q 1369 3453 1794 3453 
+Q 2219 3453 2534 3306 
+Q 2850 3159 3025 2892 
+Q 3200 2625 3200 2259 
+Q 3200 1903 3026 1637 
+Q 2853 1372 2534 1225 
+Q 2216 1078 1788 1078 
+L 1534 1078 
+Q 1194 1078 1194 888 
+Q 1194 703 1531 703 
+L 2213 703 
+Q 2578 703 2822 615 
+Q 3066 528 3208 384 
+Q 3350 241 3411 62 
+Q 3472 -116 3472 -297 
+Q 3472 -806 3084 -1051 
+Q 2697 -1297 1888 -1297 
+L 1741 -1297 
+z
+M 1753 -772 
+L 1897 -772 
+Q 2684 -772 2684 -300 
+Q 2684 -113 2545 10 
+Q 2406 134 2050 134 
+L 1556 134 
+Q 1316 134 1139 29 
+Q 963 -75 963 -319 
+Q 963 -547 1156 -659 
+Q 1350 -772 1753 -772 
+z
+M 1794 1578 
+Q 2116 1578 2287 1756 
+Q 2459 1934 2459 2259 
+Q 2459 2584 2287 2767 
+Q 2116 2950 1794 2950 
+Q 1475 2950 1303 2769 
+Q 1131 2588 1131 2259 
+Q 1131 1934 1303 1756 
+Q 1475 1578 1794 1578 
+z
+M 2316 3019 
+L 2316 3359 
+Q 2316 3647 2497 3811 
+Q 2678 3975 2988 3975 
+L 3344 3975 
+L 3344 3388 
+L 2984 3388 
+Q 2888 3388 2858 3353 
+Q 2828 3319 2828 3213 
+L 2828 3019 
+L 2316 3019 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-fe" d="M 1334 0 
+Q 1028 0 847 164 
+Q 666 328 666 616 
+L 666 2788 
+L 159 2788 
+L 159 3375 
+L 666 3375 
+L 666 4053 
+L 1438 4234 
+L 1438 3375 
+L 2081 3375 
+L 2081 2788 
+L 1438 2788 
+L 1438 763 
+Q 1438 656 1467 622 
+Q 1497 588 1594 588 
+L 2109 588 
+L 2109 0 
+L 1334 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-c0" d="M 472 0 
+L 472 3375 
+L 1244 3375 
+L 1244 0 
+L 472 0 
+z
+M 856 3841 
+Q 615 3841 462 3994 
+Q 309 4147 309 4388 
+Q 309 4631 462 4782 
+Q 615 4934 856 4934 
+Q 1100 4934 1251 4782 
+Q 1403 4631 1403 4388 
+Q 1403 4147 1251 3994 
+Q 1100 3841 856 3841 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-10f" d="M 1403 0 
+L 131 3375 
+L 994 3375 
+L 1919 522 
+L 1828 522 
+L 2750 3375 
+L 3613 3375 
+L 2344 0 
+L 1403 0 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-28"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(52.875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-d3" transform="translate(110.734375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f7" transform="translate(139.25 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(192.953125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(251.6875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-9f" transform="translate(274.390625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(331.953125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f3" transform="translate(389.8125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a5" transform="translate(431.46875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f7" transform="translate(492.40625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(545.625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-e2" transform="translate(568.328125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-da" transform="translate(628.4375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(688.734375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-da" transform="translate(711.4375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(771.734375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-b7" transform="translate(830.421875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(886.328125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-fe" transform="translate(942.578125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-c0" transform="translate(979.046875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-10f" transform="translate(1004.9375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(1061.4375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(1120.171875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-9f" transform="translate(1142.875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(1200.4375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f7" transform="translate(1258.296875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(1312 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f7" transform="translate(1370.734375 0)"/>
+    </g>
+   </g>
+  </g>
+  <g id="axes_2">
+   <g id="patch_6">
+    <path d="M 219.798333 136.8 
+L 344.266667 136.8 
+L 344.266667 25.198437 
+L 219.798333 25.198437 
+L 219.798333 136.8 
+z
+" style="fill: none"/>
+   </g>
+   <g id="patch_7">
+    <path d="M 219.798333 66.691326 
+L 300.100484 66.691326 
+L 300.100484 30.271236 
+L 219.798333 30.271236 
+z
+" clip-path="url(#paf6c9eab9a)" style="fill: #a9afbc; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_8">
+    <path d="M 219.798333 131.727202 
+L 219.798333 131.727202 
+L 219.798333 95.307111 
+L 219.798333 95.307111 
+z
+" clip-path="url(#paf6c9eab9a)" style="fill: #4c35c9; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_2">
+    <g id="ytick_3">
+     <g id="line2d_3"/>
+     <g id="text_6">
+      <!-- Before -->
+      <g style="fill: #4a5361" transform="translate(191.699583 52.387531) scale(0.08 -0.08)">
+       <use xlink:href="#SchibstedGrotesk-Regular-10"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-a9" transform="translate(66.546875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-b6" transform="translate(122.65625 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-e2" transform="translate(153.703125 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-f3" transform="translate(212.9375 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-a9" transform="translate(250.15625 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_4">
+     <g id="line2d_4"/>
+     <g id="text_7">
+      <!-- CS7-W1 -->
+      <g style="fill: #4a5361" transform="translate(188.532083 117.423407) scale(0.08 -0.08)">
+       <use xlink:href="#SchibstedGrotesk-Regular-11"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-65" transform="translate(72.21875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-14b" transform="translate(133.5 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-1a5" transform="translate(176.078125 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-7e" transform="translate(219.296875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-145" transform="translate(312.75 0)"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="patch_9">
+    <path d="M 219.798333 136.8 
+L 219.798333 25.198437 
+" style="fill: none; stroke: #c9cfda; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_8">
+    <!-- 42 of 70 -->
+    <g style="fill: #15181e" transform="translate(303.212192 51.356281) scale(0.08 -0.08)">
+     <defs>
+      <path id="SchibstedGrotesk-Regular-144" d="M 1956 -75 
+Q 1175 -75 744 536 
+Q 313 1147 313 2250 
+Q 313 3353 744 3964 
+Q 1175 4575 1956 4575 
+Q 2741 4575 3170 3964 
+Q 3600 3353 3600 2250 
+Q 3600 1147 3170 536 
+Q 2741 -75 1956 -75 
+z
+M 1956 375 
+Q 2475 375 2740 853 
+Q 3006 1331 3006 2250 
+Q 3006 3169 2740 3647 
+Q 2475 4125 1956 4125 
+Q 1438 4125 1172 3647 
+Q 906 3169 906 2250 
+Q 906 1331 1172 853 
+Q 1438 375 1956 375 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#SchibstedGrotesk-Regular-148"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-146" transform="translate(56.984375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(114.21875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-e2" transform="translate(139.609375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-b6" transform="translate(198.40625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(232.484375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-14b" transform="translate(257.875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-144" transform="translate(309.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_9">
+    <!-- 0 of 48 -->
+    <g style="fill: #15181e" transform="translate(222.910042 116.392157) scale(0.08 -0.08)">
+     <defs>
+      <path id="SchibstedGrotesk-Regular-14c" d="M 1850 -75 
+Q 1388 -75 1030 95 
+Q 672 266 470 572 
+Q 269 878 269 1278 
+Q 269 1706 525 2045 
+Q 781 2384 1275 2475 
+Q 1016 2538 822 2672 
+Q 628 2806 523 3001 
+Q 419 3197 419 3438 
+Q 419 3766 601 4023 
+Q 784 4281 1107 4428 
+Q 1431 4575 1853 4575 
+Q 2278 4575 2598 4428 
+Q 2919 4281 3100 4023 
+Q 3281 3766 3281 3438 
+Q 3281 3197 3176 3001 
+Q 3072 2806 2881 2672 
+Q 2691 2538 2431 2475 
+Q 2925 2384 3181 2045 
+Q 3438 1706 3438 1278 
+Q 3438 878 3234 572 
+Q 3031 266 2673 95 
+Q 2316 -75 1850 -75 
+z
+M 1853 419 
+Q 2319 419 2587 659 
+Q 2856 900 2856 1319 
+Q 2856 1728 2587 1973 
+Q 2319 2219 1853 2219 
+Q 1391 2219 1117 1973 
+Q 844 1728 844 1319 
+Q 844 897 1117 658 
+Q 1391 419 1853 419 
+z
+M 1853 2681 
+Q 2256 2681 2487 2865 
+Q 2719 3050 2719 3378 
+Q 2719 3719 2487 3920 
+Q 2256 4122 1853 4122 
+Q 1450 4122 1215 3920 
+Q 981 3719 981 3378 
+Q 981 3050 1215 2865 
+Q 1450 2681 1853 2681 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#SchibstedGrotesk-Regular-144"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(61.140625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-e2" transform="translate(86.53125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-b6" transform="translate(145.328125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(179.40625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-148" transform="translate(204.796875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-14c" transform="translate(264.421875 0)"/>
+    </g>
+   </g>
+   <g id="text_10">
+    <!-- Invalid model answers per call -->
+    <g style="fill: #15181e" transform="translate(219.798333 19.198437) scale(0.086 -0.086)">
+     <defs>
+      <path id="SchibstedGrotesk-SemiBold-32" d="M 256 0 
+L 256 659 
+L 869 659 
+L 869 3841 
+L 256 3841 
+L 256 4500 
+L 2291 4500 
+L 2291 3841 
+L 1678 3841 
+L 1678 659 
+L 2291 659 
+L 2291 0 
+L 256 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-d9" d="M 469 0 
+L 469 3375 
+L 1209 3375 
+L 1209 2819 
+Q 1347 3100 1614 3276 
+Q 1881 3453 2241 3453 
+Q 2588 3453 2833 3276 
+Q 3078 3100 3197 2766 
+Q 3375 3100 3656 3276 
+Q 3938 3453 4281 3453 
+Q 4781 3453 5057 3097 
+Q 5334 2741 5334 2084 
+L 5334 0 
+L 4563 0 
+L 4563 2075 
+Q 4563 2303 4516 2478 
+Q 4469 2653 4356 2753 
+Q 4244 2853 4041 2853 
+Q 3809 2853 3640 2711 
+Q 3472 2569 3380 2311 
+Q 3288 2053 3288 1703 
+L 3288 0 
+L 2516 0 
+L 2516 2075 
+Q 2516 2303 2469 2478 
+Q 2422 2653 2309 2753 
+Q 2197 2853 2000 2853 
+Q 1769 2853 1598 2712 
+Q 1428 2572 1334 2314 
+Q 1241 2056 1241 1700 
+L 1241 0 
+L 469 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-110" d="M 1028 0 
+L 163 3375 
+L 969 3375 
+L 1616 441 
+L 1528 441 
+L 2238 3375 
+L 3259 3375 
+L 3972 425 
+L 3869 425 
+L 4525 3375 
+L 5303 3375 
+L 4434 0 
+L 3356 0 
+L 2666 3019 
+L 2803 3019 
+L 2106 0 
+L 1028 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-f0" d="M 469 -1219 
+L 469 3375 
+L 1200 3375 
+L 1200 2688 
+L 1188 2738 
+Q 1347 3106 1650 3279 
+Q 1953 3453 2313 3453 
+Q 2734 3453 3045 3240 
+Q 3356 3028 3528 2631 
+Q 3700 2234 3700 1681 
+Q 3700 1134 3526 739 
+Q 3353 344 3040 133 
+Q 2728 -78 2303 -78 
+Q 1947 -78 1642 92 
+Q 1338 263 1163 653 
+L 1234 669 
+L 1234 -1219 
+L 469 -1219 
+z
+M 2044 522 
+Q 2416 522 2644 831 
+Q 2872 1141 2872 1700 
+Q 2872 2247 2650 2550 
+Q 2428 2853 2050 2853 
+Q 1819 2853 1626 2729 
+Q 1434 2606 1321 2348 
+Q 1209 2091 1209 1694 
+Q 1209 1106 1451 814 
+Q 1694 522 2044 522 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-32"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-da" transform="translate(39.359375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-10f" transform="translate(97.359375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(153.765625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-d3" transform="translate(211.625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-c0" transform="translate(240.25 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a5" transform="translate(267.0625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(328.34375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-d9" transform="translate(351.046875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-e2" transform="translate(440.796875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a5" transform="translate(503.296875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(564.28125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-d3" transform="translate(623.015625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(651.390625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(674.09375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-da" transform="translate(731.953125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f7" transform="translate(792.203125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-110" transform="translate(845.375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(929.8125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f3" transform="translate(988.5 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f7" transform="translate(1029.859375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(1083.078125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f0" transform="translate(1105.78125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(1169.109375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f3" transform="translate(1227.796875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(1271.40625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-9f" transform="translate(1294.109375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(1351.671875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-d3" transform="translate(1409.53125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-d3" transform="translate(1437.765625 0)"/>
+    </g>
+   </g>
+  </g>
+  <g id="axes_3">
+   <g id="patch_10">
+    <path d="M 397.531667 136.8 
+L 522 136.8 
+L 522 25.198437 
+L 397.531667 25.198437 
+L 397.531667 136.8 
+z
+" style="fill: none"/>
+   </g>
+   <g id="patch_11">
+    <path d="M 397.531667 66.691326 
+L 477.833817 66.691326 
+L 477.833817 30.271236 
+L 397.531667 30.271236 
+z
+" clip-path="url(#p56e9b0c069)" style="fill: #a9afbc; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="patch_12">
+    <path d="M 397.531667 131.727202 
+L 428.918802 131.727202 
+L 428.918802 95.307111 
+L 397.531667 95.307111 
+z
+" clip-path="url(#p56e9b0c069)" style="fill: #4c35c9; stroke: #ffffff; stroke-width: 2; stroke-linejoin: miter"/>
+   </g>
+   <g id="matplotlib.axis_3">
+    <g id="ytick_5">
+     <g id="line2d_5"/>
+     <g id="text_11">
+      <!-- Before -->
+      <g style="fill: #4a5361" transform="translate(369.432917 52.387531) scale(0.08 -0.08)">
+       <use xlink:href="#SchibstedGrotesk-Regular-10"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-a9" transform="translate(66.546875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-b6" transform="translate(122.65625 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-e2" transform="translate(153.703125 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-f3" transform="translate(212.9375 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-a9" transform="translate(250.15625 0)"/>
+      </g>
+     </g>
+    </g>
+    <g id="ytick_6">
+     <g id="line2d_6"/>
+     <g id="text_12">
+      <!-- CS7-W1 -->
+      <g style="fill: #4a5361" transform="translate(366.265417 117.423407) scale(0.08 -0.08)">
+       <use xlink:href="#SchibstedGrotesk-Regular-11"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-65" transform="translate(72.21875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-14b" transform="translate(133.5 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-1a5" transform="translate(176.078125 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-7e" transform="translate(219.296875 0)"/>
+       <use xlink:href="#SchibstedGrotesk-Regular-145" transform="translate(312.75 0)"/>
+      </g>
+     </g>
+    </g>
+   </g>
+   <g id="patch_13">
+    <path d="M 397.531667 136.8 
+L 397.531667 25.198437 
+" style="fill: none; stroke: #c9cfda; stroke-width: 0.8; stroke-linejoin: miter; stroke-linecap: square"/>
+   </g>
+   <g id="text_13">
+    <!-- 9.8–9.9 s -->
+    <g style="fill: #15181e" transform="translate(480.945526 51.356281) scale(0.08 -0.08)">
+     <defs>
+      <path id="SchibstedGrotesk-Regular-14d" d="M 1838 -75 
+Q 1378 -75 1051 108 
+Q 725 291 542 566 
+Q 359 841 328 1122 
+L 900 1272 
+Q 919 863 1147 619 
+Q 1375 375 1841 375 
+Q 2147 375 2347 512 
+Q 2547 650 2664 875 
+Q 2781 1100 2837 1367 
+Q 2894 1634 2912 1896 
+Q 2931 2159 2934 2369 
+L 2984 2281 
+Q 2853 1978 2548 1739 
+Q 2244 1500 1759 1500 
+Q 1363 1500 1030 1683 
+Q 697 1866 495 2209 
+Q 294 2553 294 3038 
+Q 294 3509 492 3854 
+Q 691 4200 1044 4387 
+Q 1397 4575 1856 4575 
+Q 2316 4575 2628 4395 
+Q 2941 4216 3130 3898 
+Q 3319 3581 3401 3168 
+Q 3484 2756 3484 2291 
+Q 3484 1825 3395 1400 
+Q 3306 975 3111 642 
+Q 2916 309 2602 117 
+Q 2288 -75 1838 -75 
+z
+M 1828 1950 
+Q 2284 1950 2562 2250 
+Q 2841 2550 2841 3069 
+Q 2841 3559 2580 3842 
+Q 2319 4125 1863 4125 
+Q 1400 4125 1140 3833 
+Q 881 3541 881 3031 
+Q 881 2531 1132 2240 
+Q 1384 1950 1828 1950 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-Regular-189" d="M 897 -75 
+Q 697 -75 559 62 
+Q 422 200 422 400 
+Q 422 600 559 737 
+Q 697 875 897 875 
+Q 1097 875 1234 737 
+Q 1372 600 1372 400 
+Q 1372 200 1234 62 
+Q 1097 -75 897 -75 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-Regular-1a7" d="M 375 1725 
+L 375 2213 
+L 2825 2213 
+L 2825 1725 
+L 375 1725 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-Regular-f7" d="M 1663 -75 
+Q 1297 -75 998 45 
+Q 700 166 503 411 
+Q 306 656 241 1034 
+L 791 1141 
+Q 825 744 1061 550 
+Q 1297 356 1653 356 
+Q 2006 356 2215 534 
+Q 2425 713 2425 969 
+Q 2425 1188 2276 1316 
+Q 2128 1444 1847 1497 
+L 1438 1575 
+Q 1272 1606 1094 1662 
+Q 916 1719 761 1819 
+Q 606 1919 511 2081 
+Q 416 2244 416 2491 
+Q 416 2822 589 3033 
+Q 763 3244 1048 3347 
+Q 1334 3450 1666 3450 
+Q 2028 3450 2297 3337 
+Q 2566 3225 2734 3015 
+Q 2903 2806 2959 2509 
+L 2381 2394 
+Q 2359 2584 2279 2725 
+Q 2200 2866 2048 2942 
+Q 1897 3019 1656 3019 
+Q 1366 3019 1156 2897 
+Q 947 2775 947 2528 
+Q 947 2391 1017 2294 
+Q 1088 2197 1230 2133 
+Q 1372 2069 1588 2022 
+L 2003 1934 
+Q 2266 1881 2487 1776 
+Q 2709 1672 2843 1487 
+Q 2978 1303 2978 1000 
+Q 2978 666 2811 423 
+Q 2644 181 2348 53 
+Q 2053 -75 1663 -75 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#SchibstedGrotesk-Regular-14d"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-189" transform="translate(56.25 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-14c" transform="translate(83.25 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-1a7" transform="translate(137.453125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-14d" transform="translate(182.1875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-189" transform="translate(238.4375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-14d" transform="translate(264.90625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(324.28125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-f7" transform="translate(349.671875 0)"/>
+    </g>
+   </g>
+   <g id="text_14">
+    <!-- 3.7–4.0 s -->
+    <g style="fill: #15181e" transform="translate(432.03051 116.392157) scale(0.08 -0.08)">
+     <defs>
+      <path id="SchibstedGrotesk-Regular-147" d="M 1853 -75 
+Q 1434 -75 1079 87 
+Q 725 250 497 561 
+Q 269 872 228 1322 
+L 797 1500 
+Q 831 997 1103 686 
+Q 1375 375 1844 375 
+Q 2266 375 2545 620 
+Q 2825 866 2825 1328 
+Q 2825 1509 2748 1714 
+Q 2672 1919 2475 2062 
+Q 2278 2206 1916 2206 
+L 1297 2206 
+L 1297 2681 
+L 1866 2681 
+Q 2263 2681 2473 2892 
+Q 2684 3103 2684 3369 
+Q 2684 3681 2465 3903 
+Q 2247 4125 1847 4125 
+Q 1353 4125 1123 3844 
+Q 894 3563 859 3063 
+L 291 3241 
+Q 309 3563 506 3869 
+Q 703 4175 1050 4375 
+Q 1397 4575 1866 4575 
+Q 2250 4575 2564 4425 
+Q 2878 4275 3062 4014 
+Q 3247 3753 3247 3413 
+Q 3247 3188 3153 2998 
+Q 3059 2809 2871 2675 
+Q 2684 2541 2397 2475 
+Q 2872 2391 3145 2073 
+Q 3419 1756 3419 1341 
+Q 3419 966 3286 697 
+Q 3153 428 2928 258 
+Q 2703 88 2425 6 
+Q 2147 -75 1853 -75 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#SchibstedGrotesk-Regular-147"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-189" transform="translate(56.53125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-14b" transform="translate(79.34375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-1a7" transform="translate(119.28125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-148" transform="translate(166.84375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-189" transform="translate(224.859375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-144" transform="translate(249.859375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-187" transform="translate(311 0)"/>
+     <use xlink:href="#SchibstedGrotesk-Regular-f7" transform="translate(336.390625 0)"/>
+    </g>
+   </g>
+   <g id="text_15">
+    <!-- Median latency of a card draft -->
+    <g style="fill: #15181e" transform="translate(397.531667 19.198437) scale(0.086 -0.086)">
+     <defs>
+      <path id="SchibstedGrotesk-SemiBold-48" d="M 347 0 
+L 597 4500 
+L 1916 4500 
+L 2966 556 
+L 2850 556 
+L 3903 4500 
+L 5225 4500 
+L 5475 0 
+L 4688 0 
+L 4481 3913 
+L 4491 3913 
+L 3394 0 
+L 2428 0 
+L 1331 3913 
+L 1341 3913 
+L 1131 0 
+L 347 0 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-116" d="M 688 -1219 
+L 688 -631 
+L 1234 -631 
+Q 1297 -631 1330 -600 
+Q 1363 -569 1391 -494 
+L 1591 66 
+L 1538 -234 
+L 109 3375 
+L 978 3375 
+L 1928 500 
+L 1825 519 
+L 2772 3375 
+L 3634 3375 
+L 2050 -731 
+Q 1950 -988 1756 -1103 
+Q 1563 -1219 1316 -1219 
+L 688 -1219 
+z
+" transform="scale(0.015625)"/>
+      <path id="SchibstedGrotesk-SemiBold-b6" d="M 619 0 
+L 619 3919 
+Q 619 4325 817 4506 
+Q 1016 4688 1469 4688 
+L 2044 4688 
+L 2044 4100 
+L 1559 4100 
+Q 1466 4100 1430 4061 
+Q 1394 4022 1394 3925 
+L 1394 0 
+L 619 0 
+z
+M 150 2788 
+L 150 3375 
+L 2072 3375 
+L 2072 2788 
+L 150 2788 
+z
+" transform="scale(0.015625)"/>
+     </defs>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-48"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(90.96875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a5" transform="translate(151.515625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-c0" transform="translate(212.796875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(239.609375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-da" transform="translate(297.46875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(357.765625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-d3" transform="translate(380.46875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(409.140625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-fe" transform="translate(465.390625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a9" transform="translate(500.203125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-da" transform="translate(558.890625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-9f" transform="translate(619.1875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-116" transform="translate(674.953125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(733.5 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-e2" transform="translate(756.203125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-b6" transform="translate(816.171875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(852.015625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(874.71875 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(932.578125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-9f" transform="translate(955.28125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(1012.84375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f3" transform="translate(1070.703125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a5" transform="translate(1112.359375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-187" transform="translate(1173.640625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-a5" transform="translate(1196.34375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-f3" transform="translate(1257.4375 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-8f" transform="translate(1298.125 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-b6" transform="translate(1355.015625 0)"/>
+     <use xlink:href="#SchibstedGrotesk-SemiBold-fe" transform="translate(1390.765625 0)"/>
+    </g>
+   </g>
+  </g>
+ </g>
+ <defs>
+  <clipPath id="pb02776904f">
+   <rect x="42.065" y="25.198437" width="124.468333" height="111.601562"/>
+  </clipPath>
+  <clipPath id="paf6c9eab9a">
+   <rect x="219.798333" y="25.198437" width="124.468333" height="111.601562"/>
+  </clipPath>
+  <clipPath id="p56e9b0c069">
+   <rect x="397.531667" y="25.198437" width="124.468333" height="111.601562"/>
+  </clipPath>
+ </defs>
+</svg>

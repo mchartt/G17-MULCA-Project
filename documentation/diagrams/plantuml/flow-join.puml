@@ -1,0 +1,37 @@
+@startuml flow-join
+!include _style.iuml
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #C9CFDA
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #4A5361
+}
+skinparam swimlane {
+  BorderColor #C9CFDA
+  TitleFontStyle bold
+}
+|Creator (Sara)|
+start
+:Open the site, create an account\nand accept the data notice;
+:Create a space and name it;
+:Write a short profile\n(skills, free hours);
+:Share the invite link\n(room code as fallback);
+|Invited member (Luca)|
+:Open the link;
+if (Has an account?) then (yes)
+  :Log in;
+else (no)
+  :Create an account,\naccept the data notice;
+endif
+:Lands in the right group\nand writes a profile;
+|Creator (Sara)|
+:Pastes the assignment\nin the brief dialog;
+|Cadence|
+:Drafts a charter card:\ngoal, deliverables, milestones;
+|Invited member (Luca)|
+:Confirms the charter\n(any member can);
+|Cadence|
+:Asks once: how do you\nwant to plan the work?;
+:From here it listens to the chat\nand steps in only with a reason;
+stop
+@enduml

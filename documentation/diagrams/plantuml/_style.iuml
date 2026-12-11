@@ -1,0 +1,31 @@
+skinparam defaultFontName "Schibsted Grotesk"
+skinparam defaultFontSize 12
+skinparam defaultFontColor #15181E
+skinparam shadowing false
+skinparam roundCorner 12
+skinparam linetype ortho
+skinparam nodesep 40
+skinparam ranksep 55
+skinparam ArrowColor #4A5361
+skinparam ArrowThickness 1.1
+skinparam ArrowFontSize 10
+skinparam ArrowFontColor #4A5361
+skinparam rectangle {
+  BackgroundColor #FFFFFF
+  BorderColor #C9CFDA
+  BorderThickness 1
+}
+skinparam package {
+  BackgroundColor #F6F7F9
+  BorderColor #C9CFDA
+  FontStyle bold
+  FontSize 12
+}
+skinparam database {
+  BackgroundColor #EEEBFD
+  BorderColor #4C35C9
+}
+skinparam cloud {
+  BackgroundColor #F3F0FE
+  BorderColor #9680F4
+}

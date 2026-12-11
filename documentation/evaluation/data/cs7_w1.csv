@@ -1,0 +1,5 @@
+set,version,positives_detected,positives_total,false_cards,negatives_total,invalid_answers,calls,median_latency_s_low,median_latency_s_high,source
+dev x2,baseline 7dc7548,22,22,4,26,42,70,9.8,9.9,server docs/coordinator/CONVERSATION_EVAL.md "CS7 implicit dependencies (27 Nov 2026)"
+dev x2,CS7-W1,22,22,1,26,0,48,3.7,4.0,same
+holdout x1,baseline,8,8,0,7,14,24,9.5,9.5,same
+holdout x1,CS7-W1,8,8,0,7,0,17,4.2,4.2,same

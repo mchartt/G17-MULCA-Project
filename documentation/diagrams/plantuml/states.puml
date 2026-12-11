@@ -1,0 +1,19 @@
+@startuml states
+!include _style.iuml
+skinparam state {
+  BackgroundColor #FFFFFF
+  BorderColor #C9CFDA
+  FontStyle bold
+}
+hide empty description
+[*] -down-> Pending : judge fires, rules pass,\nwriter returns a valid draft
+state Pending #F3F0FE;line.dashed;line:9680F4 : dashed card, buttons shown
+state Applied #EEEBFD;line:4C35C9 : Confirm, I'll take it\nor an option chosen
+state Rejected : Reject
+state Snoozed : Not now: topic silent\nfor 30 minutes
+state Expired : nobody answered\nin 48 hours
+Pending -down-> Applied
+Pending -down-> Rejected
+Pending -down-> Snoozed
+Pending -down-> Expired
+@enduml

@@ -1,0 +1,45 @@
+@startuml sequence
+!include _style.iuml
+skinparam sequence {
+  ParticipantBackgroundColor #FFFFFF
+  ParticipantBorderColor #C9CFDA
+  LifeLineBorderColor #C9CFDA
+  ArrowColor #4A5361
+  ParticipantFontStyle bold
+  GroupBorderColor #9680F4
+  GroupBackgroundColor #F3F0FE
+}
+skinparam ParticipantPadding 12
+skinparam BoxPadding 8
+hide footbox
+actor "Luca\n(any channel)" as L
+participant "Channel adapter\n(MULCA)" as A
+participant "Conversation\n+ judge" as J
+participant "Proactive\nbridge" as B
+participant "Card writer" as W
+participant "Confirm gate" as G
+database "Store" as S
+actor "Sara\n(any channel)" as SA
+
+L -> A : "nobody has taken it yet"
+A -> J : chat turn
+J -> J : judge picks owner-and-date\nor stays silent
+J -> B : offer(strategy, history)
+B -> B : check R1–R5, R8, R10
+alt a rule says no
+  B --> J : vetoed, no card
+else no rule says no
+  B -> W : draft(chat window, plan, profiles)
+  W -> W : model call, strict JSON schema;\nserver validation, one retry
+  W --> B : draft or nothing
+  B -> B : check R6, R7, R9 on the draft
+  B -> S : save card as pending (expires in 48 h)
+  B -> A : send card to every linked channel
+  A --> SA : card, dashed: "Stepping in because…"
+  SA -> A : click Confirm
+  A -> G : click(member, card)
+  G -> S : one transaction: card still pending?\nclick from a member? then apply
+  G -> A : card confirmed, plan updated
+  A --> L : same card, now solid
+end
+@enduml

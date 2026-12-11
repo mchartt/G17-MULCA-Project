@@ -1,0 +1,4 @@
+run,dev_pass,dev_total,holdout_pass,holdout_total,source
+baseline 16ddf50,5,10,8,12,CONVERSATION_EVAL.md "Stability and CS6 progress check-ins (20/11)"
+after run 1,13,13,13,14,same
+after run 2 (holdout x2),,,27,28,same

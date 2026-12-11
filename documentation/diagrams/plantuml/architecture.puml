@@ -1,0 +1,43 @@
+@startuml architecture
+!include _style.iuml
+top to bottom direction
+
+package "Where the group talks" as P0 {
+  rectangle "Web app\nReact 19 + TypeScript (Vercel)" as WEB
+  rectangle "Discord server\nchannel linked with /coordinator link" as DC
+  rectangle "Slack workspace\nchannel linked with /coordinator link" as SL
+}
+
+package "MULCA — channel adapters (Python, Render)" as P1 {
+  rectangle "Web adapter\nrooms, accounts, invites" as WA
+  rectangle "Discord client" as DA
+  rectangle "Slack hub" as SA
+  rectangle "Links and mirror\none project for linked channels" as LK
+}
+
+package "MUCA-Server — lab base + Cadence coordinator (FastAPI, WebSocket)" as P2 {
+  rectangle "Conversation\nlab session per channel" as CV
+  rectangle "Intervention judge\npicks one strategy or silence" as JD
+  rectangle "Proactive bridge\nrules R1–R12" as PB
+  rectangle "Card writer\nstrict JSON schema, one retry" as WR
+  rectangle "Confirm gate\nfirst valid click wins,\nthen the change is saved" as CG
+  database "SQLite store\nplan, decisions, cards, memory" as DB
+}
+
+cloud "Azure OpenAI (France Central)\njudge: gpt-realtime-2.1-mini\nwriter: gpt-6.1-sol" as AZ
+
+WEB -down-> WA
+DC -down-> DA
+SL -down-> SA
+WA -down-> LK
+DA -down-> LK
+SA -down-> LK
+LK -down-> CV : "chat turns"
+CV -right-> JD
+JD -down-> PB : "strategy"
+PB -left-> WR : "draft"
+WR -down-> CG : "pending card"
+CG -right-> DB
+JD .right.> AZ
+WR .right.> AZ
+@enduml

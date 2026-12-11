@@ -1,0 +1,197 @@
+/* Cadence device mockups v2: MacBook Pro 14" (space black) and iPhone 16 Pro
+   (natural titanium), drawn in CSS. Units are CSS px; rendered at 2x-3x. */
+@font-face { font-family: "Inter"; src: local("Inter"); }
+html, body { margin: 0; background: transparent; }
+* { box-sizing: border-box; }
+.stage { position: relative; }
+
+/* ---------------- MacBook Pro 14 ---------------- */
+.mbp { position: absolute; width: 1200px; }
+.mbp .lid {
+  position: relative; width: 1200px; height: 806px;
+  border-radius: 30px 30px 6px 6px;
+  /* anodised space-black edge, a hair lighter than the glass */
+  background: linear-gradient(180deg, #46474c 0%, #2b2c30 3%, #232427 50%, #1d1e21 100%);
+  padding: 3px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.mbp .glass {
+  position: relative; width: 100%; height: 100%;
+  border-radius: 27px 27px 4px 4px; background: #050506; overflow: hidden;
+  padding: 21px 21px 29px 21px;
+}
+.mbp .screen {
+  position: relative; width: 1152px; height: 748px; /* 3024:1964 */
+  border-radius: 13px 13px 0 0; overflow: hidden; background: #000;
+}
+.mbp .screen .band { position: absolute; inset: 0 0 auto 0; height: 28px; background: #000; }
+.mbp .screen img { position: absolute; left: 0; top: 28px; width: 1152px; height: 720px; display: block; }
+.mbp .notch {
+  position: absolute; left: 50%; top: 0; width: 78px; height: 28px; transform: translateX(-50%);
+  background: #050506; border-radius: 0 0 9px 9px; z-index: 3;
+}
+.mbp .notch::after { /* camera lens */
+  content: ""; position: absolute; left: 50%; top: 10px; width: 7px; height: 7px; margin-left: -3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #3a4a6a 0%, #121826 45%, #05070b 70%);
+  box-shadow: 0 0 0 1.5px #0d0e11;
+}
+.mbp .glare { /* faint reflection on the glass */
+  position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  background: linear-gradient(115deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.025) 32%, rgba(255,255,255,0) 33%, rgba(255,255,255,0) 100%);
+}
+.mbp .label { /* "MacBook Pro" is printed on the bottom bezel of the real device; omitted for neutrality */ }
+.mbp .hinge {
+  position: relative; margin: 0 auto; width: 1040px; height: 9px;
+  background: linear-gradient(180deg, #0c0c0e 0%, #2a2b2f 55%, #141416 100%);
+  border-radius: 0 0 4px 4px;
+}
+.mbp .base {
+  position: relative; margin: -2px auto 0; width: 1252px; height: 19px;
+  border-radius: 3px 3px 22px 22px / 3px 3px 15px 15px;
+  background: linear-gradient(180deg, #5a5b60 0%, #3c3d42 18%, #2c2d31 55%, #1b1c1f 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.22), inset 0 -1px 0 rgba(0,0,0,.5);
+}
+.mbp .base::before { /* thumb scoop to open the lid */
+  content: ""; position: absolute; left: 50%; top: 0; width: 170px; height: 7px; margin-left: -85px;
+  border-radius: 0 0 10px 10px;
+  background: linear-gradient(180deg, #17181b 0%, #2a2b2f 100%);
+  box-shadow: inset 0 -1px 0 rgba(255,255,255,.08);
+}
+.mbp .base::after { /* the two rubber feet seen from the front */
+  content: ""; position: absolute; left: 60px; right: 60px; bottom: -3px; height: 3px;
+  background: linear-gradient(90deg, #111 0 26px, transparent 26px calc(100% - 26px), #111 calc(100% - 26px));
+  border-radius: 0 0 3px 3px;
+}
+.mbp .shadow {
+  position: absolute; left: -40px; right: -40px; bottom: -34px; height: 46px; z-index: -1;
+  background: radial-gradient(ellipse at 50% 30%, rgba(15,18,34,.42) 0%, rgba(15,18,34,.16) 42%, rgba(15,18,34,0) 70%);
+  filter: blur(6px);
+}
+
+/* ---------------- iPhone 16 Pro ---------------- */
+.iph { position: absolute; width: 430px; height: 902px; }
+.iph .frame {
+  position: absolute; inset: 0; border-radius: 72px;
+  /* natural titanium: brushed band with polished edges */
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.55) 0, rgba(255,255,255,0) 2.2%, rgba(255,255,255,0) 97.8%, rgba(255,255,255,.45) 100%),
+    linear-gradient(180deg, #d9d5cf 0%, #b9b4ad 20%, #a39e97 55%, #bdb8b1 82%, #8e8982 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(60,55,50,.55),
+    inset 0 0 0 2.5px rgba(255,255,255,.35),
+    0 1px 1px rgba(0,0,0,.25);
+}
+.iph .bezel {
+  position: absolute; inset: 5px; border-radius: 67px; background: #030304;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+}
+.iph .screen {
+  position: absolute; left: 14px; top: 14px; width: 402px; height: 874px;
+  border-radius: 57px; overflow: hidden; background: #fff;
+}
+.iph .island {
+  position: absolute; left: 50%; top: 11px; width: 126px; height: 37px; margin-left: -63px;
+  border-radius: 19px; background: #000; z-index: 5;
+}
+.iph .island::after { /* front camera */
+  content: ""; position: absolute; right: 15px; top: 12px; width: 13px; height: 13px; border-radius: 50%;
+  background: radial-gradient(circle at 38% 38%, #24314d 0%, #0c1220 50%, #000 75%);
+}
+.iph .status { position: absolute; left: 0; right: 0; top: 0; height: 54px; z-index: 4; }
+.iph .status .time {
+  position: absolute; left: 0; width: 140px; top: 17px; text-align: center;
+  font: 600 17px/22px "Inter", sans-serif; letter-spacing: -.2px; color: #000;
+}
+.iph .status svg { position: absolute; top: 21px; }
+.iph .home {
+  position: absolute; left: 50%; bottom: 8px; width: 140px; height: 5px; margin-left: -70px;
+  border-radius: 3px; background: #0b0b0c; z-index: 5;
+}
+.iph .glare {
+  position: absolute; inset: 0; z-index: 6; pointer-events: none; border-radius: 57px;
+  background: linear-gradient(125deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0) 55%, rgba(255,255,255,.06) 56%, rgba(255,255,255,0) 80%);
+}
+.iph .btn {
+  position: absolute; width: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, #7d7871 0%, #d8d4ce 45%, #a9a49d 100%);
+  box-shadow: 0 0 0 .5px rgba(60,55,50,.6);
+}
+.iph .btn.l { left: -3px; }
+.iph .btn.r { right: -3px; background: linear-gradient(270deg, #7d7871 0%, #d8d4ce 45%, #a9a49d 100%); }
+.iph .btn.action { top: 168px; height: 50px; }
+.iph .btn.volup { top: 246px; height: 82px; }
+.iph .btn.voldown { top: 346px; height: 82px; }
+.iph .btn.power { top: 268px; height: 128px; }
+.iph .cam-control { /* flush sapphire camera control, lower right */
+  position: absolute; right: -1px; top: 560px; width: 3px; height: 66px; border-radius: 2px;
+  background: linear-gradient(180deg, #8d8981, #c9c5bf 50%, #8d8981); box-shadow: inset 0 0 0 .5px rgba(0,0,0,.4);
+}
+.iph .shadow {
+  position: absolute; left: 6%; right: 6%; bottom: -22px; height: 34px; z-index: -1;
+  background: radial-gradient(ellipse at 50% 35%, rgba(15,18,34,.40) 0%, rgba(15,18,34,.14) 45%, rgba(15,18,34,0) 70%);
+  filter: blur(5px);
+}
+/* phone screen content: top slice + composer slice, with the status bar above */
+.iph .content { position: absolute; left: 0; right: 0; top: 54px; bottom: 0; overflow: hidden; background: #fff; }
+.iph .content .slice { position: absolute; left: 0; width: 402px; background-repeat: no-repeat; background-size: 402px auto; }
+
+/* ---------- v3 realism pass ---------- */
+.mbp .lid { background: linear-gradient(180deg, #5a5b61 0%, #2e2f33 1.6%, #222327 50%, #1a1b1e 100%);
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), inset 0 1.5px 0 rgba(255,255,255,.28); }
+.mbp .glare { background:
+  linear-gradient(112deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.035) 30%, rgba(255,255,255,0) 30.2%),
+  radial-gradient(120% 70% at 80% -10%, rgba(255,255,255,.05), rgba(255,255,255,0) 60%); }
+.mbp .base { width: 1290px; height: 22px;
+  background: linear-gradient(180deg, #7a7b80 0%, #4a4b50 14%, #303135 50%, #18191c 100%);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.6), 0 2px 1px rgba(0,0,0,.35); }
+.mbp .shadow { bottom: -46px; height: 70px; left: -70px; right: -70px;
+  background: radial-gradient(ellipse at 50% 22%, rgba(12,14,30,.55) 0%, rgba(12,14,30,.22) 38%, rgba(12,14,30,0) 68%); filter: blur(8px); }
+/* iPhone 16 Pro, black titanium, thin bezels */
+.iph .frame { border-radius: 70px;
+  background:
+    linear-gradient(90deg, rgba(255,255,255,.30) 0, rgba(255,255,255,0) 1.6%, rgba(255,255,255,0) 98.4%, rgba(255,255,255,.22) 100%),
+    linear-gradient(180deg, #5c5d62 0%, #3b3c40 18%, #2b2c30 55%, #3a3b3f 85%, #232427 100%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.7), inset 0 0 0 2.2px rgba(255,255,255,.16), 0 18px 30px -12px rgba(10,12,30,.45), 0 2px 2px rgba(0,0,0,.3); }
+.iph .bezel { inset: 4px; border-radius: 66px; }
+.iph .screen { left: 11px; top: 11px; width: 408px; height: 880px; border-radius: 59px; }
+.iph .content .slice, .iph .content img { width: 408px !important; }
+.iph .btn { background: linear-gradient(90deg, #1f2023 0%, #6a6b70 50%, #2a2b2e 100%); box-shadow: 0 0 0 .5px rgba(0,0,0,.7); }
+.iph .btn.r { background: linear-gradient(270deg, #1f2023 0%, #6a6b70 50%, #2a2b2e 100%); }
+.iph .cam-control { background: linear-gradient(180deg, #2a2b2f, #6c6d72 50%, #2a2b2f); }
+.iph .glare { border-radius: 59px; background: linear-gradient(128deg, rgba(255,255,255,.10) 0%, rgba(255,255,255,.03) 38%, rgba(255,255,255,0) 38.3%); }
+.iph .shadow { display: none; }
+
+/* ---------- v4: silver MacBook Pro, thin bezels, menu bar + browser chrome ---------- */
+.mbp .lid { border-radius: 26px 26px 8px 8px; padding: 2.5px;
+  background: linear-gradient(180deg, #e9eaec 0%, #c9cacd 4%, #b9babd 50%, #a9aaad 100%);
+  box-shadow: inset 0 0 0 1px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.9); }
+.mbp .glass { border-radius: 23.5px 23.5px 6px 6px; background: #0a0a0b; padding: 16px 16px 22px 16px; }
+.mbp .screen { width: 1163px; height: 759px; border-radius: 10px 10px 0 0; background: #f4f5f8; }
+.mbp .screen .band { display: none; }
+.mbp .notch { width: 92px; height: 26px; background: #0a0a0b; border-radius: 0 0 10px 10px; }
+.mbp .notch::after { top: 9px; }
+.mbp .menubar { position: absolute; inset: 0 0 auto 0; height: 26px; background: rgba(236,237,241,.96);
+  display: flex; align-items: center; padding: 0 16px; gap: 18px; font: 500 12.5px/1 "IBM Plex Sans", "Inter", sans-serif; color: #1d1d1f; z-index: 2;
+  border-bottom: 1px solid rgba(0,0,0,.06); }
+.mbp .menubar b { font-weight: 700; }
+.mbp .menubar .right { margin-left: auto; display: flex; gap: 14px; align-items: center; }
+.mbp .browser { position: absolute; left: 0; right: 0; top: 26px; height: 40px; background: #e6e7eb; z-index: 2;
+  display: flex; align-items: center; padding: 0 14px; gap: 8px; border-bottom: 1px solid #cfd1d7; }
+.mbp .browser .tl { width: 12px; height: 12px; border-radius: 50%; }
+.mbp .browser .url { margin: 0 auto; width: 420px; height: 26px; border-radius: 7px; background: #fff;
+  display: flex; align-items: center; justify-content: center; gap: 6px; font: 400 12.5px/1 "IBM Plex Sans", sans-serif; color: #3d4456;
+  box-shadow: 0 0 0 .5px rgba(0,0,0,.12); }
+.mbp .screen img.app { top: 66px !important; height: auto !important; }
+.mbp .hinge { width: 1000px; height: 7px; background: linear-gradient(180deg, #3a3b3e 0%, #8d8e91 60%, #5c5d60 100%); }
+.mbp .base { width: 1300px; height: 20px; margin-top: -1px;
+  border-radius: 2px 2px 26px 26px / 2px 2px 16px 16px;
+  background: linear-gradient(180deg, #f2f3f5 0%, #d7d8db 22%, #bfc0c3 60%, #8f9093 100%);
+  box-shadow: inset 0 1px 0 #fff, inset 0 -1.5px 0 rgba(0,0,0,.25); }
+.mbp .base::before { width: 180px; margin-left: -90px; height: 6px;
+  background: linear-gradient(180deg, #a5a6a9 0%, #c9cacd 100%); box-shadow: inset 0 -1px 0 rgba(255,255,255,.6); }
+.mbp .base::after { background: linear-gradient(90deg, #6d6e71 0 30px, transparent 30px calc(100% - 30px), #6d6e71 calc(100% - 30px)); }
+.mbp .glare { background: linear-gradient(112deg, rgba(255,255,255,.07) 0%, rgba(255,255,255,.02) 30%, rgba(255,255,255,0) 30.2%); }
+.mbp .screen img.app { height: 693px !important; object-fit: cover; object-position: center 60%; }
+.mbp .base::after { display: none; }
+.mbp .screen img.app { width: 1163px !important; height: 693px !important; object-fit: fill; }

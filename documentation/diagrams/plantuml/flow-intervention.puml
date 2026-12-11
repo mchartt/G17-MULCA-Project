@@ -1,0 +1,37 @@
+@startuml flow-intervention
+!include _style.iuml
+skinparam activity {
+  BackgroundColor #FFFFFF
+  BorderColor #C9CFDA
+  DiamondBackgroundColor #FFFFFF
+  DiamondBorderColor #4A5361
+}
+skinparam swimlane {
+  BorderColor #C9CFDA
+  TitleFontStyle bold
+}
+|Group|
+start
+:Members talk as usual\nin web, Discord or Slack;
+|Cadence|
+if (A coordination gap?\nowner, dependency, open choice) then (no)
+  :Stays silent;
+  stop
+else (yes)
+endif
+if (Rules allow a card?\ncooldown, no duplicate, not snoozed) then (no)
+  :Stays silent;
+  stop
+else (yes)
+endif
+:Posts one card:\n"Stepping in because…" + evidence;
+|Group|
+if (What does a member do?) then (Confirm or I'll take it)
+  :Plan or decision log updated,\ncard turns solid in every channel;
+elseif (Not now) then
+  :Topic silenced for 30 minutes;
+else (Reject or no answer in 48 h)
+  :Nothing changes;
+endif
+stop
+@enduml

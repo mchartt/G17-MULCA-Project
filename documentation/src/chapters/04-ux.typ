@@ -163,6 +163,7 @@ The last scenario follows one project from start to end, outside our course. It 
   [Tue 24 Nov], [Tommaso comes back from an exam and asks what he missed.], [Catch-up answer],
   [Thu 26 Nov, 09:21], [Tommaso starts the notes for part 2, which describe the chart; the chart was due the day before.], [Possible dependency],
   [Thu 26 Nov, 21:37], [Third round on Google Slides or Canva, the evening before the draft is due.], [Close the decision],
+  [Thu 26 Nov, 21:58], [Tommaso asks Cadence what is still missing before Monday.], [Answer],
   [Mon 30 Nov], [The handout is ready; printing 20 copies is due the next day and has no owner.], [Check-in],
   [Wed 2 Dec], [The presentation is over.], [Silence],
 )
@@ -186,6 +187,16 @@ Over the two weeks Cadence stepped in five times on its own and answered three r
   caption: [Screenshots of the friends' Discord server during the session (Annex C). Last days: 30 November, the check-in (left); 2 December, after the talk (right).]) <fig-ex-crisi4>
 
 == Conversational interaction
+
+=== Dialogue
+
+Cadence is one more participant in a group chat, not an assistant in a private window. The members talk to each other; Cadence reads along and speaks when a member addresses it, when the group starts the project, at a check-in, and when it notices one of the coordination gaps of chapter 2. Every turn that would change the shared plan is a card that a member confirms or rejects; plain answers change nothing. The two diagrams below show the dialogue for the start of a project and for a direct request. The unsolicited turn is the loop of @fig-flow-int.
+
+#figure(wide(image("../../diagrams/v2/dialogue-kickoff.svg", width: 92%)),
+  caption: [Dialogue at the start of a project. Dashed boxes are cards that wait for a member's click; the plan opener is asked once and never repeated.]) <fig-dlg-kickoff>
+
+#figure(wide(image("../../diagrams/v2/dialogue-ask.svg", width: 100%)),
+  caption: [Dialogue when a member writes to Cadence. Questions get an answer from the plan; requests for a change become a card, never a silent edit.]) <fig-dlg-ask>
 
 === Strategies
 

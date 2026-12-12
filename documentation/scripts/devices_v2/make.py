@@ -11,7 +11,7 @@ STATUS = '''<div class="status"><div class="time">9:41</div>
 
 def mbp(img, x, y, url="cadence-group-coordinator.vercel.app"):
     menu = ('<div class="menubar"><b>Chrome</b><span>File</span><span>Edit</span><span>View</span><span>History</span>'
-            '<span>Window</span><span>Help</span><div class="right"><span>Wed 10 Dec</span><span>9:41</span></div></div>')
+            '<span>Window</span><span>Help</span><div class="right"><span>Thu 10 Dec</span><span>9:41</span></div></div>')
     lock = '<svg width="10" height="12" viewBox="0 0 10 12"><rect x="1" y="5" width="8" height="7" rx="1.5" fill="#6b7385"/><path d="M3 5V3.5a2 2 0 014 0V5" stroke="#6b7385" stroke-width="1.4" fill="none"/></svg>'
     browser = ('<div class="browser"><span class="tl" style="background:#ff5f57"></span><span class="tl" style="background:#febc2e"></span>'
                f'<span class="tl" style="background:#28c840"></span><div class="url">{lock}{url}</div><span style="width:60px"></span></div>')

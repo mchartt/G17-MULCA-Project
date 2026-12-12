@@ -170,7 +170,7 @@ e1 = block(xs_st, cy, 330, "Context (where the needs appear)", [
 e2 = block(xn + 30, cy, W - xn - 40, "Constraints (what we cannot change)", [
     ("Time", "course dates are fixed; Cadence never moves a milestone."),
     ("Resource", "Azure for Students credits: each model call has to be worth it (a card draft costs under $0.005)."),
-    ("Technology", "built on the lab's MUCA-Server and MULCA; text only, the lab's voice path untouched; free hosting that sleeps."),
+    ("Technology", "built on the lab's MUCA-Server and MULCA; the lab's voice path untouched (Discord call transcripts are added on top); free hosting that sleeps."),
     ("Other", "every change needs a member's click; no scores or rankings of people; chat excerpts go to the model provider.")])
 H = max(e1, e2) + 10
 head = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H:.0f}" viewBox="0 0 {W} {H:.0f}"><defs><marker id="ah" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 L7 3.5 L0 7 z" fill="{INK2}"/></marker></defs>'

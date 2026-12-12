@@ -22,7 +22,7 @@ def cs7():
     dev_b, dev_a = r[0], r[1]
     panels = [
         ("False cards on negative cases", [int(dev_b["false_cards"]) / 26 * 100, int(dev_a["false_cards"]) / 26 * 100],
-         ["4 of 26", "1 of 26"], "%"),
+         ["5 of 26", "1 of 26"], "%"),
         ("Invalid model answers per call", [42 / 70 * 100, 0.0], ["42 of 70", "0 of 48"], "%"),
         ("Median latency of a card draft", [9.85, 3.85], ["9.8–9.9 s", "3.7–4.0 s"], "s"),
     ]

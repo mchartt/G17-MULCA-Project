@@ -6,6 +6,9 @@
 
 == Functional architecture
 
+Cadence is software only: it needs no hardware of its own beyond the members' phones and laptops, so there is no hardware architecture to describe.
+
+
 Cadence has one job that repeats all through a project: read what the group says, notice a coordination gap, propose one small next step, and wait for the group. @fig-arch shows the parts that do this job and how they talk to each other. It reads from top to bottom.
 
 - *Where the group talks.* The web app, a Discord channel or a Slack channel. A channel joins a space by pasting the space's invite link, and from then on it shares the same project.

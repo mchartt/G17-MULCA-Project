@@ -60,5 +60,5 @@ The traceability table below links each stakeholder need to the goal that answer
   [N4 decide once, remember why], [G4 close choices, keep the reason], [Options with the members' own arguments; _Keep_ or _Reopen_ when a choice returns], [CS3, K3, decision log, `/why`],
   [N5, N8 keep up; see how we work], [G5 catch-up and reflection], [Catch up from the last visit; reflection with group facts only], [catch-up, reflection page],
   [N7 help without orders], [G6 nothing changes without a click], [Dashed card until confirmed; _Why?_ shows the evidence], [confirm gate: first valid click wins, one transaction],
-  [N6, N7 share the organising, no boss], [G7 speak only when it helps], [At most one unsolicited card every 10 messages and 5 minutes; _Not now_], [rules R1–R12 in code, never left to the model],
+  [N6, N7 share the organising, no boss], [G7 speak only when it helps], [Unsolicited cards spaced in code: 2 messages and 60 seconds for owner, decision and blocker cards, 10 messages and 5 minutes for the others; _Not now_], [rules R1–R12 in code, never left to the model],
 ))

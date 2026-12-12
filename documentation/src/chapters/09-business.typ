@@ -49,5 +49,5 @@ The order matters: first evidence, then money. A study with real groups (chapter
   [Platform rules: on Discord, reading messages is a privileged permission, reviewed above 10,000 users and renewed yearly @discordintent2026.], [Prepare the review early, with the privacy notice and the data flows of chapter 5.],
   [Wrong cards erode trust.], [Keep silence as the default, improve the strategies on written corpora before each release, and track turned-down and expired cards per strategy.],
   [Model prices or availability change.], [The judge and the writer are separate settings; a cheaper or stronger model can be swapped without changing the strategies.],
-  [Data protection for European students.], [Keep processing in an EU region (the current Azure deployment is in France Central), and delete a space's data when the group deletes the space.],
+  [Data protection for European students.], [Move the models to EU Data Zone deployments: today the Azure resource is in France Central, but its Global Standard deployments may process data outside the EU. Delete a space's data when the group deletes the space.],
 ))

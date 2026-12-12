@@ -13,8 +13,8 @@
   ..(
     ("1,522", "unit and integration tests passed on 10 Dec; 2 failed, and 5 of 17 browser tests timed out (chapter 6)"),
     ("22 of 22", "dependency cards written when one was expected (dev set, 2 runs), before and after the CS7 change"),
-    ("4 → 1", "false dependency cards in 26 runs where none was expected (dev set, 2 runs), after one prompt change"),
-    ("< $0.005", "model cost of one card draft in the team's logged runs"),
+    ("4 → 1", "false dependency cards in 26 runs of 9 cases where none was expected (dev set), after one prompt change"),
+    ("≈ $0.003", "model cost of one card draft in the team's logged run of 15 November (estimate)"),
   ).map(((n, l)) => block(fill: violet-s, radius: 3pt, inset: (x: 8pt, top: 9pt, bottom: 9pt), width: 100%, height: 27mm, {
     set par(justify: false, first-line-indent: 0pt, leading: 0.5em)
     set text(hyphenate: false)
@@ -24,4 +24,4 @@
   }))))
 #v(4pt)
 
-*Where we are.* The rules, the cards and the confirm gate are covered by automated tests on the server, the channel clients and the web app. The real models were tested on written corpora, in live runs by the team and by four friends who used it for two weeks on their own Discord project (chapters 4 and 6). They found it helpful and not intrusive, and asked for web search and documents. The next steps are a study with real groups over a full project, to measure how much coordination effort Cadence saves, voice meetings and a persistent deployment (chapter 8).
+*Where we are.* The rules, the cards and the confirm gate are covered by automated tests on the server, the channel clients and the web app. The real models were tested on written corpora, in live runs by the team and by four friends who used it for two weeks on their own Discord project (chapters 4 and 6). They told us informally that they found it helpful and not intrusive, and asked for web search and documents. The next steps are a study with real groups over a full project, to measure how much coordination effort Cadence saves, voice meetings and a persistent deployment (chapter 8).

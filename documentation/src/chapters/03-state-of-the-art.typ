@@ -34,10 +34,10 @@ The lab's MUCA-Server follows the CoALA view of language agents: a memory, a cat
 
 #figure(wide(ttable(columns: (1.2fr, 1.6fr, 2fr),
   th[Rule], th[From], th[Where it lives in Cadence],
-  [Speaks rarely], [CCLT @kirschner2018 @janssen2020], [At most one unsolicited card every 10 messages and 5 minutes, checked in code],
+  [Speaks rarely], [CCLT @kirschner2018 @janssen2020], [A minimum gap between unsolicited cards, checked in code (section 5.5)],
   [Always says why], [@amershi2019 @hattie2007], [Every card opens with "Stepping in because…"; _Why?_ shows the exact chat lines],
   [Proposes, never decides], [@horvitz1999 @cho2026], [Confirm gate: only a member's click changes the plan],
-  [Easy to silence], [@horvitz1999 @amershi2019], [_Not now_ silences that topic for 30 minutes in every linked channel],
+  [Easy to silence], [@horvitz1999 @amershi2019], [_Not now_ silences that kind of card on that topic for 30 minutes in every linked channel],
   [No scores on people], [Shared regulation @jarvela2013 @panadero2017], [Reflection shows group facts only; no per-person ranking exists in the data model],
 )), caption: [Five design rules and the readings they come from.]) <tab-rules>
 

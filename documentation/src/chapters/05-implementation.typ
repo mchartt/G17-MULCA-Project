@@ -29,7 +29,7 @@ We did not start from zero. The course lab gave us MUCA-Server, a Python server 
 #wide(ttable(columns: (1.1fr, 2.2fr, 2.6fr),
   th[Part], th[Technology], th[What we added for Cadence],
   [MUCA-Server], [Python 3.11, FastAPI, WebSocket, pydantic, SQLite (aiosqlite)], [the coordination package: strategies, proactive bridge, writer, proposals and appliers, opener, check-in, catch-up, reflection],
-  [Models], [Azure OpenAI, France Central: `gpt-realtime-2.1-mini` as judge, `gpt-6.1-sol` as writer, `gpt-6-luna` for background summaries], [strict JSON schemas for every card, server-side validation, one retry then silence],
+  [Models], [Azure OpenAI, resource in France Central, Global Standard deployments: `gpt-realtime-2.1-mini` as judge, `gpt-6.1-sol` as writer, `gpt-6-luna` for background summaries], [strict JSON schemas for every card, server-side validation, one retry then silence],
   [Discord client], [discord.py with voice receive], [cards as embeds with buttons, `/coordinator` commands, linking, voice transcription],
   [Slack hub], [slack_sdk, Socket Mode], [the same cards as Slack blocks, `/coordinator` commands, linking],
   [Web app], [React 19, TypeScript, Vite; Vitest and Playwright], [landing, accounts and invites, the group chat with cards, pages for tasks, dependencies, milestones, decisions and reflection],
@@ -76,7 +76,7 @@ The judge decides _whether_ a strategy fits. Whether Cadence is _allowed_ to spe
   [R6], [_Not now_: a silenced strategy and topic get no card for 30 minutes], [R12], [The lab's social strategies stay quiet in group chats while the coordinator is on],
 ))
 
-For the three needs the group states explicitly (owner and date, an open decision, a blocker) the gap is shorter: two messages and 60 seconds, because a missed blocker costs more than an extra card. The timers are saved in the group's file, so a server restart does not reset them. The rules are covered by automated tests on the server.
+For three strategies the gap is shorter: owner and date (CS5), close a decision (CS3) and blocker or dependency (CS7) need only two messages and 60 seconds since the last card, because they record what the group itself just said and a missed blocker costs more than an extra card. The long gap of R3 and R4 holds for the cards Cadence thinks of by itself (CS2 and K3). Each strategy also has its own cooldown of 10 messages in its file, so the same kind of card cannot repeat sooner. The timers are saved in the group's file, so a server restart does not reset them. The rules are covered by automated tests on the server.
 
 == Data model
 

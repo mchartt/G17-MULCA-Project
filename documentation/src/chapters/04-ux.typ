@@ -16,7 +16,7 @@ Cadence is not a new place where the group has to go. It is a new member in the 
 
 *Members can also talk to it.* Proactivity is half of the interaction. A member can mention `@coordinator` or use a quick action: paste the assignment, plan the tasks, ask what changed since the last visit, ask why the group chose something. No command has to be learned to start; the slash commands are shortcuts for people who like them.
 
-*Dashed until a person confirms.* Everything Cadence proposes appears as a card with a dashed violet border, the visual sign of "not decided yet". When a member clicks _Confirm_ or _I'll take it_, the card turns solid and says who confirmed it, and the plan changes. The same rule holds in every linked channel. This is how we answer RQ2: the agent proposes, the team decides, and the interface never lets the two look the same.
+*Dashed until a person confirms.* Everything Cadence proposes appears as a card with a dashed violet border, the visual sign of "not decided yet". When a member clicks _Confirm_ or _I'll take it_, the card turns solid and says who confirmed it, and the plan changes. The same rule holds in every linked channel. This is our design answer to RQ2: the agent proposes, the team decides, and the interface never lets the two look the same. Whether members read the cards this way is what the study of section 6.6 has to show.
 
 == What Cadence can do
 
@@ -38,6 +38,8 @@ Cadence is not a new place where the group has to go. It is a new member in the 
   [Reopened decision (K3)], [An old choice argued again gets _Keep_ or _Reopen_, with the reason saved in the log], [Cadence], [web, Discord, Slack],
   [Small job (CS2)], [A task one person could do while several discuss it gets _I'll take it_, without suggesting a name], [Cadence], [web, Discord, Slack],
   [Check-in], [What is late or at risk, with up to three ways to fix it], [member (`checkin`) or timer], [web, Discord, Slack],
+  [Progress question (CS6)], [Shortly before a task's due date, one question to its owner about how it is going; once per due date, not if the task was discussed or updated recently], [Cadence], [web, Discord, Slack],
+  [Calendar file], [Milestones and tasks with dates as an .ics file for Google, Outlook or Apple Calendar], [member], [web],
   [Questions], [Answers about plan, dates and decisions, citing what is saved; "why did we choose X?" cites the decision log], [member (mention, `ask`, `why`)], [web, Discord, Slack],
   [Task updates], [Status, due date or "waits on" of a task, asked in words or with `task`; the change waits for a click], [member], [web, Discord, Slack],
   [Catch-up], [What changed since the last visit (web) or in the group's other channels (Discord, Slack), shown only to the one who asks], [member (`catchup`)], [web, Discord, Slack],
@@ -45,7 +47,7 @@ Cadence is not a new place where the group has to go. It is a new member in the 
   [Card controls], [_Confirm_ or _I'll take it_, _Reject_, _Why?_ with the evidence, _Helpful_, _Not now_ for 30 minutes], [member], [web, Discord, Slack],
   [Reflection], [Weekly page with what the group talked about, did, decided and let slip; no figure about any single person], [member], [web],
   [Voice], [Cadence joins the voice call, transcribes each turn into the channel log and reads it like text; `transcript` shows it privately], [member (`voice`)], [Discord],
-), caption: [Functions of the delivered system. _Cadence_ in the third column means it starts on its own, within the rules of section 4.5.]) <tab-features>
+), caption: [Functions of the delivered system. _Cadence_ in the third column means it starts on its own, within the rules of @sec-rules.]) <tab-features>
 ]
 
 == User workflows
@@ -60,16 +62,16 @@ Cadence is not a new place where the group has to go. It is a new member in the 
 
 == Scenarios
 
-Scenarios A to E follow one fictional group, *Sara, Luca, Giulia and Marco*, who prepare the oral presentation of chapter 2, and show how a group uses the web app. In scenario F the four of us play the group on Discord and Slack: those conversations are simulated. Scenario G is a real example, the group of friends of section 6.5.
+Scenarios A to E follow one fictional group, *Sara, Luca, Giulia and Marco*, who prepare the oral presentation of chapter 2, and show how a group uses the web app. In scenario F the four of us play the group on Discord and Slack: those conversations are simulated. Scenario G is a real session: screenshots of the Discord server of the group of friends of section 6.5.
 
-*How to read the pictures.* The web screens (scenarios A to E) were captured on 10 December 2026 from the delivered web app (`gitlab-dev`, project commit `a8c2981`). The wording of each card was fixed in advance so that the run can be repeated, so the text inside the cards was not written by the model in that run; the cards, rules, buttons and saved state are those of the real app. The Discord and Slack conversations of scenario F are simulated chats written by the team with our own names, in the real card format and wording rules of Cadence; those of scenario G come from the session with friends (Annex C).
+*How to read the pictures.* The web screens (scenarios A to E) were captured on 10 December 2026 from the delivered web app (`gitlab-dev`, project commit `a8c2981`). The wording of each card was fixed in advance so that the run can be repeated, so the text inside the cards was not written by the model in that run; the cards, rules, buttons and saved state are those of the real app. The Discord and Slack conversations of scenario F are simulated chats written by the team with our own names, in the real card format and wording rules of Cadence; the pictures of scenario G are screenshots of the friends' Discord server, taken during their session (Annex C).
 
 #figure(wide(image("../../assets/devices/v2/cs5.png", width: 100%)),
   caption: [The same moment on a laptop and on a phone: Cadence steps in because the group agreed on a task and nobody took it. Real screens of the delivered web app, in device frames we drew for this document.]) <fig-devices>
 
 === Scenario A. Starting the project
 
-Sara creates the space "HCI oral exam", writes a three-line profile (literature reviews, about eight free hours a week) and sends the invite link to Luca and Giulia. Each of them lands in the right space after creating an account and writes a profile too. Sara pastes the assignment in the brief dialog; Cadence answers with a charter card: the goal, three deliverables and three milestones. Luca confirms it. Cadence then asks once how they want to plan the work; Sara lists the tasks with `/planning`, and Cadence proposes who does what from the profiles, with the reason for each suggestion. Giulia confirms.
+Sara creates the space "HCI oral exam", writes a three-line profile (literature reviews, about eight free hours a week) and sends the invite link to Luca, Giulia and Marco. Each of them lands in the right space after creating an account and writes a profile too. Sara pastes the assignment in the brief dialog; Cadence answers with a charter card: the goal, three deliverables and three milestones. Luca confirms it. Cadence then asks once how they want to plan the work; Sara lists the tasks with `/planning`, and Cadence proposes who does what from the profiles, with the reason for each suggestion. Giulia confirms.
 
 #wide(grid(columns: (1fr, 1fr), column-gutter: 5mm, align: top,
   figure(shot("final/12b-charter-card-crop.png"), caption: [The charter card, waiting for a member.]),
@@ -134,7 +136,7 @@ Not every member likes the web app, and most groups already live in a Discord se
 #figure(wide(shot("live-channels/discord-decision-cadence-avatar.png", width: 82%)),
   caption: [A decision card on Discord after the group chose, 22 November 2026. The card keeps both options with the arguments members gave, and the border turns green once confirmed. Below it, a member talks to Cadence directly in plain words.]) <fig-live-decision>
 
-The next pictures are simulated chats: the four of us play the presentation group over one evening on Discord and Slack. In the first one nobody calls Cadence: the group agrees that the theory slide needs sources and moves on to fonts, and Cadence steps in on its own. Matteo confirms the card on Discord, and Gabriele sees it settled on Slack.
+The next pictures are simulated chats, rendered by our own script in the look of Discord and Slack rather than captured from the two apps: the four of us play the presentation group over one evening on Discord and Slack. In the first one nobody calls Cadence: the group agrees that the theory slide needs sources and moves on to fonts, and Cadence steps in on its own. Matteo confirms the card on Discord, and Gabriele sees it settled on Slack.
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/discord-cs5.png"), shot("channel-examples/slack-cs5-confirmed.png"))),
@@ -151,7 +153,7 @@ Members can also talk to Cadence directly, in the same chat and in their own wor
 #pagebreak(weak: true)
 === Scenario G. Two weeks of one project, from brief to presentation
 
-The last scenario follows one project from start to end, outside our course. It is a real example: four friends from our residence used Cadence on their own Discord server for a real course presentation, while some of us stayed in the chat as observers (section 6.5). Part of their organising also went through WhatsApp, so the Discord chat has gaps. The cards below are the ones Cadence proposed. Simone, Davide, Lorenzo and Tommaso study economics and have a 20-minute group presentation, _Dal crollo all'IRI_, on the 1929 crisis in Italy, due on Wednesday 2 December at 10:00. They already talk on a Discord server, so they link it to a Cadence space and keep writing as they always do: in Italian, in short lines, with replies and the odd joke that has nothing to do with the project. Cadence writes in the language of the chat, as its prompts ask (Annex A); the card titles and labels stay in English, as in the code.
+The last scenario follows one project from start to end, outside our course. It is a real session, shown with screenshots of their Discord server: four friends from our residence used Cadence on their own Discord server for a real course presentation, while some of us stayed in the chat as observers (section 6.5). Part of their organising also went through WhatsApp, so the Discord chat has gaps. The cards below are the ones Cadence proposed. Simone, Davide, Lorenzo and Tommaso study economics and have a 20-minute group presentation, _Dal crollo all'IRI_, on the 1929 crisis in Italy, due on Wednesday 2 December at 10:00. They already talk on a Discord server, so they link it to a Cadence space and keep writing as they always do: in Italian, in short lines, with replies and the odd joke that has nothing to do with the project. Cadence writes in the language of the chat, as its prompts ask (Annex A); the card titles and labels stay in English, as in the code.
 
 #ttable(columns: (auto, 1fr, auto),
   th[Day], th[What happens in the chat], th[Cadence],
@@ -161,6 +163,7 @@ The last scenario follows one project from start to end, outside our course. It 
   [Tue 24 Nov], [Tommaso comes back from an exam and asks what he missed.], [Catch-up answer],
   [Thu 26 Nov, 09:21], [Tommaso starts the notes for part 2, which describe the chart; the chart was due the day before.], [Possible dependency],
   [Thu 26 Nov, 21:37], [Third round on Google Slides or Canva, the evening before the draft is due.], [Close the decision],
+  [Thu 26 Nov, 21:58], [Tommaso asks Cadence what is still missing before Monday.], [Answer],
   [Mon 30 Nov], [The handout is ready; printing 20 copies is due the next day and has no owner.], [Check-in],
   [Wed 2 Dec], [The presentation is over.], [Silence],
 )
@@ -169,21 +172,31 @@ Over the two weeks Cadence stepped in five times on its own and answered three r
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-1-charter.png"), shot("channel-examples/crisi29-2-owner.png"))),
-  caption: [The real chat of the group, redrawn in the look of Discord (Annex C). Week 1: 16 November, the charter (left); 18 November, the owner of the chart (right).]) <fig-ex-crisi1>
+  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 1: 16 November, the charter (left); 18 November, the owner of the chart (right).]) <fig-ex-crisi1>
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-3-smalljob.png"), shot("channel-examples/crisi29-4-catchup.png"))),
-  caption: [The real chat of the group, redrawn in the look of Discord (Annex C). Week 1: 20 November, booking the room (left); 24 November, the catch-up (right).]) <fig-ex-crisi2>
+  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 1: 20 November, booking the room (left); 24 November, the catch-up (right).]) <fig-ex-crisi2>
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-5-dependency.png"), shot("channel-examples/crisi29-6-decision.png"))),
-  caption: [The real chat of the group, redrawn in the look of Discord (Annex C). Week 2: 26 November, the dependency in the morning (left) and the slide-tool decision in the evening (right).]) <fig-ex-crisi3>
+  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 2: 26 November, the dependency in the morning (left) and the slide-tool decision in the evening (right).]) <fig-ex-crisi3>
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-7-checkin.png"), shot("channel-examples/crisi29-8-done.png"))),
-  caption: [The real chat of the group, redrawn in the look of Discord (Annex C). Last days: 30 November, the check-in (left); 2 December, after the talk (right).]) <fig-ex-crisi4>
+  caption: [Screenshots of the friends' Discord server during the session (Annex C). Last days: 30 November, the check-in (left); 2 December, after the talk (right).]) <fig-ex-crisi4>
 
 == Conversational interaction
+
+=== Dialogue
+
+Cadence is one more participant in a group chat, not an assistant in a private window. The members talk to each other; Cadence reads along and speaks when a member addresses it, when the group starts the project, at a check-in, and when it notices one of the coordination gaps of chapter 2. Every turn that would change the shared plan is a card that a member confirms or rejects; plain answers change nothing. The two diagrams below show the dialogue for the start of a project and for a direct request. The unsolicited turn is the loop of @fig-flow-int.
+
+#figure(wide(image("../../diagrams/v2/dialogue-kickoff.svg", width: 92%)),
+  caption: [Dialogue at the start of a project. Dashed boxes are cards that wait for a member's click; the plan opener is asked once and never repeated.]) <fig-dlg-kickoff>
+
+#figure(wide(image("../../diagrams/v2/dialogue-ask.svg", width: 100%)),
+  caption: [Dialogue when a member writes to Cadence. Questions get an answer from the plan; requests for a change become a card, never a silent edit.]) <fig-dlg-ask>
 
 === Strategies
 
@@ -202,7 +215,7 @@ Each strategy is a YAML file in the server with a trigger description, cases whe
 
 === Rules in code, not in the prompt
 
-A prompt can ask a model to be discreet, but it cannot guarantee it. The rules that protect the group are therefore checked by the server, before and after the model writes a card (`proactive.py`): never in a private conversation, one draft at a time, at least 10 messages and 5 minutes since the last unsolicited card, never right after Cadence's own message, no card for something the plan already records, and none on a topic the group silenced with _Not now_. @sec-rules explains them and Annex B lists all twelve.
+A prompt can ask a model to be discreet, but it cannot guarantee it. The rules that protect the group are therefore checked by the server, before and after the model writes a card (`proactive.py`): never in a private conversation, one draft at a time, a minimum gap since the last unsolicited card (2 messages and 60 seconds for owner, decision and blocker cards, 10 messages and 5 minutes for the others), never right after Cadence's own message, no card for something the plan already records, and none on a topic the group silenced with _Not now_. @sec-rules explains them and Annex B lists all twelve.
 
 === Key prompts
 

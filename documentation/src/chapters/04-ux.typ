@@ -42,7 +42,7 @@ Cadence is not a new place where the group has to go. It is a new member in the 
   [Calendar file], [Milestones and tasks with dates as an .ics file for Google, Outlook or Apple Calendar], [member], [web],
   [Questions], [Answers about plan, dates and decisions, citing what is saved; "why did we choose X?" cites the decision log], [member (mention, `ask`, `why`)], [web, Discord, Slack],
   [Task updates], [Status, due date or "waits on" of a task, asked in words or with `task`; the change waits for a click], [member], [web, Discord, Slack],
-  [Catch-up], [What changed since the last visit (web) or in the group's other channels (Discord, Slack), shown only to the one who asks], [member (`catchup`)], [web, Discord, Slack],
+  [Catch-up], [What changed since the last visit (web) or in the group's other channels (Discord, Slack), shown only to the one who asks when it comes from the quick action; in the channel when a member asks Cadence by name], [member (`catchup`)], [web, Discord, Slack],
   [Plan and log], [Pages for tasks, dependencies, milestones and decisions; `plan` shows the state privately in a channel], [member], [web, Discord, Slack],
   [Card controls], [_Confirm_ or _I'll take it_, _Reject_, _Why?_ with the evidence, _Helpful_, _Not now_ for 30 minutes], [member], [web, Discord, Slack],
   [Reflection], [Weekly page with what the group talked about, did, decided and let slip; no figure about any single person], [member], [web],
@@ -67,7 +67,7 @@ Scenarios A to E follow one fictional group, *Sara, Luca, Giulia and Marco*, who
 *How to read the pictures.* The web screens (scenarios A to E) were captured on 10 December 2026 from the delivered web app (`gitlab-dev`, project commit `a8c2981`). The wording of each card was fixed in advance so that the run can be repeated, so the text inside the cards was not written by the model in that run; the cards, rules, buttons and saved state are those of the real app. The Discord and Slack conversations of scenario F are simulated chats written by the team with our own names, in the real card format and wording rules of Cadence; the pictures of scenario G are screenshots of the friends' Discord server, taken during their session (Annex C).
 
 #figure(wide(image("../../assets/devices/v2/cs5.png", width: 100%)),
-  caption: [The same moment on a laptop and on a phone: Cadence steps in because the group agreed on a task and nobody took it. Real screens of the delivered web app, in device frames we drew for this document.]) <fig-devices>
+  caption: [The same moment on a laptop and on a phone: Cadence steps in because the group agreed on a task and nobody took it. Real screens of the delivered web app, with the card text fixed in advance (Annex C), in device frames we drew for this document.]) <fig-devices>
 
 === Scenario A. Starting the project
 

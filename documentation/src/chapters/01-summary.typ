@@ -13,7 +13,7 @@
   ..(
     ("1,522", "unit and integration tests passed on 10 Dec; 2 failed, and 5 of 17 browser tests timed out (chapter 6)"),
     ("22 of 22", "dependency cards written when one was expected (dev set, 2 runs), before and after the CS7 change"),
-    ("4 → 1", "false dependency cards in 26 runs of 9 cases where none was expected (dev set), after one prompt change"),
+    ("5 → 1", "false dependency cards in 26 runs of 9 cases where none was expected (dev set), after one prompt change"),
     ("≈ $0.003", "model cost of one card draft in the team's logged run of 15 November (estimate)"),
   ).map(((n, l)) => block(fill: violet-s, radius: 3pt, inset: (x: 8pt, top: 9pt, bottom: 9pt), width: 100%, height: 27mm, {
     set par(justify: false, first-line-indent: 0pt, leading: 0.5em)

@@ -116,6 +116,8 @@ class D:
                 l1 = max(abs(x - px), abs(y - py))
                 l2 = max(abs(nx - x), abs(ny - y))
                 rr = min(r, l1 / 2, l2 / 2)
+                if arrow and i == len(pts) - 2:  # last corner: leave a straight run for the arrowhead
+                    rr = max(0.0, min(rr, l2 - 7))
                 ax = x - (x - px) / l1 * rr if l1 else x
                 ay = y - (y - py) / l1 * rr if l1 else y
                 bx = x + (nx - x) / l2 * rr if l2 else x

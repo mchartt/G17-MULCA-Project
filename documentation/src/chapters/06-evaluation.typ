@@ -16,17 +16,17 @@ All numbers below come from the team's repositories (project commit `a8c2981` on
 
 == Automated tests
 
-We ran every suite again on 10 December 2026 on the delivered branch.
+We ran every suite again on 10 December 2026 on the delivered branch. The channel and web app suites also run in the repository's CI on every change; the figures below for them are from the last run, on 13 December 2026 (project commit `6c766d7`).
 
 #wide(ttable(columns: (1.3fr, 1.6fr, 0.8fr, 0.8fr, 3fr),
   th[Suite], th[What it covers], th[Passed], th[Failed], th[Notes],
   [Server (pytest)], [lab code and the coordinator: rules R1–R12, writer validation, proposals, appliers, opener, check-in, switch off], [874], [1], [the failure is a lab test of the voice assistant (`test_agents.py`), outside the coordinator],
-  [Channels (pytest)], [web adapter, Discord client, Slack hub, linking, mirror, cross-channel scenarios], [469], [1], [C08: a CS5 card proposed from Discord chat reached the other channels after the 10 s window of the test; 1 test skipped],
+  [Channels (pytest)], [web adapter, Discord client, Slack hub, linking, mirror, cross-channel scenarios], [470], [0], [1 test skipped. On 10 December the cross-channel test C08 failed: its scripted card draft had a fixed due date that had already passed, so the server rightly dropped the draft. The test now uses a date relative to the day of the run (`90de4fd`, 11 December) and passes],
   [Web app (Vitest)], [components, cards, pages, safe text rendering], [179], [0], [],
   [Browser (Playwright)], [full flows on an offline stack: create, join, charter, plan, cards, decisions], [12], [5], [the five failures wait for a card or a button that does not appear in time; the same 17 tests passed in two consecutive runs (34 of 34) on 20 November on an earlier commit; we believe the cause is timing in our container, and a re-run on another machine will confirm it],
 ))
 
-In total 1,522 automated tests passed and 2 failed in the three unit and integration suites; in the browser suite 12 of 17 passed and 5 timed out. The cross-channel test C08 concerns a Discord card: the card does reach the other channels, a little after the 10-second window the test allows. Cards on Discord and Slack work in the team's own servers (chapter 4), and a longer window is the planned fix.
+In total 1,523 automated tests pass and 1 fails in the three unit and integration suites; the failure is the lab's voice-assistant test, outside the coordinator. In the browser suite 12 of 17 passed and 5 timed out. Cards on Discord and Slack also work in the team's own servers (chapter 4).
 
 Two properties are tested directly because they are the core promise to the group. No state changes without a member's click: every applier runs only inside the confirm gate, and tests click on cards that are no longer valid, use the wrong button, confirm an owner who left the group, or click twice at once. And with `MUCA_COORDINATOR_ENABLED` off, the server behaves like the lab's original.
 
@@ -77,7 +77,7 @@ Since we built Cadence ourselves, we also asked friends from our student residen
 ), caption: [The session with friends. One group and informal feedback, and part of the organising went through WhatsApp, outside Cadence: it shows real use, not a measured effect, and friends may be kinder to Cadence than strangers.]) <tab-friends>
 
 #block(breakable: false, panel(title: [What this evidence supports])[
-The automated tests show that Cadence stays inside its rules and that nothing changes without a member's click; the one cross-channel test on timing (C08) is described above. On written cases with the real model, the dependency strategy (CS7) found every expected dependency with few false cards, at about \$0.003 to \$0.005 per card draft, and the direct questions were answered from the plan. The same method extends to owner and date, decisions and small jobs (Annex D.3). The two weeks with friends showed Cadence in real use: most of its cards were confirmed, the rest were taken up in the chat, and the friends found it helpful and not intrusive. The study of section 6.6 is the step that turns this into a measured effect.
+The automated tests show that Cadence stays inside its rules and that nothing changes without a member's click. On written cases with the real model, the dependency strategy (CS7) found every expected dependency with few false cards, at about \$0.003 to \$0.005 per card draft, and the direct questions were answered from the plan. The same method extends to owner and date, decisions and small jobs (Annex D.3). The two weeks with friends showed Cadence in real use: most of its cards were confirmed, the rest were taken up in the chat, and the friends found it helpful and not intrusive. The study of section 6.6 is the step that turns this into a measured effect.
 ])
 
 == Protocol for the next study

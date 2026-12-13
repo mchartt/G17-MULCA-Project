@@ -11,7 +11,7 @@
 #v(4pt)
 #wide(grid(columns: (1fr,) * 4, column-gutter: 3mm,
   ..(
-    ("1,522", "unit and integration tests passed on 10 Dec; 2 failed, and 5 of 17 browser tests timed out (chapter 6)"),
+    ("1,523", "unit and integration tests pass; 1 lab test fails, and 5 of 17 browser tests timed out (chapter 6)"),
     ("22 of 22", "dependency cards written when one was expected (dev set, 2 runs), before and after the CS7 change"),
     ("5 → 1", "false dependency cards in 26 runs of 9 cases where none was expected (dev set), after one prompt change"),
     ("≈ $0.003", "model cost of one card draft in the team's logged run of 15 November (estimate)"),

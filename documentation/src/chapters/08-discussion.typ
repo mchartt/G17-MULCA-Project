@@ -18,7 +18,7 @@
 - *Reopened decisions need more data.* Cadence can offer _Keep_ or _Reopen_ when a member argues again against a choice in the decision log, and a larger set of written cases will tune its rate of false positives.
 - *Hosting is a demo set-up.* The free Render plan sleeps after fifteen minutes and loses its files when it restarts. Data survives in a local run; in the public demo only if the optional snapshot to object storage is configured.
 - *Voice only on Discord.* Cadence can transcribe a Discord voice call and turn spoken agreements into cards. Slack bots cannot join huddles, so this cannot work on Slack.
-- *A few automated tests depend on timing.* Chapter 6 lists them; one concerns a Discord card that reaches the other channels in a live end-to-end test.
+- *A few automated tests depend on timing.* Chapter 6 lists them: five browser tests timed out in our container.
 
 == Future work
 

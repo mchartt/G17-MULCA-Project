@@ -52,8 +52,12 @@ def deployment():
     az = d.node(A, ya + 8, AW, "Azure OpenAI", "France Central", "cloud", h=yc + rowh - ya - 8)
     d.line([br.right(0.3), (site.x, br.y + br.h * 0.3)])
     d.label((br.r + site.x) / 2, br.y + br.h * 0.3 - 3, "HTTPS", size=6.6)
-    d.line([br.right(0.8), (M - 8, br.y + br.h * 0.8), (M - 8, site.b + 5), (web.x - 8, site.b + 5), (web.x - 8, web.y + web.h * 0.8), (web.x, web.y + web.h * 0.8)])
-    d.label((M + web.x) / 2 + 4, site.b + 5 + 9, "WebSocket", size=6.6, bg=False)
+    # under the Vercel box: long, straight runs centred in the two gaps
+    yb = max(site.b, br.b) + 6
+    xg1, xg2 = (br.r + site.x) / 2, (site.r + web.x) / 2
+    wy = web.y + web.h * 0.7
+    d.line([br.right(0.8), (xg1, br.y + br.h * 0.8), (xg1, yb), (xg2, yb), (xg2, wy), (web.x, wy)])
+    d.label((xg1 + xg2) / 2, yb + 9, "WebSocket", size=6.6, bg=False)
     d.line([da.right(), (api.x, da.cy)])
     d.line([sa.right(), (api.x, sa.cy)])
     d.line([api.right(), (bots.x, api.cy)])
@@ -179,8 +183,8 @@ def flow_intervention():
     q2 = diamond(d, dcx, q1.b + 22, 196, 52, ["Do the rules allow a card?", "cooldown, duplicates, Not now"])
     s2 = step(d, cx0 + cw - 78, q2.y + 12, 70, "Stay silent")
     post = step(d, dcx - 80, q2.b + 22, 160, "Post one card: “Stepping in because…” with the evidence", "accent")
-    choose = diamond(d, gx + gw / 2, post.b + 18, 132, 42, ["What does", "a member do?"])
     ow = (482 - 2 * 8) / 3
+    choose = diamond(d, ow / 2, post.b + 18, 132, 42, ["What does", "a member do?"])  # on the axis of its first outcome
     oy = choose.b + 30
     o1 = d.node(0, oy, ow, "Confirm or I'll take it", "the plan or decision log changes; the card turns solid everywhere", "circle-check", kind="accent")
     o2 = d.node(ow + 8, oy, ow, "Not now", "the topic stays silent for 30 minutes", "clock-pause", h=o1.h)

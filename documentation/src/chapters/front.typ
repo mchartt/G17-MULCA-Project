@@ -63,6 +63,7 @@
   ([Slides for the tutoring sessions], (0, 0, 0, 100)),
   ([Final documentation (this document)], (100, 0, 0, 0)),
   ([Final video], (100, 0, 0, 0)),
+  ([Final presentation], (100, 0, 0, 0)),
   ([Flipbook (digital book of this document)], (100, 0, 0, 0)),
 )
 #let bar(split) = {
@@ -130,7 +131,7 @@
     stroke: (x, y) => (top: if y == 0 { none } else { 0.5pt + rule-c }, bottom: none, left: none, right: none),
     table.header(text(font: sans, size: 8pt, weight: 600, fill: ink2)[MEMBER], text(font: sans, size: 8pt, weight: 600, fill: ink2)[TASKS]),
     ..member("Matteo Cesandri", c-matteo,
-      [the web app as delivered (interface, UX, user flows and scenarios, chapter 4 and section 5 on the web app); the conversational strategies (section 4.5); the Azure deployment; the Demo Madness video and slides; the final documentation (this document) and its flipbook edition; the final video. Figma together with Francesco.],
+      [the web app as delivered (interface, UX, user flows and scenarios, chapter 4 and section 5 on the web app); the conversational strategies (section 4.5); the Azure deployment; the Demo Madness video and slides; the final documentation (this document) and its flipbook edition; the final video; the final presentation. Figma together with Francesco.],
       [the Discord and Slack integration.]),
     ..member("Francesco Giuseppe Orlando", c-francesco,
       [the design system; the Figma work together with Matteo, including the UNG model (figure 2.1) and the design files of the app; the Demo Madness pitch.],

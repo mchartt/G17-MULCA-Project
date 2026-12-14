@@ -16,7 +16,7 @@
   #block(width: 128mm, {
     set par(justify: false, leading: 0.78em, spacing: 1.2em)
     set text(font: serif, size: 11pt, fill: ink, hyphenate: false)
-    [We want to thank Professor Franca Garzotto for a course that let us build something real, with technologies most of us had never used before. Having designers and engineers in the same team is what we learned most from: the designers got into the way engineers work, and we engineers started thinking about design, about the people who use what we build, and about where a product can go after the exam.]
+    [We want to thank Professor Franca Garzotto for a course that let us build something real, with technologies most of us had never used before. Having a designer and engineers in the same team is what we learned most from: our designer got into the way engineers work, and we engineers started thinking about design, about the people who use what we build, and about where a product can go after the exam.]
     parbreak()
     [We also want to thank our tutor, Thomas Schoegje, who followed us all semester, pointed us to a different approach every time we got stuck, and helped us a lot with the Demo Madness.]
   })
@@ -24,9 +24,10 @@
   #text(font: serif, size: 10.5pt, style: "italic", fill: ink2)[With gratitude,]
   #v(4mm)
   #set text(hyphenate: false)
-  #grid(columns: (62mm, 62mm), column-gutter: 8mm, row-gutter: 5mm,
+  // One name per row, so the longest name stays on a single line.
+  #stack(dir: ttb, spacing: 5mm,
     ..("Matteo Cesandri", "Francesco Giuseppe Orlando", "Matias Chialva", "Gabriele Nicolò").map(n =>
-      text(font: pen, size: 30pt, fill: rgb("#1E2A6B"), n)))
+      box(text(font: pen, size: 30pt, fill: rgb("#1E2A6B"), n))))
   #v(8mm)
   #text(font: "Caveat", size: 17pt, fill: violet)[#text(fill: rgb("#D6336C"))[♥] #h(3pt) Ctrl+Alt+Design]
 ]
@@ -131,13 +132,13 @@
     stroke: (x, y) => (top: if y == 0 { none } else { 0.5pt + rule-c }, bottom: none, left: none, right: none),
     table.header(text(font: sans, size: 8pt, weight: 600, fill: ink2)[MEMBER], text(font: sans, size: 8pt, weight: 600, fill: ink2)[TASKS]),
     ..member("Matteo Cesandri", c-matteo,
-      [the web app as delivered (interface, UX, user flows and scenarios, chapter 4 and section 5 on the web app); the conversational strategies (section 4.5); the Azure deployment; the Demo Madness video and slides; the final documentation (this document) and its flipbook edition; the final video; the final presentation. Figma together with Francesco.],
+      [the web app as delivered (interface, UX, user flows and scenarios, chapters 4 and 5); the conversational strategies (section 4.5); the Azure deployment; the Demo Madness video and slides; the final documentation (this document) and its flipbook edition; the final video; the final presentation. Figma together with Francesco.],
       [the Discord and Slack integration.]),
     ..member("Francesco Giuseppe Orlando", c-francesco,
       [the design system; the Figma work together with Matteo, including the UNG model (figure 2.1) and the design files of the app; the Demo Madness pitch.],
       none),
     ..member("Matias Chialva", c-mathias,
-      [the Discord and Slack integration, together with Gabriele (section 5 on Discord, Slack and voice).],
+      [the Discord and Slack integration, together with Gabriele (section 5.7).],
       [the conversational strategies; the Azure deployment.]),
     ..member("Gabriele Nicolò", c-gabriele,
       [the Discord and Slack integration, together with Matias; the slides for the tutoring sessions.],

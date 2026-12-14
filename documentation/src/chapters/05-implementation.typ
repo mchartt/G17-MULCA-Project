@@ -6,22 +6,22 @@
 
 == Functional architecture
 
-Cadence is software only: it needs no hardware of its own beyond the members' phones and laptops, so there is no hardware architecture to describe.
+Cadence needs no hardware of its own beyond the members' phones and laptops.
 
 
-Cadence has one job that repeats all through a project: read what the group says, notice a coordination gap, propose one small next step, and wait for the group. @fig-arch shows the parts that do this job and how they talk to each other. It reads from top to bottom.
+Cadence has one job that repeats all through a project: read what the group says, notice a coordination gap, propose one small next step, and wait for the group. @fig-arch shows the parts that do this job and how they talk to each other.
 
 - *Where the group talks.* The web app, a Discord channel or a Slack channel. A channel joins a space by pasting the space's invite link, and from then on it shares the same project.
 - *Channel adapters (MULCA).* One adapter per channel turns its messages into the same events and turns Cadence's cards back into native messages: Discord embeds with buttons, Slack blocks, web components. A small link-and-mirror layer keeps one project for all linked channels and copies each line to the others.
 - *Coordinator (MUCA-Server).* Each channel has a conversation session from the lab. A judge model picks, at each turn, one strategy or silence. A proactive bridge applies the rules of @sec-rules. A writer model drafts the card. The confirm gate is the only part allowed to change the plan.
-- *Store.* One SQLite file per group holds the charter, tasks, dependencies, decisions, cards and the lab's memory.
+- *Store.* Each channel keeps its own SQLite file with its chat memory. The shared project (charter, tasks, dependencies, decisions, cards) lives in the file of the group's web space, and a small links file maps each Discord or Slack channel to it.
 
 #figure(wide(diagram("architecture.svg")),
   caption: [Functional architecture. Only the confirm gate writes to the plan; the models only read and propose.]) <fig-arch>
 
 Two kinds of interaction share this path.
 
-*Cadence steps in by itself.* Nobody has to call it. Every message in a linked channel reaches the judge, and when the judge sees one of the gaps of chapter 2 (an agreed action with no owner, work that waits on other work, a question with two options and no decision, a small job three people are discussing) the bridge and the writer turn it into a card. Most of the time the answer is silence, and that is the intended outcome.
+*Cadence steps in by itself.* Nobody has to call it. Every message in a linked channel reaches the judge, and when the judge sees one of the gaps of chapter 2 (an agreed action with no owner, work that waits on other work, a question with two options and no decision, a small job several members are discussing) the bridge and the writer turn it into a card. Most turns end in silence: the bridge allows at most one unsolicited card every 10 messages and 5 minutes.
 
 *Members can also talk to it.* A member can write "Cadence, what is still open before Wednesday?", mention `@Cadence`, or use a command such as `/coordinator kickoff`, `/coordinator planning` or `/coordinator checkin` on Discord and Slack. The same routing rule decides on every channel whether a message is meant for Cadence: a clear call ("Cadence," at the start, a mention, a greeting with the name) is always answered; the bare name in the middle of a sentence is passed to the model as a "maybe", and the model may stay silent when the group is only talking _about_ Cadence. A question to the group ("what do you all think?") is never taken by Cadence. When a direct request asks for a change ("add the rehearsal as a task", "mark the slides at 50%"), the answer is again a card to confirm, never a silent edit.
 
@@ -67,7 +67,7 @@ When someone clicks, the server checks in order: the person is a member of the g
 
 == Rules kept in code <sec-rules>
 
-The judge decides _whether_ a strategy fits. Whether Cadence is _allowed_ to speak is decided by twelve rules in the proactive bridge, written in code and never left to a prompt. They are the practical answer to the cost of interruptions discussed in chapter 3 @kirschner2018.
+The judge decides _whether_ a strategy fits. Whether Cadence is _allowed_ to speak is decided by twelve rules in the proactive bridge, written in code and never left to a prompt. They implement requirement G7 of chapter 2: speak only when it helps.
 
 #wide(ttable(columns: (0.45fr, 3fr, 0.45fr, 3fr),
   th[Rule], th[What it does], th[Rule], th[What it does],
@@ -79,22 +79,22 @@ The judge decides _whether_ a strategy fits. Whether Cadence is _allowed_ to spe
   [R6], [_Not now_: a silenced strategy and topic get no card for 30 minutes], [R12], [The lab's social strategies stay quiet in group chats while the coordinator is on],
 ))
 
-For three strategies the gap is shorter: owner and date (CS5), close a decision (CS3) and blocker or dependency (CS7) need only two messages and 60 seconds since the last card, because they record what the group itself just said and a missed blocker costs more than an extra card. The long gap of R3 and R4 holds for the cards Cadence thinks of by itself (CS2 and K3). Each strategy also has its own cooldown of 10 messages in its file, so the same kind of card cannot repeat sooner. The timers are saved in the group's file, so a server restart does not reset them. The rules are covered by automated tests on the server.
+For three strategies the gap is shorter: owner and date (CS5), close a decision (CS3) and blocker or dependency (CS7) need only two messages and 60 seconds since the last card, because they record what the group itself just said and a missed blocker costs more than an extra card. The long gap of R3 and R4 holds for the cards Cadence thinks of by itself (CS2, and K3 for a reopened decision). Each strategy also has its own cooldown of 10 messages in its file, so the same kind of card cannot repeat sooner. The timers are saved in the group's file, so a server restart does not reset them. The tests that check them are `test_coordinator_m3_proactive.py` and `test_coordinator_limits.py` in the server.
 
 == Data model
 
 @fig-data shows the tables the coordinator adds to the lab's store. Members, the charter and its milestones, tasks and the dependencies between them, decisions and the proposals (cards) themselves. Every dependency keeps its origin: the card and the chat line it came from, or the member who added it by hand. Every decision keeps its reason, and when a closed decision is reopened, who reopened it and when. A `coord_snooze` row is what _Not now_ leaves behind. There is no table of scores or rankings of people, by design.
 
 #figure(diagram("datamodel.svg", width: 100%),
-  caption: [Main tables of the coordination store (one SQLite file per group). Identity and account tables used for linking channels are left out.]) <fig-data>
+  caption: [Main tables of the coordination store (the file of the group's web space). Identity and account tables used for linking channels are left out.]) <fig-data>
 
 == Discord, Slack and voice
 
-The Discord and Slack integration is part of the delivered system, not a mock-up. A channel joins a space with `/coordinator link` or by pasting the invite link; after that, messages are mirrored between the web app and the linked channels, and cards appear in each of them with native buttons. A member can confirm on Slack a card that was first seen on Discord: the click goes to the same confirm gate and every copy of the card updates to "Confirmed by …". The rule on time between unsolicited cards (R4) is shared by all channels of a group, so linking three channels does not triple the interruptions.
+A channel joins a space with `/coordinator link` or by pasting the invite link; after that, messages are mirrored between the web app and the linked channels, and cards appear in each of them with native buttons. A member can confirm on Slack a card that was first seen on Discord: the click goes to the same confirm gate and every copy of the card updates to "Confirmed by …". The rule on time between unsolicited cards (R4) is shared by all channels of a group, so linking three channels does not triple the interruptions.
 
 On Discord, Cadence can also join the group's voice call with `/coordinator voice`. Each spoken turn is transcribed (`gpt-4o-transcribe`), kept in the channel's log as "name (voice)", shown in the web space, and read by the same strategies as typed text: a decision taken out loud can become a decision card in the text channel. A member can read the recent transcript privately with `/coordinator transcript`. Slack does not let bots join huddles, so voice is Discord only.
 
 
 == What we kept simple
 
-We chose one container, one SQLite file per group and two model calls per card, with no extra queue, vector database or agent framework. The project is small, it runs on student credits, and every part has to be explainable at the oral exam. The price of this choice is the free hosting: it sleeps and it may lose its files on restart, which chapter 8 lists as a limit.
+We chose one container, SQLite files on disk and at most three model calls per card (judge, writer and one retry), with no extra queue, vector database or agent framework. The project is small and runs on student credits. On the free hosting the data survives a restart when the snapshot to Supabase Storage is configured; turning it on by default is the next step (chapter 8).

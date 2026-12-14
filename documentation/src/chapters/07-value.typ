@@ -4,48 +4,38 @@
 
 == Who it is for
 
-Cadence is for a group of three to five university students who share a course project and have nobody in charge. They already talk every day, in their own web space, on Discord or on Slack. They do not want a project manager, a new tool to keep up to date, or a bot that comments on everything. They want the project to stop slipping in the same three places: work agreed and never taken, work waiting on other work, and choices that never close.
+Cadence is for a group of three to five university students who share a course project and have nobody in charge. They already talk every day, in their own web space, on Discord or on Slack. In our own course group, and in the friends' session of chapter 6, the project slipped in three places: work agreed and never taken, work waiting on other work, and choices argued again after they were made (chapter 2).
 
-#keyidea[Cadence is the member of the group who notices what slipped, says so once, and lets the group decide.]
+#keyidea[Cadence reads the chat, proposes one card when an owner, a date, a dependency or a decision is missing, and waits for a member to confirm.]
 
 == What the group gets
 
-#wide(ttable(columns: (1.2fr, 1.5fr, 1.8fr),
-  th[The group's problem], th[What Cadence does], th[What the group gains],
-  [A task is agreed in the chat and nobody takes it], [Steps in on its own with an owner and a date, suggested from the members' profiles], [The task gets an owner the same evening, not three days later],
-  [One piece of work waits on another and nobody sees it], [Compares the chat with the plan and asks one question, with who could help and two ways forward], [The group sees the risk while there is still time to change the order of work],
-  [The same choice comes back for the third time], [Lists the options members actually argued for; when a closed choice returns, offers _Keep_ or _Reopen_ with the old reason], [One decision, one reason, written down where everybody finds it],
-  [Organising falls on whoever worries most], [Takes the reminding and the bookkeeping; members can ask it anything about the plan], [The coordination work is shared, and nobody has to play the boss],
-  [Members use different apps], [The same plan and the same cards in the web app, Discord and Slack], [Nobody has to move to a new tool to stay in the loop],
+#wide(ttable(columns: (1.2fr, 1.8fr, 1.5fr),
+  th[The group's problem], th[What Cadence does], th[What it relies on],
+  [A task is agreed in the chat and nobody takes it], [Asks who takes it while the group is still talking about it, with an owner suggested from the members' skills and weekly hours and a date], [CS5; the card cites the chat lines of the agreement],
+  [One piece of work waits on another and nobody sees it], [Fires when a date within about a week, or a milestone, depends on work that is not done; asks one question, names who could help and offers up to three ways around it when the chat or the plan shows one], [CS7; an inferred link stays _possible_ until a member confirms it],
+  [Nobody sees what waits on what], [Draws the plan as a board of tasks with arrows; links Cadence only suggested are dashed, with _Confirm_ and _Not now_ on the arrow], [Dependencies page; the same links as a list for keyboard and screen readers],
+  [A date slips without anyone saying so], [About a day before a task's date, asks its owner one question on how it is going, at most once per date, and only if nobody discussed or updated the task recently], [CS6; facts computed in code from the plan],
+  [The group never looks back at how it works], [Each week shows what was done, what slipped, which decisions closed and how much each channel talked, never per person], [Reflection page; only the list of topics comes from the model],
+  [The same choice comes back], [Lists the options members argued for once at least two members discussed them; when a closed choice returns, offers _Keep_ or _Reopen_ with the old reason], [CS3 and K3; the decision log],
+  [Members use different apps], [The same plan and the same pending card in the web app, Discord and Slack; the first valid click settles it everywhere], [Each linked channel points to the plan of the group's web space],
 ))
 
-Three things carry this value, and all three are part of the product, not settings.
+*It acts on its own while the group talks.* Cadence listens to every message of a linked chat and decides by itself when a gap is worth a card; nobody has to call it or set up a trigger. Rules in the server keep it rare: at most one unsolicited card every 10 messages and 5 minutes, or every 2 messages and 60 seconds when the group itself named the problem (CS5, CS3, CS7) @horvitz1999 @janssen2020.
 
-*It is proactive.* Cadence listens to every message of the group chat and decides by itself when a coordination gap is worth a card. Nobody has to call it, configure a trigger or remember a command: the gaps it looks for are exactly the ones nobody notices in time, so a coordinator that waits to be asked would miss them. Its default is silence, and rules in the server space out its unsolicited cards @horvitz1999 @janssen2020.
+*It follows the work after the card.* A confirmed card becomes a task, a link or a decision in the shared plan. From there Cadence follows dates (CS6), checks new tasks against existing ones for dependencies, and sums up the week on the Reflection page. This is the part a meeting assistant cannot do, because it sees the group only during the meeting.
 
-*It is also there when you ask.* Members can talk to Cadence directly, in plain words or with a quick action: paste the assignment and get a charter, write the tasks and get a split by skills, ask "what changed since Monday?" or "why did we choose Google Slides?". Proactive and on-demand use share the same plan and the same rule: every change waits for a member's click.
-
-*It already works where students talk.* The Discord and Slack bots are part of the delivered system. A channel linked to a space gets the same cards as the web app; the first valid click, from any channel, settles a card everywhere (chapter 4, scenario F).
+*It is also there when you ask.* Members can paste the assignment and get a charter, write the tasks and get a split by skills, ask "what changed since Monday?" or "why did we choose Google Slides?". Requested cards follow the same rule as unsolicited ones: nothing changes until a member confirms.
 
 == Onliness
 
-A short onliness statement, in the usual form:
-
 #block(breakable: false, panel(fill: iris-bg, title: [Onliness statement])[
   #set text(font: serif, size: 10.5pt, fill: ink)
-  Cadence is the only group coordinator we found that *steps in by itself from the ordinary group chat*, keeps *one shared plan across Discord, Slack and the web*, is built *for peer student groups with no manager*, scores *nobody*, and *changes nothing until a member clicks*.
+  Cadence is the only coordinator we found that *notices in the group's own conversation* that a task has no owner, that one piece of work waits on another or that a choice is still open, *proposes the next step with the chat lines behind it*, *follows the work up to its dates*, and does so *with one plan across Discord, Slack and the web*, changing nothing until a member confirms.
 ])
 
-We checked the closest tools on 10 December 2026 (@tab-competitors in chapter 3). Each of them covers part of this list, none of them covers all of it:
-
-- *Slackbot* added event-triggered tasks in October 2026. It can create action items with suggested owners, but the trigger is set up by a user, it lives only in Slack, and it targets company plans @slackbot2026.
-- *Teams Facilitator* captures tasks, decisions and open questions, but only inside a Teams meeting, once someone turns it on, and with a Copilot licence @msfacilitator2026.
-- *Notion Custom Agents* produce a recap after a meeting note and can post it to Slack; they do not follow the group chat as it happens @notion2026.
-- *Asana AI Teammates and Trello AI* help plan and track work, but inside their own boards and projects and after a user action there; they do not listen to the group's conversation @asana2026 @trello2026.
-- *The ASEE 2026 Discord agent* watches a student team's chat, summarises it and gives feedback to students and instructors, but its focus is assessing how the team is doing and alerting the instructor when it struggles @ren2026. Cadence speaks only to the group, proposes the next coordination step, and nothing it records is a judgement of a person.
-
-We word the claim as a combination on purpose. Each single feature exists somewhere, and large vendors are moving fast in this direction. What we did not find is the five together, and the five together are what a group of peers needs: a coordinator that speaks first, in the channels the group already uses, without becoming anyone's supervisor @cho2026 @jarvela2013.
+The comparison is in @tab-competitors (chapter 3), read from each tool's official documentation on 14 December 2026. Drawing dependencies is common (Planner, Notion, Asana); asking before acting exists in Slackbot and the Planner Agent; following a team over time exists in the ASEE research agent, which reports to the instructor. What we did not find is a tool that starts from what the group says in its chat, turns it into owners, dates and dependencies with the group's consent, and then keeps following them. Whether this combination helps a peer group is research question RQ1, which the study of section 6.6 is designed to answer.
 
 == Why the combination matters
 
-The pieces depend on each other. Proactivity without the click would make Cadence a bot that edits the plan behind the group's back. The click without proactivity would make it one more tool that waits to be used. One plan across channels matters because a student group rarely agrees on a single app, and a suggestion that lives in only one channel is lost for the members who are elsewhere. And without scores, members can accept a coordinator in their chat without feeling watched, which is the condition for the whole idea to work in a group of equals @janssen2020 @cho2026.
+The pieces depend on each other. Proactivity without the confirm step would make Cadence a bot that edits the plan behind the group's back. The confirm step without proactivity would make it one more tool that waits to be used. Following the work without the chat would need someone to keep the plan up to date, which is the job nobody in a peer group wants. One plan across channels matters because a student group rarely agrees on a single app: in the friends' session part of the organising happened on WhatsApp, outside Cadence (section 6.5). And the Reflection page counts the group's work, never a person's: the data model has no per-person score.

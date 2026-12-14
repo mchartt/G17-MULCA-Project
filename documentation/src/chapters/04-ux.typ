@@ -8,15 +8,15 @@
 
 == General approach
 
-Cadence is not a new place where the group has to go. It is a new member in the place where the group already talks. This one decision explains most of the design.
+Cadence joins the chat the group already uses, as one more member, and does not ask the group to move to a new tool.
 
-*The chat is the interface.* Students coordinate in a chat because it is cheap: a line, an emoji, a link. Every extra tool adds to the transaction costs we want to lower (chapter 3). So the main surface of Cadence is the group chat, in its own web app or in a Discord or Slack channel linked to it. Pages for tasks, dependencies, milestones and decisions exist, but they are the group's memory, not the reason to open the app.
+*The chat is the interface.* Students coordinate in a chat because it is cheap: a line, an emoji, a link. Every extra tool adds to the transaction costs we want to lower (chapter 3). So the main surface of Cadence is the group chat, in its own web app or in a Discord or Slack channel linked to it. The task, dependency, milestone and decision pages keep what the group confirmed in the chat.
 
-*Cadence speaks first, but rarely.* Most assistants wait for a command. The coordination gaps of chapter 2 are exactly the ones nobody notices in time, so a coordinator that waits cannot catch them. Cadence listens to every message and steps in on its own when it recognises a gap: an agreed action with no owner, a dated piece of work that may wait on another, a choice that keeps coming back, a small job that three people are discussing. Rules in the server keep its unsolicited cards rare (@sec-rules), and most of the time its decision is to stay silent.
+*Cadence speaks first, but rarely.* The coordination gaps of chapter 2 are exactly the ones nobody notices in time, so a coordinator that waits cannot catch them. Cadence listens to every message and steps in on its own when it recognises a gap: an agreed action with no owner, a dated piece of work that may wait on another, a choice that keeps coming back, a small job that several members are discussing. Rules in the server keep its unsolicited cards rare (@sec-rules), and most of the time its decision is to stay silent.
 
-*Members can also talk to it.* Proactivity is half of the interaction. A member can mention `@coordinator` or use a quick action: paste the assignment, plan the tasks, ask what changed since the last visit, ask why the group chose something. No command has to be learned to start; the slash commands are shortcuts for people who like them.
+*Members can also talk to it.* A member can mention `@coordinator` or use a quick action: paste the assignment, plan the tasks, ask what changed since the last visit, ask why the group chose something. No command has to be learned to start; the slash commands are shortcuts for people who like them.
 
-*Dashed until a person confirms.* Everything Cadence proposes appears as a card with a dashed violet border, the visual sign of "not decided yet". When a member clicks _Confirm_ or _I'll take it_, the card turns solid and says who confirmed it, and the plan changes. The same rule holds in every linked channel. This is our design answer to RQ2: the agent proposes, the team decides, and the interface never lets the two look the same. Whether members read the cards this way is what the study of section 6.6 has to show.
+*Dashed until a person confirms.* Everything Cadence proposes appears as a card with a dashed violet border, the visual sign of "not decided yet". When a member clicks _Confirm_ or _I'll take it_, the card turns solid and says who confirmed it, and the plan changes. On Discord and Slack a waiting card has a violet bar and its status written in words; once confirmed the bar turns green. This is our design answer to RQ2: a proposal and a decision never look the same. Whether members read the cards this way is what the study of section 6.6 has to show.
 
 == What Cadence can do
 
@@ -42,7 +42,7 @@ Cadence is not a new place where the group has to go. It is a new member in the 
   [Calendar file], [Milestones and tasks with dates as an .ics file for Google, Outlook or Apple Calendar], [member], [web],
   [Questions], [Answers about plan, dates and decisions, citing what is saved; "why did we choose X?" cites the decision log], [member (mention, `ask`, `why`)], [web, Discord, Slack],
   [Task updates], [Status, due date or "waits on" of a task, asked in words or with `task`; the change waits for a click], [member], [web, Discord, Slack],
-  [Catch-up], [What changed since the last visit (web) or in the group's other channels (Discord, Slack), shown only to the one who asks when it comes from the quick action; in the channel when a member asks Cadence by name], [member (`catchup`)], [web, Discord, Slack],
+  [Catch-up], [Decisions, new and finished tasks, and messages in this and the other linked channels since the member's last catch-up, built from saved data with no model call; private from the quick action or `catchup`, in the channel when a member asks Cadence by name], [member (`catchup`)], [web, Discord, Slack],
   [Plan and log], [Pages for tasks, dependencies, milestones and decisions; `plan` shows the state privately in a channel], [member], [web, Discord, Slack],
   [Card controls], [_Confirm_ or _I'll take it_, _Reject_, _Why?_ with the evidence, _Helpful_, _Not now_ for 30 minutes], [member], [web, Discord, Slack],
   [Reflection], [Weekly page with what the group talked about, did, decided and let slip; no figure about any single person], [member], [web],
@@ -107,7 +107,7 @@ The card opens with its reason, proposes the task, a date before the first miles
   ],
 )
 
-This is the strategy we tested most with the real model, because a false dependency card is worse than none: it costs the group a discussion about nothing. Chapter 6 reports how often it was wrong.
+This is the strategy we tested most with the real model: after we rewrote its instructions, false dependency cards on our written cases fell from 5 of 26 runs to 1 of 26, with no expected card lost (section 6.3).
 
 === Scenario D. Google Slides or Keynote (decision and small job)
 
@@ -168,7 +168,7 @@ The last scenario follows one project from start to end, outside our course. It 
   [Fri 11 Dec], [The presentation is over.], [Silence],
 )
 
-Over the two weeks Cadence stepped in five times on its own and answered three requests. Each time it brought up one thing, said why, and left the choice to the group; the small talk in between got no answer. The chart got an owner a few minutes later; when it was late, the card asked a question instead of moving a date, and the group found its own way round it. The slide-tool decision went into the log with the group's reason, and on the last day nothing was open, so Cadence had nothing to say. This is one group of friends; how often groups react like this over a whole project is what the study of chapter 6 is meant to measure.
+Over the two weeks Cadence stepped in five times on its own and answered three requests. Three of its cards were confirmed with a click, two were taken up in words within minutes, and none was rejected; the small talk in between got no answer. The chart got an owner a few minutes later; when it was late, the card asked a question instead of moving a date. The slide-tool decision went into the log with the group's reason, and on the last day nothing was open, so Cadence had nothing to say. This is one group of friends; how often groups react like this over a whole project is what the study of chapter 6 is meant to measure.
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: center + top,
     shot("channel-examples/crisi29-1-charter.png", width: 85%), shot("channel-examples/crisi29-2-owner.png", width: 85%))),
@@ -190,7 +190,7 @@ Over the two weeks Cadence stepped in five times on its own and answered three r
 
 === Dialogue
 
-Cadence is one more participant in a group chat, not an assistant in a private window. The members talk to each other; Cadence reads along and speaks when a member addresses it, when the group starts the project, at a check-in, and when it notices one of the coordination gaps of chapter 2. Every turn that would change the shared plan is a card that a member confirms or rejects; plain answers change nothing. The two diagrams below show the dialogue for the start of a project and for a direct request. The unsolicited turn is the loop of @fig-flow-int.
+The members talk to each other; Cadence reads along and speaks when a member addresses it, when the group starts the project, at a check-in, and when it notices one of the coordination gaps of chapter 2. Every turn that would change the shared plan is a card that a member confirms or rejects; plain answers change nothing. The two diagrams below show the dialogue for the start of a project and for a direct request. The unsolicited turn is the loop of @fig-flow-int.
 
 #figure(wide(image("../../diagrams/v2/dialogue-kickoff.svg", width: 92%)),
   caption: [Dialogue at the start of a project. Dashed boxes are cards that wait for a member's click; the plan opener is asked once and never repeated.]) <fig-dlg-kickoff>
@@ -206,11 +206,12 @@ Each strategy is a YAML file in the server with a trigger description, cases whe
   th[Strategy], th[Steps in when], th[Must stay silent when], th[Card],
   [CS5 Owner and date], [the group agreed a concrete piece of work and moved on without an owner or a date], [someone already took it ("I'll do it"); a member's own next step; the plan already has an owner], [task, date, suggested owner],
   [CS7 Blocker or dependency], [work is stuck, or a dated piece of work needs something that is not ready], [the plan already records the link and dates fit; someone is just quiet; health or personal reasons], [question, who could help, ways forward],
-  [CS3 Close a decision], [one question with two or three options keeps coming back], [the discussion is still useful; options nobody argued for], [one button per option],
-  [K3 Reopened decision], [someone argues again against a choice in the log], [only old arguments are repeated], [_Keep_ or _Reopen_],
+  [CS3 Close a decision], [one question with two or three options keeps coming back], [fewer than two clear options, or fewer than two members discussed them; the group just closed it; the disagreement is about people, not options], [one button per option],
+  [K3 Reopened decision], [someone argues again against a choice in the log], [someone mentions the decision only to apply it; a member already answered "we decided X because Y"; the decision is already reopened], [_Keep_ or _Reopen_],
   [CS2 Delegate a small job], [several members discuss a task one person could do alone], [the task is not small; someone took it], [_I'll take it_],
-  [Plan opener], [right after the charter is confirmed, once], [the plan already has tasks], [summary of how the group wants to work],
-  [Check-in], [on request or on a timer: tasks late or at risk], [nothing is late; facts are computed in code], [up to three ways to fix],
+  [CS6 Progress question], [about a day before a task's date, on a timer], [no owner or no date; already asked for this date; the task was discussed or updated recently; silenced with _Not now_], [one question to the owner],
+  [Plan opener], [right after the charter is confirmed, once], [the plan already has tasks], [a summary card, or a decision card if members proposed different ways],
+  [Check-in], [on request or on a timer: tasks late or at risk], [nothing is late, due soon, blocked or without an owner], [findings computed in code, up to three ways to fix],
 ))
 
 === Rules in code, not in the prompt
@@ -231,4 +232,4 @@ Two short excerpts show the tone of the instructions. The full prompts are in An
   question: ONE short question for the group. For "possible", ask whether the dependency is real and offer the cheapest way around it […] Never ask why someone is late, never suggest that anyone is slow, lazy or struggling: talk about the work, not the people.
 ]
 
-The second excerpt is where the literature becomes code: CCLT asks for little extra load, shared regulation asks to leave the judgement to the group, and the last sentence keeps Cadence a facilitator rather than a supervisor.
+The second excerpt applies chapter 3: one question keeps the extra load low, the group answers it, and the card talks about the work and never about a person.

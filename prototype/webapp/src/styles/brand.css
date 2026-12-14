@@ -595,3 +595,15 @@
   .tryit__text .companion { height: 5.5rem; margin-bottom: .75rem; }
   .tryit__text h2 { max-width: none; }
 }
+
+.cadence-walker {
+  position: fixed; z-index: 12; left: 12px; bottom: max(8px, env(safe-area-inset-bottom));
+  width: clamp(48px, 5vw, 72px); aspect-ratio: 752 / 896;
+  padding: 0; border: 0; background: transparent; cursor: pointer;
+  filter: drop-shadow(0 3px 3px #2a206632);
+}
+.cadence-walker span { position: absolute; inset: 0; background: url("/brand/cadence-present.webp") center / contain no-repeat; pointer-events: none; }
+.cadence-walker span:first-child { clip-path: inset(74% 53% 0 0); transform-origin: 36% 75%; }
+.cadence-walker span:nth-child(2) { clip-path: inset(74% 0 0 47%); transform-origin: 58% 75%; }
+.cadence-walker span:last-child { clip-path: inset(0 0 24% 0); }
+@media (prefers-reduced-motion: reduce), (max-height: 380px) { .cadence-walker { display: none; } }

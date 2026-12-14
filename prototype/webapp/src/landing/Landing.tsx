@@ -1,3 +1,4 @@
+import { CompanionWalk } from "./CompanionWalk";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Logo, LogoMark } from "../brand/Logo";
@@ -327,6 +328,7 @@ export function Landing() {
         </div>
       </section>
 
+      <CompanionWalk />
       <footer className="foot">
         <Logo size={20} />
         <p>Cadence is the Group Coordinator prototype of group 17, Advanced User Interfaces 2026–27, Politecnico di Milano.</p>

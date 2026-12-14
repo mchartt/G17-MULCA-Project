@@ -74,14 +74,17 @@
 .rule .in{font-size:19.5px;color:var(--vdeep);line-height:1.35;border-left:2px dashed var(--dash);padding-left:16px}
 
 /* ---------- tools ---------- */
-table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
-.cmp th,.cmp td{padding:22px 14px;text-align:center;font-size:21px;border-bottom:1px solid #EFEBFC}
+table.cmp{border-collapse:separate;border-spacing:0;margin-top:28px;width:100%;background:#fff;border:1px solid var(--line);border-radius:20px;overflow:hidden}
+.cmp th,.cmp td{padding:9px 10px;text-align:center;font-size:21px;border-bottom:1px solid #EFEBFC}
 .cmp tr:last-child td{border-bottom:none}
 .cmp td:first-child,.cmp th:first-child{text-align:left;padding-left:30px;width:520px;line-height:1.3}
 .cmp th{font-size:15px;font-weight:600;color:var(--ink2);vertical-align:bottom;line-height:1.25}
-.cmp th img{height:48px;display:block;margin:0 auto 10px}
+.cmp th img{height:36px;display:block;margin:0 auto 10px}
 .cmp .cad{background:var(--agbg)}
 .cmp th.cad{color:var(--vdeep)}
+.cmp th .tsub{font-size:13px;font-weight:500;color:#6b6880;display:block;margin-top:2px}
+.cmp td{font-size:19px} .cmp th:not(:first-child){width:150px}
+.cmp .tv.x{color:#8a8699}
 .dot{display:inline-block;width:30px;height:30px;border-radius:50%;vertical-align:middle}
 .d-y{background:var(--vdeep);position:relative}
 .d-y::after{content:"";position:absolute;left:10px;top:6px;width:7px;height:13px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg)}
@@ -357,7 +360,7 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
 <section class="slide" data-sec="03 State of the art">
   
   
-  <h1>Every design rule <em>comes from the literature.</em></h1>
+  <h1>Five design rules, <em>and where they come from.</em></h1>
   <div class="lit">
     <div class="core"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /><path d="M9 18h6" /><path d="M10 22h4" /></svg>The core idea, from collaborative cognitive load theory</div>
       <div class="q">Group work pays off only if sharing the work is <em>worth more than coordinating it.</em></div>
@@ -366,11 +369,11 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
       <div class="mono" style="position:absolute;bottom:34px;left:44px;font-size:14px;color:#A79FE0">Kirschner et al. 2018 · Janssen &amp; Kirschner 2020</div>
     </div>
     <div class="rules">
-      <div class="rule"><div class="n">1</div><h4>Speaks rarely</h4><div class="src">Kirschner et al. 2018<br>Janssen &amp; Kirschner 2020</div><div class="in">A minimum gap between unsolicited cards, checked in code</div></div>
-      <div class="rule"><div class="n">2</div><h4>Always says why</h4><div class="src">Amershi et al. 2019<br>Hattie &amp; Timperley 2007</div><div class="in">"Stepping in because…" and Why? with the exact chat lines</div></div>
-      <div class="rule"><div class="n">3</div><h4>Proposes, never decides</h4><div class="src">Horvitz 1999<br>Cho &amp; Merkebu 2026</div><div class="in">Confirm gate: only a member's click changes the plan</div></div>
+      <div class="rule"><div class="n">1</div><h4>Speaks rarely</h4><div class="src">Kirschner et al. 2018<br>Janssen &amp; Kirschner 2020</div><div class="in">At most one unsolicited card every 10 messages and 5 minutes, checked in code</div></div>
+      <div class="rule"><div class="n">2</div><h4>Always says why</h4><div class="src">Amershi et al. 2019<br>Hattie &amp; Timperley 2007</div><div class="in">A one-line reason; Why? shows chat lines the server checks are real</div></div>
+      <div class="rule"><div class="n">3</div><h4>Proposes, never decides</h4><div class="src">Cho &amp; Merkebu 2026<br>Amershi et al. 2019</div><div class="in">Confirm gate: only a member's click changes the plan</div></div>
       <div class="rule"><div class="n">4</div><h4>Easy to silence</h4><div class="src">Amershi et al. 2019<br>Horvitz 1999</div><div class="in">Not now: that card, that topic, quiet for 30 minutes everywhere</div></div>
-      <div class="rule"><div class="n">5</div><h4>No scores on people</h4><div class="src">Järvelä &amp; Hadwin 2013<br>Panadero 2017</div><div class="in">Reflection shows group facts only; no ranking in the data</div></div>
+      <div class="rule"><div class="n">5</div><h4>No scores on people</h4><div class="src">Our choice,<br>after Janssen &amp; Kirschner 2020</div><div class="in">Reflection counts messages per channel, never per person</div></div>
     </div>
   </div>
 </section>
@@ -378,9 +381,9 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
 <!-- 7 TOOLS -->
 <section class="slide dark" data-sec="03 State of the art">
   <div class="kick">Onliness statement</div>
-  <div class="onl2">Cadence is the only group coordinator we found that does all five together.</div>
-  <div class="five2"><div class="o5 dsh"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg></div><b>Steps in by itself</b><span>from the ordinary group chat, without a trigger set up by anyone</span></div><div class="o5 dsh"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M6 21V9a9 9 0 0 0 9 9" /></svg></div><b>One plan, three channels</b><span>Discord, Slack and the web share tasks, decisions and cards</span></div><div class="o5 dsh"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></div><b>Built for peers</b><span>no manager, no reports to instructors</span></div><div class="o5 dsh"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.8 10.8 0 0 1-1.444 2.49" /><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242" /><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143" /><path d="m2 2 20 20" /></svg></div><b>Scores nobody</b><span>no rankings or numbers about a single person</span></div><div class="o5 sol"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.1 12 6" /><path d="m5.1 8-2.9-.8" /><path d="m6 12-1.9 2" /><path d="M7.2 2.2 8 5.1" /><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z" /></svg></div><b>Changes nothing alone</b><span>until a member clicks, every card stays a proposal</span></div></div>
-  <div class="note" style="bottom:90px;font-size:19px">Each single feature exists somewhere. We did not find the five together, checked on official pages, 10 Dec 2026.</div>
+  <div class="onl2">Cadence is the only coordinator we found that does all five together.</div>
+  <div class="five2"><div class="o5 dsh"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></svg></div><b>Notices it in the chat</b><span>a task with no owner, work that waits on other work, a choice still open</span></div><div class="o5 dsh"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /><path d="M8 12a2 2 0 0 0 2-2V8H8" /><path d="M14 12a2 2 0 0 0 2-2V8h-2" /></svg></div><b>Shows its evidence</b><span>every proposal cites the chat lines behind it</span></div><div class="o5 dsh"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7.5V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h3.5" /><path d="M16 2v4" /><path d="M8 2v4" /><path d="M3 10h5" /><path d="M17.5 17.5 16 16.3V14" /><circle cx="16" cy="16" r="6" /></svg></div><b>Follows the work</b><span>up to its dates, and asks the owner before a date slips</span></div><div class="o5 dsh"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="18" r="3" /><circle cx="6" cy="6" r="3" /><path d="M6 21V9a9 9 0 0 0 9 9" /></svg></div><b>One plan, three channels</b><span>Discord, Slack and the web share tasks, decisions and cards</span></div><div class="o5 sol"><div class="oi"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4.1 12 6" /><path d="m5.1 8-2.9-.8" /><path d="m6 12-1.9 2" /><path d="M7.2 2.2 8 5.1" /><path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z" /></svg></div><b>Changes nothing alone</b><span>until a member confirms, every card stays a proposal</span></div></div>
+  <div class="note" style="bottom:90px;font-size:19px">Drawing dependencies or asking before acting exists elsewhere. We did not find the five together, in official documentation read on 14 Dec 2026.</div>
 </section>
 
 <!-- 22 DISCUSSION -->
@@ -391,19 +394,22 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
   <table class="cmp">
     <tr><th></th>
       <th class="cad"><img src="assets/cadence-mark.svg">Cadence</th>
-      <th><img src="assets/slack-icon.svg">Slackbot</th>
-      <th><img src="assets/microsoft-teams.svg">Teams<br>Facilitator</th>
-      <th><img src="assets/notion-icon.svg">Notion<br>agents</th>
-      <th><img src="assets/asana-icon.svg">Asana AI<br>Teammates</th>
+      <th><img src="assets/slack-icon.svg">Slack<br><span class="tsub">Slackbot, Lists</span></th>
+      <th><img src="assets/microsoft-teams.svg">Microsoft 365<br><span class="tsub">Facilitator, Planner</span></th>
+      <th><img src="assets/notion-icon.svg">Notion<br><span class="tsub">agents</span></th>
+      <th><img src="assets/asana-icon.svg">Asana<br><span class="tsub">AI Teammates</span></th>
       <th><img src="assets/trello.svg">Trello AI</th>
-      <th><span class="asee">ASEE 2026</span><br>Discord agent</th></tr>
-    <tr><td>Steps in from ordinary chat, without a trigger set up by a user</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv p">Partly</span></td><td><span class="tv p">Partly</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv p">Partly</span></td></tr>
-    <tr><td>Works in Discord, Slack and web with one shared plan</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
-    <tr><td>Every change waits for a member's click</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv p">Partly</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv p">Partly</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
-    <tr><td>Shows the chat lines behind a suggestion</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
-    <tr><td>Designed for peer groups: no manager, no reports to instructors</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
+      <th><span class="asee">ASEE 2026</span><br><span class="tsub">Discord agent</span></th></tr>
+    <tr><td>Speaks up in the group chat while members talk, with no trigger to set up</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv p">Partly</span></td><td><span class="tv p">Partly</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv p">Partly</span></td></tr>
+    <tr><td>Turns an agreement said in the chat into a task with an owner and a date</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv p">Partly</span></td><td><span class="tv p">Partly</span></td><td><span class="tv p">Partly</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
+    <tr><td>Notices in the conversation that one piece of work waits on another, and asks the group</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
+    <tr><td>Shows the dependencies between tasks as a picture</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv n">Not found</span></td><td><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv x">No</span></td><td><span class="tv n">Not found</span></td></tr>
+    <tr><td>Follows the work over time and asks the owner before a date slips</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv p">Partly</span></td><td><span class="tv p">Partly</span></td><td><span class="tv p">Partly</span></td><td><span class="tv p">Partly</span></td><td><span class="tv n">Not found</span></td><td><span class="tv p">Partly</span></td></tr>
+    <tr><td>Shows the group how it worked each week, without scoring anyone</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
+    <tr><td>Cites the chat lines behind a proposal and changes nothing until a member confirms</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv p">Partly</span></td><td><span class="tv p">Partly</span></td><td><span class="tv n">Not found</span></td><td><span class="tv p">Partly</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
+    <tr><td>One plan and one pending proposal across Discord, Slack and the web</td><td class="cad"><span class="tv y"><svg class="tic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5" /></svg>Yes</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td><td><span class="tv n">Not found</span></td></tr>
   </table>
-  <div class="legend"><span><b>Partly</b> means documented, with a limit. <b>Not found</b> means not in the official product pages, checked 10 Dec 2026; it does not prove the feature is absent.</span></div>
+  <div class="legend"><span><b>Partly</b> means documented, with a limit. <b>No</b> means the documentation says it is missing. <b>Not found</b> means not in the official documentation, read 14 Dec 2026.</span></div>
 </section>
 
 <!-- 8 GAPS RQ -->
@@ -413,14 +419,14 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
   <h1>Four gaps, <em>two questions.</em></h1>
   <div class="gaps">
     <div>
-      <div class="gap"><b>Gap 1</b><h4>Nobody looks after the group as a whole</h4><p>Assistants help one person or one meeting.</p></div>
-      <div class="gap"><b>Gap 2</b><h4>AI suggestions look like facts</h4><p>Few tools mark what is proposed and what is agreed.</p></div>
+      <div class="gap"><b>Gap 1</b><h4>Nobody looks after the group as a whole</h4><p>Team agents need someone to set them up, or see only one meeting.</p></div>
+      <div class="gap"><b>Gap 2</b><h4>AI suggestions look like facts</h4><p>Only two ask before acting; none shows the chat lines behind a proposal.</p></div>
       <div class="gap"><b>Gap 3</b><h4>Bots ask too often, or never</h4><p>Waiting misses gaps; commenting on everything adds cost.</p></div>
-      <div class="gap"><b>Gap 4</b><h4>A suggestion gets lost when the chat moves on</h4><p>None keeps one waiting suggestion across channels.</p></div>
+      <div class="gap"><b>Gap 4</b><h4>Work agreed in the chat is not followed up</h4><p>Planners draw what someone enters; nobody follows what the group says.</p></div>
     </div>
     <div style="padding-top:10px">
-      <div class="rq"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></svg>RQ1, from gaps 1 and 3</div><p>Can an assistant that <em>only proposes</em> help a peer group notice and fix coordination problems earlier, without getting in the way?</p></div>
-      <div class="rq" style="border:none"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></svg>RQ2, from gaps 2 and 4</div><p>How should a proposal look so that members understand <em>why it appeared</em> and still feel in charge?</p></div>
+      <div class="rq"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></svg>RQ1, from gaps 1, 3 and 4</div><p>Compared with the same space without proactive cards, do groups with Cadence leave <em>fewer agreed tasks without an owner or a date</em>, and how many cards do they turn down?</p></div>
+      <div class="rq" style="border:none"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /><path d="M12 17h.01" /></svg>RQ2, from gap 2</div><p>Which parts of a card (reason, Why?, Confirm, Not now) let members <em>tell a proposal from a decision</em> and still feel in charge?</p></div>
     </div>
   </div>
 </section>
@@ -646,14 +652,14 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
   <h1>Three questions, <em>three kinds of evidence.</em></h1>
   <div class="ev">
     <div class="card"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /><path d="M6.453 15h11.094" /><path d="M8.5 2h7" /></svg>Automated tests</div><div class="q">Does the code do what we designed?</div>
-      <div class="bign">1,522</div><div class="bl">unit and integration tests passed on 10 Dec; 2 failed</div>
-      <div class="sm"><b>Server, channels, web app.</b> Nothing changes without a click; with the switch off the lab's server is unchanged. Browser suite 12 of 17, five timeouts on waiting for a card.</div></div>
+      <div class="bign">1,523</div><div class="bl">unit and integration tests passed on 14 Dec; 1 failed, a lab voice test</div>
+      <div class="sm"><b>Server, channels, web app.</b> Nothing changes without a click; with the switch off the lab's server is unchanged. Browser suite 11 of 17: five tests predate a rule or wording change, one found two chat colours below WCAG contrast.</div></div>
     <div class="card"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Written corpora, real model</div><div class="q">Does it step in at the right time, and stay silent otherwise?</div>
       <div class="bign">22 / 22</div><div class="bl">dependency cards written when one was expected (dev set, 2 runs)</div>
       <div class="sm"><b>1 false card</b> in 26 runs where none was expected, after one prompt change. Invalid answers 42/70 → 0/48; latency ~10 s → ~4 s. Labels written before each run.</div></div>
     <div class="card"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg>Real conversations</div><div class="q">Does it work in a real group chat?</div>
       <div class="bign">≈ $0.003</div><div class="bl">model cost of one card draft, in the team's logged live run (estimate)</div>
-      <div class="sm"><b>Team session</b> on Discord with the voice call, and <b>two weeks with friends</b>. Accessibility: axe on 24 screens, no WCAG 2.1 A/AA violations found.</div></div>
+      <div class="sm"><b>Team session</b> on Discord with the voice call, and <b>two weeks with friends</b>: 3 cards confirmed, 2 taken up in words. Axe on 24 screens: no WCAG 2.1 A/AA violations.</div></div>
   </div>
 </section>
 
@@ -666,16 +672,16 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
     <div class="learn">
       <div><h4>Silence is <em>the hard part.</em></h4><p>Writing a good card was easier than deciding when not to write one.</p></div>
       <div><h4>A wrong card <em>costs trust.</em></h4><p>So the dependency card asks a question and records nothing until a member confirms.</p></div>
-      <div><h4>The click is <em>a design tool.</em></h4><p>Dashed until confirmed shaped the whole interface, not only its safety.</p></div>
+      <div><h4>People answer <em>in words, too.</em></h4><p>Dashed until confirmed shaped the interface, but 2 of 5 friends' cards were taken up in words, not clicks.</p></div>
     </div>
     <div class="next">
-      <div class="first"><b>A study with 4–6 real groups, over a whole project</b><span>Coordination effort, cards confirmed or turned down, whether members feel in charge (RQ1, RQ2).</span></div>
+      <div class="first"><b>A study with 4–6 real groups, over a whole project</b><span>Half with proactive cards switched off: tasks left without owner or date, cards turned down, whether members feel in charge (RQ1, RQ2).</span></div>
       <div><b>Web search and documents</b><span>Facts from outside with their link; minutes and reports drafted from the plan.</span></div>
       <div><b>A shared calendar</b><span>One synced view of deadlines and meetings.</span></div>
-      <div><b>Reading across channels</b><span>The judge sees Discord and Slack together, with care for privacy.</span></div>
-      <div><b>A stronger judge where it matters</b><span>Dependencies and reopened decisions first.</span></div>
-      <div><b>A persistent deployment</b><span>Managed database, open-source release.</span></div>
-      <div><b>More of the group's language</b><span>A study with Italian groups and their chat habits.</span></div>
+      <div><b>Reading across channels</b><span>Catch-up already reads every channel; next, the judge too, with care for privacy.</span></div>
+      <div><b>A stronger writer, same corpus</b><span>Does the last false dependency card go, and at what cost?</span></div>
+      <div><b>A persistent deployment</b><span>Managed database with a daily export, then a load test.</span></div>
+      <div><b>More of the group's language</b><span>Run the Italian and English corpus: do the silence rules hold in both?</span></div>
     </div>
   </div>
 </section>

@@ -153,38 +153,38 @@ Members can also talk to Cadence directly, in the same chat and in their own wor
 #pagebreak(weak: true)
 === Scenario G. Two weeks of one project, from brief to presentation
 
-The last scenario follows one project from start to end, outside our course. It is a real session, shown with screenshots of their Discord server: four friends from our residence used Cadence on their own Discord server for a real course presentation, while some of us stayed in the chat as observers (section 6.5). Part of their organising also went through WhatsApp, so the Discord chat has gaps. The cards below are the ones Cadence proposed. Simone, Davide, Lorenzo and Tommaso study economics and have a 20-minute group presentation, _Dal crollo all'IRI_, on the 1929 crisis in Italy, due on Wednesday 2 December at 10:00. They already talk on a Discord server, so they link it to a Cadence space and keep writing as they always do: in Italian, in short lines, with replies and the odd joke that has nothing to do with the project. Cadence writes in the language of the chat, as its prompts ask (Annex A); the card titles and labels stay in English, as in the code.
+The last scenario follows one project from start to end, outside our course. It is a real session, shown with screenshots of their Discord server: four friends from our residence used Cadence on their own Discord server for a real course presentation, while some of us stayed in the chat as observers (section 6.5). Part of their organising also went through WhatsApp, so the Discord chat has gaps. The cards below are the ones Cadence proposed. Simone, Davide, Lorenzo and Tommaso study economics and have a 20-minute group presentation, _Dal crollo all'IRI_, on the 1929 crisis in Italy, due on Friday 11 December at 10:00. They already talk on a Discord server, so they link it to a Cadence space and keep writing as they always do: in Italian, in short lines, with replies and the odd joke that has nothing to do with the project. Cadence writes in the language of the chat, as its prompts ask (Annex A); the card titles and labels stay in English, as in the code.
 
 #ttable(columns: (auto, 1fr, auto),
   th[Day], th[What happens in the chat], th[Cadence],
-  [Mon 16 Nov], [Simone pastes the assignment; the others ask what Cadence reads and how dates change.], [Charter card],
-  [Wed 18 Nov], [They agree on four parts and on a chart of bank failures 1929–1934. Nobody takes the chart.], [Owner and date],
-  [Fri 20 Nov], [Three people discuss how to book a room for the rehearsal while part 3 still has no author.], [One person can do this],
-  [Tue 24 Nov], [Tommaso comes back from an exam and asks what he missed.], [Catch-up answer],
-  [Thu 26 Nov, 09:21], [Tommaso starts the notes for part 2, which describe the chart; the chart was due the day before.], [Possible dependency],
-  [Thu 26 Nov, 21:37], [Third round on Google Slides or Canva, the evening before the draft is due.], [Close the decision],
-  [Thu 26 Nov, 21:58], [Tommaso asks Cadence what is still missing before Monday.], [Answer],
-  [Mon 30 Nov], [The handout is ready; printing 20 copies is due the next day and has no owner.], [Check-in],
-  [Wed 2 Dec], [The presentation is over.], [Silence],
+  [Mon 30 Nov], [Simone pastes the assignment; the others ask what Cadence reads and how dates change.], [Charter card],
+  [Tue 1 Dec], [They agree on four parts and on a chart of bank failures 1929–1934. Nobody takes the chart.], [Owner and date],
+  [Wed 2 Dec], [Three people discuss how to book a room for the rehearsal while part 3 still has no author.], [One person can do this],
+  [Fri 4 Dec], [Tommaso comes back from an exam and asks what he missed.], [Catch-up answer],
+  [Mon 7 Dec, 09:21], [Tommaso starts the notes for part 2, which describe the chart; the chart was due the day before.], [Possible dependency],
+  [Mon 7 Dec, 21:37], [Third round on Google Slides or Canva, the evening before the draft is due.], [Close the decision],
+  [Mon 7 Dec, 21:58], [Tommaso asks Cadence what is still missing before Wednesday.], [Answer],
+  [Wed 9 Dec], [The handout is ready; printing 20 copies is due the next day and has no owner.], [Check-in],
+  [Fri 11 Dec], [The presentation is over.], [Silence],
 )
 
 Over the two weeks Cadence stepped in five times on its own and answered three requests. Each time it brought up one thing, said why, and left the choice to the group; the small talk in between got no answer. The chart got an owner a few minutes later; when it was late, the card asked a question instead of moving a date, and the group found its own way round it. The slide-tool decision went into the log with the group's reason, and on the last day nothing was open, so Cadence had nothing to say. This is one group of friends; how often groups react like this over a whole project is what the study of chapter 6 is meant to measure.
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-1-charter.png"), shot("channel-examples/crisi29-2-owner.png"))),
-  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 1: 16 November, the charter (left); 18 November, the owner of the chart (right).]) <fig-ex-crisi1>
+  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 1: 30 November, the charter (left); 1 December, the owner of the chart (right).]) <fig-ex-crisi1>
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-3-smalljob.png"), shot("channel-examples/crisi29-4-catchup.png"))),
-  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 1: 20 November, booking the room (left); 24 November, the catch-up (right).]) <fig-ex-crisi2>
+  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 1: 2 December, booking the room (left); 4 December, the catch-up (right).]) <fig-ex-crisi2>
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-5-dependency.png"), shot("channel-examples/crisi29-6-decision.png"))),
-  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 2: 26 November, the dependency in the morning (left) and the slide-tool decision in the evening (right).]) <fig-ex-crisi3>
+  caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 2: 7 December, the dependency in the morning (left) and the slide-tool decision in the evening (right).]) <fig-ex-crisi3>
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-7-checkin.png"), shot("channel-examples/crisi29-8-done.png"))),
-  caption: [Screenshots of the friends' Discord server during the session (Annex C). Last days: 30 November, the check-in (left); 2 December, after the talk (right).]) <fig-ex-crisi4>
+  caption: [Screenshots of the friends' Discord server during the session (Annex C). Last days: 9 December, the check-in (left); 11 December, after the talk (right).]) <fig-ex-crisi4>
 
 == Conversational interaction
 

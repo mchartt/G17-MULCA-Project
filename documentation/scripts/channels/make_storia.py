@@ -36,7 +36,7 @@ def d_avatar(who):  # overrides make_chats.d_avatar for this scenario
 NAMECOL = {"Simone Rinaldi": "#b197fc", "Davide Greco": "#6cb6ff",
            "Lorenzo Marchi": "#57d39b", "Tommaso Villa": "#f0b35c", "Cadence": "#f2f3f5"}
 
-CH, TOPIC = "progetto-crisi29", "Dal crollo all’IRI · presentazione mer 2 dic, ore 10"
+CH, TOPIC = "progetto-crisi29", "Dal crollo all’IRI · presentazione ven 11 dic, ore 10"
 
 EXTRA_CSS = """
 .chan { border-bottom:1px solid #26272b; box-shadow:0 1px 0 rgba(0,0,0,.2); }
@@ -161,176 +161,176 @@ def compose(typing=None):
 M = lambda u: f'<span class="mention">@{u}</span>'
 
 
-def d1():  # Mon 16 Nov: the brief becomes a charter
+def d1():  # Mon 30 Nov: the brief becomes a charter
     brief = ("Presentazione di gruppo (20 min + domande) sulla crisi del 1929 in Italia: dal crollo di Wall Street "
              "al salvataggio delle banche e alla nascita dell'IRI. Slide + handout di una pagina con la cronologia. "
-             "Esposizione mercoledì 2 dicembre ore 10.")
-    return page("16 novembre 2026", "".join([
-        msg("Simone Rinaldi", "16/11/2026 21:02", t("ho aggiunto cadence al server, così le cose da fare stanno qui e non si perdono su whatsapp")),
-        msg("Davide Greco", "16/11/2026 21:04", t("ok"), reacts=[("👍", 2, False)]),
-        msg("Simone Rinaldi", "16/11/2026 21:09", t(f"{M('Cadence')} ecco la consegna: <i>{brief}</i>")),
-        msg("Cadence", "16/11/2026 21:09", card("Cadence · Project charter",
+             "Esposizione venerdì 11 dicembre ore 10.")
+    return page("30 novembre 2026", "".join([
+        msg("Simone Rinaldi", "30/11/2026 21:02", t("ho aggiunto cadence al server, così le cose da fare stanno qui e non si perdono su whatsapp")),
+        msg("Davide Greco", "30/11/2026 21:04", t("ok"), reacts=[("👍", 2, False)]),
+        msg("Simone Rinaldi", "30/11/2026 21:09", t(f"{M('Cadence')} ecco la consegna: <i>{brief}</i>")),
+        msg("Cadence", "30/11/2026 21:09", card("Cadence · Project charter",
             "Asked by simo_rina: avete incollato la consegna, ecco una prima bozza da confermare.",
             [("Goal", "Presentare in 20 minuti la crisi del 1929 in Italia, dal crollo di Wall Street al salvataggio delle banche e all'IRI, e rispondere alle domande."),
              ("Deliverables", "• Slide della presentazione<br>• Handout di una pagina con la cronologia"),
-             ("Milestones", "• Bozza delle slide <span style='color:#949ba4'>27 Nov</span><br>• Prova generale <span style='color:#949ba4'>30 Nov</span><br>• Presentazione <span style='color:#949ba4'>2 Dec</span>")],
+             ("Milestones", "• Bozza delle slide <span style='color:#949ba4'>8 Dec</span><br>• Prova generale <span style='color:#949ba4'>9 Dec</span><br>• Presentazione <span style='color:#949ba4'>11 Dec</span>")],
             "✓ Confirmed by lollo.04")),
-        msg("Lorenzo Marchi", "16/11/2026 21:12", t("ha senso, l'ho confermato")),
-        msg("Tommaso Villa", "16/11/2026 21:17", t("la prova generale allora lunedì 30 alle 18? x voi va?")),
-        msg("Lorenzo Marchi", "16/11/2026 21:21", t("sì io ci sono")),
-        msg("Tommaso Villa", "16/11/2026 21:26", t("ma quindi come funziona? legge tutto quello che scriviamo?")),
-        msg("Simone Rinaldi", "16/11/2026 21:29", t("legge il canale, ma non cambia niente finché qualcuno non clicca"),
+        msg("Lorenzo Marchi", "30/11/2026 21:12", t("ha senso, l'ho confermato")),
+        msg("Tommaso Villa", "30/11/2026 21:17", t("la prova generale allora mercoledì 9 alle 18? x voi va?")),
+        msg("Lorenzo Marchi", "30/11/2026 21:21", t("sì io ci sono")),
+        msg("Tommaso Villa", "30/11/2026 21:26", t("ma quindi come funziona? legge tutto quello che scriviamo?")),
+        msg("Simone Rinaldi", "30/11/2026 21:29", t("legge il canale, ma non cambia niente finché qualcuno non clicca"),
             reply=("Tommaso Villa", "ma quindi come funziona? legge tutto quello che scriviamo?")),
-        msg("Davide Greco", "16/11/2026 21:31", t("e se cambiamo le date?")),
-        msg("Simone Rinaldi", "16/11/2026 21:34", t("boh credo dalla webapp, ci guardo")),
+        msg("Davide Greco", "30/11/2026 21:31", t("e se cambiamo le date?")),
+        msg("Simone Rinaldi", "30/11/2026 21:34", t("boh credo dalla webapp, ci guardo")),
     ]), compose())
 
 
-def d2():  # Wed 18 Nov: CS5, the chart nobody took
+def d2():  # Tue 1 Dec: CS5, the chart nobody took
     why = ("Intervengo perché avete deciso che serve un grafico dei fallimenti bancari 1929–1934, "
            "ma nessuno l'ha preso e la bozza delle slide è per il 27.")
-    return page("18 novembre 2026", "".join([
-        msg("Lorenzo Marchi", "18/11/2026 18:35", t("appena uscito da micro, ha sforato di mezz'ora")),
-        msg("Tommaso Villa", "18/11/2026 18:37", t("classico")),
-        msg("Simone Rinaldi", "18/11/2026 18:44", t("allora la struttura come dicevamo ieri")),
+    return page("1 dicembre 2026", "".join([
+        msg("Lorenzo Marchi", "01/12/2026 18:35", t("appena uscito da micro, ha sforato di mezz'ora")),
+        msg("Tommaso Villa", "01/12/2026 18:37", t("classico")),
+        msg("Simone Rinaldi", "01/12/2026 18:44", t("allora la struttura come dicevamo ieri")),
         msg("Simone Rinaldi", "", t("1. crollo in america<br>2. come arriva in italia<br>3. iri e salvataggio delle banche<br>4. cosa cambia dopo"),
             cont=True, reacts=[("👍", 3, False)]),
-        msg("Lorenzo Marchi", "18/11/2026 18:49", t("ci sta, la 3 è la più pesante")),
-        msg("Davide Greco", "18/11/2026 18:52", t("per la 2 ci vuole un grafico dei fallimenti bancari 29-34, il prof è fissato coi numeri"),
+        msg("Lorenzo Marchi", "01/12/2026 18:49", t("ci sta, la 3 è la più pesante")),
+        msg("Davide Greco", "01/12/2026 18:52", t("per la 2 ci vuole un grafico dei fallimenti bancari 29-34, il prof è fissato coi numeri"),
             reacts=[("😂", 2, False)]),
-        msg("Tommaso Villa", "18/11/2026 18:55", t("nella dispensa c'è una tabella, si può partire da lì")),
-        msg("Davide Greco", "18/11/2026 18:57", t("sì l'ho vista, è verso pagina 40")),
-        msg("Lorenzo Marchi", "18/11/2026 19:01", t("20 min in tutto quindi 5 a testa?")),
-        msg("Simone Rinaldi", "18/11/2026 19:03", t("facciamo 4 a testa e teniamo un paio di minuti per le domande"), reply=("Lorenzo Marchi", "20 min in tutto quindi 5 a testa?")),
-        msg("Cadence", "18/11/2026 19:04", card("Cadence · Owner and date · Ownership", why,
-            [("Task", "Grafico dei fallimenti bancari in Italia 1929–1934 (dalla tabella della dispensa)"), ("By", "25 Nov"),
+        msg("Tommaso Villa", "01/12/2026 18:55", t("nella dispensa c'è una tabella, si può partire da lì")),
+        msg("Davide Greco", "01/12/2026 18:57", t("sì l'ho vista, è verso pagina 40")),
+        msg("Lorenzo Marchi", "01/12/2026 19:01", t("20 min in tutto quindi 5 a testa?")),
+        msg("Simone Rinaldi", "01/12/2026 19:03", t("facciamo 4 a testa e teniamo un paio di minuti per le domande"), reply=("Lorenzo Marchi", "20 min in tutto quindi 5 a testa?")),
+        msg("Cadence", "01/12/2026 19:04", card("Cadence · Owner and date · Ownership", why,
+            [("Task", "Grafico dei fallimenti bancari in Italia 1929–1934 (dalla tabella della dispensa)"), ("By", "6 Dec"),
              ("Suggested owner", M("grekoo") + " (profilo: Excel e grafici)")],
             "✓ Confirmed by grekoo")),
-        msg("Davide Greco", "18/11/2026 19:10", t("ok lo faccio io, per mercoledì ce la faccio"),
+        msg("Davide Greco", "01/12/2026 19:10", t("ok lo faccio io, per domenica ce la faccio"),
             reply=("Cadence", "Intervengo perché avete deciso che serve un grafico dei fallimenti bancari…")),
     ]), compose())
 
 
-def d3():  # Fri 20 Nov: CS2, a small job three people are discussing
+def d3():  # Wed 2 Dec: CS2, a small job three people are discussing
     why = "Intervengo perché basta una persona per prenotare l'aula, e intanto voi tornate alla parte 3."
-    return page("20 novembre 2026", "".join([
-        msg("Tommaso Villa", "20/11/2026 16:20", t("la prova del 30 dove la facciamo? in biblio le salette si prenotano")),
-        msg("Lorenzo Marchi", "20/11/2026 16:24", t("sì dal portale, aprono le prenotazioni il venerdì")),
-        msg("Tommaso Villa", "20/11/2026 16:28", t("ma nelle salette c'è il proiettore?")),
-        msg("Simone Rinaldi", "20/11/2026 16:31", t("ok ma intanto la parte 3 chi la scrive? è la più lunga")),
-        msg("Davide Greco", "20/11/2026 16:34", t("il proiettore c'è, nella 2 sicuro"), reply=("Tommaso Villa", "ma nelle salette c'è il proiettore?")),
-        msg("Cadence", "20/11/2026 16:37", card("Cadence · One person can do this · Ownership", why,
-            [("Task", "Prenotare una saletta della biblioteca per la prova di lunedì 30, 18:00"), ("By", "no date yet"),
+    return page("2 dicembre 2026", "".join([
+        msg("Tommaso Villa", "02/12/2026 16:20", t("la prova del 9 dove la facciamo? in biblio le salette si prenotano")),
+        msg("Lorenzo Marchi", "02/12/2026 16:24", t("sì dal portale, aprono le prenotazioni il venerdì")),
+        msg("Tommaso Villa", "02/12/2026 16:28", t("ma nelle salette c'è il proiettore?")),
+        msg("Simone Rinaldi", "02/12/2026 16:31", t("ok ma intanto la parte 3 chi la scrive? è la più lunga")),
+        msg("Davide Greco", "02/12/2026 16:34", t("il proiettore c'è, nella 2 sicuro"), reply=("Tommaso Villa", "ma nelle salette c'è il proiettore?")),
+        msg("Cadence", "02/12/2026 16:37", card("Cadence · One person can do this · Ownership", why,
+            [("Task", "Prenotare una saletta della biblioteca per la prova di mercoledì 9, 18:00"), ("By", "no date yet"),
              ("Then back to", "Chi scrive la parte 3 sull'IRI")],
-            "Waiting for a member to confirm · expires 22 Nov 15:37 UTC",
+            "Waiting for a member to confirm · expires 4 Dec 15:37 UTC",
             [[("I'll take it", "success"), ("Reject", "secondary")]])),
-        msg("Davide Greco", "20/11/2026 16:39", t("e se nessuno clicca?")),
-        msg("Tommaso Villa", "20/11/2026 16:40", t("c'è scritto, scade tra due giorni")),
-        msg("Lorenzo Marchi", "20/11/2026 16:41", t("la prenoto io che sono già sul portale, la 2. e la 3 la faccio io con simone?")),
-        msg("Simone Rinaldi", "20/11/2026 16:44", t("ok, domani ce la dividiamo")),
+        msg("Davide Greco", "02/12/2026 16:39", t("e se nessuno clicca?")),
+        msg("Tommaso Villa", "02/12/2026 16:40", t("c'è scritto, scade tra due giorni")),
+        msg("Lorenzo Marchi", "02/12/2026 16:41", t("la prenoto io che sono già sul portale, la 2. e la 3 la faccio io con simone?")),
+        msg("Simone Rinaldi", "02/12/2026 16:44", t("ok, domani ce la dividiamo")),
     ]), compose())
 
 
-def d4():  # Tue 24 Nov: catch-up after an exam
-    ans = ("Da venerdì sera:<br>"
+def d4():  # Fri 4 Dec: catch-up after an exam
+    ans = ("Da mercoledì sera:<br>"
            "• <b>Deciso</b>: la parte 3 sull'IRI la scrivono Lorenzo e Simone.<br>"
-           "• <b>Nuovo</b>: Lorenzo ha prenotato la saletta 2 della biblioteca per lunedì 30 alle 18.<br>"
-           "• <b>Tuo</b>: note per la parte 2, entro il 26. Le note parlano del grafico di Davide, che è per il 25.")
+           "• <b>Nuovo</b>: Lorenzo ha prenotato la saletta 2 della biblioteca per mercoledì 9 alle 18.<br>"
+           "• <b>Tuo</b>: note per la parte 2, entro il 7. Le note parlano del grafico di Davide, che è per il 6.")
     q = "esame di statistica fatto. @Cadence cosa mi sono perso?"
-    return page("24 novembre 2026", "".join([
-        msg("Tommaso Villa", "24/11/2026 13:05", t(f"esame di statistica fatto. {M('Cadence')} cosa mi sono perso?")),
-        msg("Cadence", "24/11/2026 13:05", t(ans), reply=("Tommaso Villa", q)),
-        msg("Tommaso Villa", "24/11/2026 13:09", t("ok grazie, giovedì mattina mi metto sulle note")),
+    return page("4 dicembre 2026", "".join([
+        msg("Tommaso Villa", "04/12/2026 13:05", t(f"esame di statistica fatto. {M('Cadence')} cosa mi sono perso?")),
+        msg("Cadence", "04/12/2026 13:05", t(ans), reply=("Tommaso Villa", q)),
+        msg("Tommaso Villa", "04/12/2026 13:09", t("ok grazie, lunedì mattina mi metto sulle note")),
         msg("Tommaso Villa", "", t("ma il piano intero dove lo vedo?"), cont=True),
-        msg("Lorenzo Marchi", "24/11/2026 13:14", t("nella webapp, il link è nei messaggi fissati")),
-        msg("Davide Greco", "24/11/2026 13:26", t("com'è andato l'esame?")),
-        msg("Tommaso Villa", "24/11/2026 13:31", t("non benissimo, vediamo")),
-        msg("Lorenzo Marchi", "24/11/2026 13:33", t("dai sicuro meglio di come pensi")),
+        msg("Lorenzo Marchi", "04/12/2026 13:14", t("nella webapp, il link è nei messaggi fissati")),
+        msg("Davide Greco", "04/12/2026 13:26", t("com'è andato l'esame?")),
+        msg("Tommaso Villa", "04/12/2026 13:31", t("non benissimo, vediamo")),
+        msg("Lorenzo Marchi", "04/12/2026 13:33", t("dai sicuro meglio di come pensi")),
     ]), compose())
 
 
-def d5():  # Thu 26 Nov morning: CS7, the notes may wait on the late chart
+def d5():  # Mon 7 Dec morning: CS7, the notes may wait on the late chart
     why = ("Intervengo perché le note di Tommaso per la parte 2 sono per oggi e descrivono "
            "il grafico dei fallimenti bancari, che era per ieri e non è ancora nel canale.")
-    return page("26 novembre 2026", "".join([
-        msg("Tommaso Villa", "26/11/2026 09:12", t("oggi scrivo le note della 2")),
-        msg("Lorenzo Marchi", "26/11/2026 09:20", t("noi abbiamo finito la 3, vi lascio le note qui")),
+    return page("7 dicembre 2026", "".join([
+        msg("Tommaso Villa", "07/12/2026 09:12", t("oggi scrivo le note della 2")),
+        msg("Lorenzo Marchi", "07/12/2026 09:20", t("noi abbiamo finito la 3, vi lascio le note qui")),
         msg("Lorenzo Marchi", "", file("IRI_salvataggio_note.pdf", "214.6 KB", "#e5484d"), cont=True, reacts=[("👍", 2, False)]),
-        msg("Cadence", "26/11/2026 09:21", card("Cadence · Possible dependency (not confirmed yet) · Dependency", why,
+        msg("Cadence", "07/12/2026 09:21", card("Cadence · Possible dependency (not confirmed yet) · Dependency", why,
             [("Task", "Note per la parte 2"), ("May wait on", "Grafico dei fallimenti bancari in Italia 1929–1934"),
              ("Question", "Alle note serve il grafico finale o Tommaso può scriverle partendo dalla tabella?"),
              ("Who could help", M("grekoo")),
              ("Possible ways forward (ideas, nothing changes by itself)",
               "• Scrivere le note dalla tabella e aggiungere il grafico dopo<br>• Davide pubblica oggi una prima versione del grafico")],
             "✓ Confirmed by tommyv99")),
-        msg("Davide Greco", "26/11/2026 09:34", t("sorry, è quasi finito. prima di pranzo vi giro una prima versione"),
+        msg("Davide Greco", "07/12/2026 09:34", t("sorry, è quasi finito. prima di pranzo vi giro una prima versione"),
             reply=("Cadence", "Intervengo perché le note di Tommaso per la parte 2 sono per oggi…")),
-        msg("Tommaso Villa", "26/11/2026 09:38", t("tranquillo, intanto parto dalla tabella")),
-        msg("Davide Greco", "26/11/2026 12:21", t("eccolo, prima versione. i colori li sistemo")),
+        msg("Tommaso Villa", "07/12/2026 09:38", t("tranquillo, intanto parto dalla tabella")),
+        msg("Davide Greco", "07/12/2026 12:21", t("eccolo, prima versione. i colori li sistemo")),
         msg("Davide Greco", "", file("fallimenti_bancari_1929-34_v1.xlsx", "38.2 KB", "#1f9d55"), cont=True,
             reacts=[("👍", 3, False)]),
-        msg("Tommaso Villa", "26/11/2026 12:26", t("perfetto, c'è tutto quello che mi serve")),
-        msg("Lorenzo Marchi", "26/11/2026 12:30", t("qualcuno in mensa?")),
+        msg("Tommaso Villa", "07/12/2026 12:26", t("perfetto, c'è tutto quello che mi serve")),
+        msg("Lorenzo Marchi", "07/12/2026 12:30", t("qualcuno in mensa?")),
     ]), compose())
 
 
-def d6():  # Thu 26 Nov evening: CS3, the slide tool, then a direct question
+def d6():  # Mon 7 Dec evening: CS3, the slide tool, then a direct question
     why = ("Intervengo perché è la terza volta che tornate sullo strumento per le slide "
            "e la bozza è per domani.")
-    ans = ("Prima della prova di lunedì 30 alle 18 restano aperte due cose:<br>"
-           "• <b>Handout con la cronologia 1929–1936</b>, Lorenzo, entro il 30<br>"
-           "• <b>Revisione finale delle slide</b>, Simone, entro il 29<br>"
+    ans = ("Prima della prova di mercoledì 9 alle 18 restano aperte due cose:<br>"
+           "• <b>Handout con la cronologia 1929–1936</b>, Lorenzo, entro il 9<br>"
+           "• <b>Revisione finale delle slide</b>, Simone, entro l'8<br>"
            "Il resto del piano è fatto.")
-    return page("26 novembre 2026", "".join([
-        msg("Simone Rinaldi", "26/11/2026 21:30", t("ok ultima volta: google slides o canva? domani metto insieme tutto")),
-        msg("Davide Greco", "26/11/2026 21:34", t("per me è uguale")),
-        msg("Lorenzo Marchi", "26/11/2026 21:36", t("canva è più carino ma abbiamo già tutto su google slides")),
-        msg("Cadence", "26/11/2026 21:37", card("Cadence · Close the decision · Decision", why,
+    return page("7 dicembre 2026", "".join([
+        msg("Simone Rinaldi", "07/12/2026 21:30", t("ok ultima volta: google slides o canva? domani metto insieme tutto")),
+        msg("Davide Greco", "07/12/2026 21:34", t("per me è uguale")),
+        msg("Lorenzo Marchi", "07/12/2026 21:36", t("canva è più carino ma abbiamo già tutto su google slides")),
+        msg("Cadence", "07/12/2026 21:37", card("Cadence · Close the decision · Decision", why,
             [("Question", "Con quale strumento facciamo la presentazione finale?"),
              ("Options", "1. <b>Google Slides</b>: i contenuti sono già lì e si commenta insieme<br>"
                          "2. <b>Canva</b>: template più belli, ma bisogna spostare tutto")],
             "✓ Decided by simo_rina: Google Slides")),
-        msg("Simone Rinaldi", "26/11/2026 21:42", t("vada per google slides, canva la prossima volta"),
+        msg("Simone Rinaldi", "07/12/2026 21:42", t("vada per google slides, canva la prossima volta"),
             reply=("Cadence", "Intervengo perché è la terza volta che tornate sullo strumento per le slide…"),
             reacts=[("👍", 3, False)]),
-        msg("Tommaso Villa", "26/11/2026 21:58", t(f"{M('Cadence')} cosa manca prima di lunedì?")),
-        msg("Cadence", "26/11/2026 21:58", t(ans), reply=("Tommaso Villa", "@Cadence cosa manca prima di lunedì?")),
-        msg("Lorenzo Marchi", "26/11/2026 22:03", t("l'handout lo chiudo nel weekend")),
-        msg("Simone Rinaldi", "26/11/2026 22:05", t("e io domenica rivedo le slide")),
-        msg("Davide Greco", "26/11/2026 22:15", t("off topic ma qualcuno ha gli appunti di macro di martedì?")),
-        msg("Tommaso Villa", "26/11/2026 22:17", t("te li mando in privato")),
+        msg("Tommaso Villa", "07/12/2026 21:58", t(f"{M('Cadence')} cosa manca prima di mercoledì?")),
+        msg("Cadence", "07/12/2026 21:58", t(ans), reply=("Tommaso Villa", "@Cadence cosa manca prima di mercoledì?")),
+        msg("Lorenzo Marchi", "07/12/2026 22:03", t("l'handout lo chiudo domani")),
+        msg("Simone Rinaldi", "07/12/2026 22:05", t("e io martedì sera rivedo le slide")),
+        msg("Davide Greco", "07/12/2026 22:15", t("off topic ma qualcuno ha gli appunti di macro di venerdì?")),
+        msg("Tommaso Villa", "07/12/2026 22:17", t("te li mando in privato")),
     ]), compose("simo_rina"))
 
 
-def d7():  # Mon 30 Nov: check-in, printing has no owner
+def d7():  # Wed 9 Dec: check-in, printing has no owner
     why = ("Intervengo perché la stampa delle 20 copie dell'handout scade domani e non ha ancora un responsabile, "
-           "con la presentazione mercoledì alle 10.")
-    return page("30 novembre 2026", "".join([
-        msg("Lorenzo Marchi", "30/11/2026 10:02", t("handout finito, ci date un'occhiata?")),
+           "con la presentazione venerdì alle 10.")
+    return page("9 dicembre 2026", "".join([
+        msg("Lorenzo Marchi", "09/12/2026 10:02", t("handout finito, ci date un'occhiata?")),
         msg("Lorenzo Marchi", "", file("handout_cronologia_1929-1936.pdf", "96.1 KB", "#e5484d"), cont=True),
-        msg("Simone Rinaldi", "30/11/2026 10:09", t("letto, per me va benissimo"), reply=("Lorenzo Marchi", "handout finito, ci date un'occhiata?")),
-        msg("Cadence", "30/11/2026 10:14", card("Cadence · Check-in", why,
-            [("What is late or at risk", "• Due soon: “Stampare 20 copie dell'handout” (no owner) is due 1 Dec.<br>"
-                                         "• Milestone “Presentazione” on 2 Dec with 1 open task(s)."),
+        msg("Simone Rinaldi", "09/12/2026 10:09", t("letto, per me va benissimo"), reply=("Lorenzo Marchi", "handout finito, ci date un'occhiata?")),
+        msg("Cadence", "09/12/2026 10:14", card("Cadence · Check-in", why,
+            [("What is late or at risk", "• Due soon: “Stampare 20 copie dell'handout” (no owner) is due 10 Dec.<br>"
+                                         "• Milestone “Presentazione” on 11 Dec with 1 open task(s)."),
              ("Options", "<b>1.</b> Assign printing to Davide Greco<br><b>2.</b> Assign printing to Tommaso Villa<br><b>3.</b> Assign printing to Simone Rinaldi")],
-            "Waiting for a member to confirm · expires 1 Dec 09:14 UTC",
+            "Waiting for a member to confirm · expires 10 Dec 09:14 UTC",
             [[("Assign printing to Davide Greco", "primary"), ("Assign printing to Tommaso Villa", "primary"),
               ("Assign printing to Simone Rinaldi", "primary"), ("Reject", "secondary")]])),
-        msg("Davide Greco", "30/11/2026 10:26", t("ci penso io, domani passo in copisteria prima di lezione")),
-        msg("Simone Rinaldi", "30/11/2026 10:29", t("grazie davi. stasera alle 18 in saletta 2, puntuali")),
-        msg("Tommaso Villa", "30/11/2026 10:31", t("puntuale io? offeso")),
-        msg("Lorenzo Marchi", "30/11/2026 10:33", t("l'ultima volta sei arrivato alle 18:40")),
+        msg("Davide Greco", "09/12/2026 10:26", t("ci penso io, domani passo in copisteria prima di lezione")),
+        msg("Simone Rinaldi", "09/12/2026 10:29", t("grazie davi. stasera alle 18 in saletta 2, puntuali")),
+        msg("Tommaso Villa", "09/12/2026 10:31", t("puntuale io? offeso")),
+        msg("Lorenzo Marchi", "09/12/2026 10:33", t("l'ultima volta sei arrivato alle 18:40")),
     ]), compose())
 
 
-def d8():  # Wed 2 Dec: after the talk, Cadence has nothing to add
-    return page("2 dicembre 2026", "".join([
-        msg("Simone Rinaldi", "02/12/2026 11:12", t("fattaaa")),
-        msg("Tommaso Villa", "02/12/2026 11:15", t("il grafico di davide è piaciuto un sacco, il prof ci ha fatto due domande solo su quello")),
-        msg("Davide Greco", "02/12/2026 11:16", t("ahah"), reacts=[("😂", 2, False)]),
-        msg("Lorenzo Marchi", "02/12/2026 11:24", t("io ho sforato di un minuto ma vabbè")),
+def d8():  # Fri 11 Dec: after the talk, Cadence has nothing to add
+    return page("11 dicembre 2026", "".join([
+        msg("Simone Rinaldi", "11/12/2026 11:12", t("fattaaa")),
+        msg("Tommaso Villa", "11/12/2026 11:15", t("il grafico di davide è piaciuto un sacco, il prof ci ha fatto due domande solo su quello")),
+        msg("Davide Greco", "11/12/2026 11:16", t("ahah"), reacts=[("😂", 2, False)]),
+        msg("Lorenzo Marchi", "11/12/2026 11:24", t("io ho sforato di un minuto ma vabbè")),
         msg("Lorenzo Marchi", "", t("spritz stasera?"), cont=True),
-        msg("Simone Rinaldi", "02/12/2026 11:26", t("ci sto, ci sentiamo su whatsapp")),
+        msg("Simone Rinaldi", "11/12/2026 11:26", t("ci sto, ci sentiamo su whatsapp")),
     ]), compose("grekoo"))
 
 

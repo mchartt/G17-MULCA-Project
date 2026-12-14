@@ -15,6 +15,7 @@ from __future__ import annotations
 import asyncio
 from functools import partial
 from typing import Any
+from collections.abc import Awaitable, Callable
 
 from ..memory.sqlite import SqliteEpisodicStore, db_path_for
 from .catchup import CatchUp
@@ -32,6 +33,7 @@ def build_coordinator_factory(
     client: Any,
     db_dir: str,
     usage_tracker: Any = None,
+    web_search: Callable[[str], Awaitable[str]] | None = None,
 ):
     """The per-session coordinator factory, or None when the switch is off."""
     if not settings.enabled:
@@ -72,6 +74,7 @@ def build_coordinator_factory(
             links=links,
             live=live,
             catchup=catchup,
+            web_search=web_search,
         )
         attach_proactive(conversation, router)
         return router

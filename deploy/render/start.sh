@@ -55,6 +55,37 @@ echo "MUCA-Server is up; starting the web adapter on port ${PORT:-8080}"
 python -m mulca_discord.web &
 ADAPTER=$!
 
+if [ "${CADENCE_WEB_SEARCH_SMOKE:-}" = "1" ]; then
+  python - <<'PY' &
+import asyncio
+import os
+
+from muca_server.agents.openai.client_config import build_openai_client
+from muca_server.agents.openai.web_search import OpenAIWebSearcher
+
+
+async def run():
+    async with build_openai_client() as client:
+        searcher = OpenAIWebSearcher(client, model=os.environ["MUCA_WEB_SEARCH_MODEL"])
+        result = await asyncio.wait_for(searcher.search(
+            "Cerca sul web una pagina ufficiale di ATM Milano o del Comune di Milano "
+            "sull'accessibilità dei trasporti pubblici. Cita il link e scrivi una frase."
+        ), timeout=55)
+        _, marker, sources = result.partition("\n\nSources:\n")
+        count = sum(line.startswith("- ") for line in sources.splitlines())
+        print(f"Cadence web search smoke: {'PASS' if marker and count else 'FAIL'}, citations={count}")
+        if marker and count:
+            print(sources)
+    return 0
+
+
+try:
+    asyncio.run(run())
+except Exception as error:
+    print(f"Cadence web search smoke: FAIL ({type(error).__name__})")
+PY
+fi
+
 # The chat channels are optional: each starts only if its tokens are set in
 # Render (Environment). They must run here, next to MUCA-Server: linked
 # channels see each other's cards and messages through this one server.

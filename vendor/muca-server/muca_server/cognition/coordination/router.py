@@ -44,7 +44,7 @@ import os
 import re
 import logging
 import time
-from collections.abc import Callable
+from collections.abc import Awaitable, Callable
 from types import SimpleNamespace
 from datetime import date
 from typing import Any
@@ -151,6 +151,7 @@ class CoordinatorRouter:
         catchup: CatchUp | None = None,
         progress_checkins: bool = False,
         timezone: str = "",
+        web_search: Callable[[str], Awaitable[str]] | None = None,
     ) -> None:
         # Set first: __getattr__ below reads it.
         self._conversation = conversation
@@ -221,6 +222,7 @@ class CoordinatorRouter:
             remember=self._remember if catchup is not None else None,
             answered=self._mirror_cadence,
             silent=self._ask_stayed_silent,
+            web_search=web_search,
         )
         if self.proactive is not None:
             # R11: what the lab's agent would answer in the group chat, Cadence answers.

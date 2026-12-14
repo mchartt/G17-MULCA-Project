@@ -13,7 +13,12 @@
 
 #let cover(abstract: [], members: ()) = {
   page(margin: 0pt, header: none, footer: none,
-    background: image("../assets/cover/cover-bg.jpg", width: 100%, height: 100%))[
+    // The Cadence mark is the vector logo placed over its glow in the background.
+    background: {
+      image("../assets/cover/cover-bg.jpg", width: 100%, height: 100%)
+      place(top + left, dx: 77.73mm, dy: 72.10mm,
+        image("../assets/brand/cadence-mark.svg", width: 51.24mm))
+    })[
     #set par(first-line-indent: 0pt, justify: false)
     // institutional band
     #place(top + left, dx: 26mm, dy: 0mm, box(width: 158mm, height: 30mm, align(horizon,

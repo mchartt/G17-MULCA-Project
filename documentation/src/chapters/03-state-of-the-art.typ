@@ -51,7 +51,7 @@ Student groups already coordinate in Discord, Slack, WhatsApp, Teams or Notion, 
 #figure(wide({
   set text(size: 7.6pt)
   ttable(columns: (1.55fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.8fr, 0.85fr),
-  [#v(10pt + 3pt)#th[Capability]], tool("cadence.png", [Cadence]), tool("slack.svg", [Slackbot]), tool("teams.svg", [Teams Facilitator]), tool("notion.svg", [Notion agents]), tool("asana.svg", [Asana AI Teammates]), tool("trello.svg", [Trello AI]), tool("asee.svg", [ASEE 2026 Discord agent]),
+  [#v(10pt + 3pt)#th[Capability]], tool("cadence.svg", [Cadence]), tool("slack.svg", [Slackbot]), tool("teams.svg", [Teams Facilitator]), tool("notion.svg", [Notion agents]), tool("asana.svg", [Asana AI Teammates]), tool("trello.svg", [Trello AI]), tool("asee.svg", [ASEE 2026 Discord agent]),
   [Steps in from ordinary chat without a trigger set up by a user], yes, part, part, no, no, no, part,
   [Works in Discord, Slack and web with one shared plan], yes, no, no, no, no, no, no,
   [Every change waits for a member's click], yes, part, no, no, part, no, no,

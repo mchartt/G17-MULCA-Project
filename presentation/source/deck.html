@@ -267,7 +267,7 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
     <div class="m"><img src="assets/p_gabriele.png"><div class="n">Gabriele Nicolò</div><div class="r">Computer Science<br>&amp; Engineering</div></div>
   </div>
   <div class="foot">Ctrl+Alt+Design, group 17. Tutor: Thomas Schoegje</div>
-  <div class="logos"><img src="assets/i3lab_w.png"><img src="assets/polimi_w.png"></div>
+  <div class="logos"><img src="assets/i3lab_w.svg"><img src="assets/polimi_w.svg"></div>
 </section>
 
 <!-- 2 PROBLEM -->
@@ -697,7 +697,7 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:40px;width:100%;b
 const S=[...document.querySelectorAll('.slide')];const N=S.length;
 S.forEach((s,i)=>{if(i===0)return;const r=document.createElement('div');r.className='rail';
 let b='';for(let j=0;j<N;j++)b+=`<i class="b ${j<i?'':j===i?'c':'f'}"></i>`;
-r.innerHTML=`<div class="sec"><span class="pg">${String(i+1).padStart(2,'0')}/${N}</span>${s.dataset.sec.replace(/^\d+ /,'')}</div><div class="beats">${b}</div><div class="grp">Cadence by Ctrl+Alt+Design<img class="i3r" src="assets/${s.classList.contains('dark')?'i3lab_w':'i3lab'}.png"></div>`;s.appendChild(r);});
+r.innerHTML=`<div class="sec"><span class="pg">${String(i+1).padStart(2,'0')}/${N}</span>${s.dataset.sec.replace(/^\d+ /,'')}</div><div class="beats">${b}</div><div class="grp">Cadence by Ctrl+Alt+Design<img class="i3r" src="assets/${s.classList.contains('dark')?'i3lab_w':'i3lab'}.svg"></div>`;s.appendChild(r);});
 </script>
 <script>
 document.querySelectorAll('.uflow').forEach(f=>{

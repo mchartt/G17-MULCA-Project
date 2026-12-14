@@ -92,7 +92,7 @@ R3 and R4 count only cards that were actually posted, so a draft that fails does
 
 #ttable(columns: (1.1fr, 2fr),
   th[Image], th[Source],
-  [Cover and page design], [Designed for this document with the Cadence logo and colours; the Politecnico di Milano and i3Lab logos are taken from our Demo Madness slides; typefaces IBM Plex Sans, Source Serif 4 and IBM Plex Mono (SIL Open Font Licence).],
+  [Cover and page design], [Designed for this document with the Cadence logo and colours; the Politecnico di Milano logo is the official vector from polimi.it and the i3Lab logo is a vector trace of the one on the lab website; typefaces IBM Plex Sans, Source Serif 4 and IBM Plex Mono (SIL Open Font Licence).],
   [Team photos], [Provided by the team members.],
   [Web app screens (chapter 4)], [Captured on 10 December 2026 from the delivered web app (project commit `a8c2981`) on a local server. The wording of each card was fixed in advance so that the run can be repeated; everything else is the app as delivered.],
   [Laptop and phone mockups], [Device frames drawn by us in HTML and CSS; the screens inside are the web app captures above, unedited.],

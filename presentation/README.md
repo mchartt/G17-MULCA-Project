@@ -22,3 +22,7 @@ python build.py $(seq 1 24)   # out/*.png -> jpg/, then ../Cadence_G17_Final_Pre
 ```
 
 `build.py` converts only the slides passed as arguments and reuses the JPGs already in `jpg/` for the others, so a full build needs all 24 numbers.
+
+## Logos
+
+All logos in the deck are vectors: `source/assets/cadence-mark.svg` (Cadence), `polimi_w.svg` (official file from polimi.it), `i3lab.svg` / `i3lab_w.svg` (vector trace of the logo on i3lab.polimi.it, light and dark), and the tool icons (svg-logos, CC0).

@@ -18,8 +18,8 @@
     // institutional band
     #place(top + left, dx: 26mm, dy: 0mm, box(width: 158mm, height: 30mm, align(horizon,
       grid(columns: (auto, auto, 1fr, auto), column-gutter: 7mm, align: horizon,
-        logo-slot("polimi", "../assets/logos/polimi-white.png", [Politecnico di Milano], 9mm),
-        logo-slot("i3lab", "../assets/logos/i3lab-white.png", [i3Lab], 12mm),
+        logo-slot("polimi", "../assets/logos/polimi-white.svg", [Politecnico di Milano], 10.5mm),
+        logo-slot("i3lab", "../assets/logos/i3lab-white.svg", [i3Lab], 12mm),
         [],
         align(right, {
           set par(leading: 0.5em)

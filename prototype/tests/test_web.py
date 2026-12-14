@@ -397,7 +397,8 @@ async def test_a_message_that_calls_cadence_is_answered_by_cadence_not_by_the_la
         # "said": the message as written, for the group's linked channels.
         ("ask", {"question": "say hello to the group", "said": "@Cadence say hello to the group"}),
         ("ask", {"question": "ciao", "said": "Cadence, ciao"}),
-        ("ask", {"question": "no mention here", "said": "no mention here", "maybe": True}),
+        # "chat": it also goes on as user_text, so the server does not mirror it twice.
+        ("ask", {"question": "no mention here", "said": "no mention here", "maybe": True, "chat": True}),
     ]
     assert [(s["text"], s["mentions_assistant"]) for s in sent] == [("anyone here?", False), ("no mention here", False)]
     # The follow-up's user_text says it was also offered to Cadence's ask, so the

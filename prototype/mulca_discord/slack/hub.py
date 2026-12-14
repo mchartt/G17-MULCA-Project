@@ -173,7 +173,7 @@ class SlackHub:
                 return
             # A follow-up: asked in the background; the user_text below says so
             # (offered_to_ask), so the server's R10 holds whichever arrives first.
-            task = asyncio.create_task(self._answer_in_channel(channel, user, question, maybe, said=readable))
+            task = asyncio.create_task(self._answer_in_channel(channel, user, question, maybe, said=readable, chat=True))
             self._answers.add(task)
             task.add_done_callback(self._answers.discard)
             await asyncio.sleep(0)
@@ -213,7 +213,9 @@ class SlackHub:
         except Exception:
             logger.exception("Could not open the session of Slack channel %s", channel)
 
-    async def _answer_in_channel(self, channel: str, user: str, question: str, maybe: bool, said: str = "") -> None:
+    async def _answer_in_channel(
+        self, channel: str, user: str, question: str, maybe: bool, said: str = "", *, chat: bool = False,
+    ) -> None:
         """
         Cadence answers in the channel from everything the project holds
         (command "ask": who asks, their tasks, the task they talk about). A
@@ -228,7 +230,7 @@ class SlackHub:
             sent.append(request_id)
             return CoordinatorCommandMessage(
                 event="coordinator_command", command="ask", member_id=ids.member_id(user),
-                args={"question": question, "said": said or question, **({"maybe": True} if maybe else {})},
+                args={"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
                 channel="slack", request_id=request_id,
             )
 

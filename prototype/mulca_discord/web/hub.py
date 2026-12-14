@@ -362,7 +362,7 @@ class WebHub:
             # offered (offered_to_ask), so the server knows whichever of the
             # two arrives first (the ask runs in the background: on 21/11 the
             # message still got a second answer, and once two cards).
-            self._answer_later(member, text[:MAX_QUESTION_CHARS], maybe=True, said=text)
+            self._answer_later(member, text[:MAX_QUESTION_CHARS], maybe=True, said=text, chat=True)
             offered = True
 
         async def action(client) -> None:
@@ -388,20 +388,24 @@ class WebHub:
         while pending := [t for t in self._answers if not t.done()]:
             await asyncio.gather(*pending, return_exceptions=True)
 
-    def _answer_later(self, member: Member, question: str, *, maybe: bool = False, said: str = "") -> None:
-        task = asyncio.create_task(self._answer_safely(member, question, maybe=maybe, said=said))
+    def _answer_later(
+        self, member: Member, question: str, *, maybe: bool = False, said: str = "", chat: bool = False,
+    ) -> None:
+        task = asyncio.create_task(self._answer_safely(member, question, maybe=maybe, said=said, chat=chat))
         self._answers.add(task)
         task.add_done_callback(self._answers.discard)
 
-    async def _answer_safely(self, member: Member, question: str, *, maybe: bool, said: str) -> None:
+    async def _answer_safely(self, member: Member, question: str, *, maybe: bool, said: str, chat: bool = False) -> None:
         try:
-            await self._answer_in_chat(member, question, maybe=maybe, said=said)
+            await self._answer_in_chat(member, question, maybe=maybe, said=said, chat=chat)
         except Exception:
             logger.exception("Cadence's answer failed for group %s", member.group_id)
             if not maybe:
                 await self._say(member.group_id, UNAVAILABLE)
 
-    async def _answer_in_chat(self, member: Member, question: str, *, maybe: bool = False, said: str = "") -> None:
+    async def _answer_in_chat(
+        self, member: Member, question: str, *, maybe: bool = False, said: str = "", chat: bool = False,
+    ) -> None:
         """
         Cadence's answer, posted in the chat for the whole group; a "maybe" left
         unanswered posts nothing. A sure call shows "Cadence is thinking…" to
@@ -410,7 +414,7 @@ class WebHub:
         with no sign at all and the group thought Cadence was not answering
         (Matteo, 21/11); a thinking line that ends in silence is the lesser evil.
         """
-        args = {"question": question, "said": said or question, **({"maybe": True} if maybe else {})}
+        args = {"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})}
         request_id = uuid.uuid4().hex
         group_id = member.group_id
         # Whom the answer is for: only their next messages count as follow-ups.

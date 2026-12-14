@@ -135,9 +135,10 @@ async def test_slack_alone_then_linked_to_a_web_space(web, coordinator_server): 
         assert "Cadence commands" in await hub.on_command("C1", CHIARA, "dance")
 
         # A message with a mention is for Cadence (as on the web app): "thinking"
-        # first, then that same line becomes the coordinator's answer.
+        # first, then that same line becomes the coordinator's answer. In a
+        # channel with no project yet that answer says how to link it (14/12).
         await hub.on_message({"type": "message", "channel": "C1", "user": CHIARA, "text": f"<@{BOT}> hello <@{DARIO}>"})
-        await until(lambda: slack.posts and slack.posts[0]["text"] == "Nobody owns the slides yet.")
+        await until(lambda: slack.posts and "not linked to your group's space" in slack.posts[0]["text"])
         assert len(slack.posts) == 1  # the thinking line was replaced, not followed
         # The bot's own posts, edits and DMs are not messages of the group.
         before = len(slack.posts)
@@ -148,7 +149,7 @@ async def test_slack_alone_then_linked_to_a_web_space(web, coordinator_server): 
 
         # A project is created on the web (22/11): a channel with none says so and makes no card.
         refused = await hub.on_command("C1", CHIARA, "kickoff Deliver by 2 Dec.")
-        assert "A project starts in the web app" in refused and "/coordinator link" in refused
+        assert "A project starts in the web app" in refused and "invite link" in refused
         await asyncio.sleep(0.2)
         assert slack.cards() == []
         assert "No charter yet" in await hub.on_command("C1", CHIARA, "plan")
@@ -161,10 +162,15 @@ async def test_slack_alone_then_linked_to_a_web_space(web, coordinator_server): 
         await tab.wait_for(lambda e: e["type"] == "reply" and e["requestId"] == "s0")
         assert "Linked to the web space" in await hub.on_command("C1", CHIARA, f"link {ada['inviteCode']}")
         assert "No charter yet" in await hub.on_command("C1", CHIARA, "plan")
+        # Linked: now the same call is answered from the project.
+        await hub.on_message({"type": "message", "channel": "C1", "user": CHIARA, "text": f"<@{BOT}> hello <@{DARIO}>"})
+        await until(lambda: any(p.get("text") == "Nobody owns the slides yet." for p in slack.posts))
 
         # Slack -> web and web -> Slack (27/11, everyone in sync).
         await hub.on_message({"type": "message", "channel": "C1", "user": DARIO, "text": "Lab on Tuesday?"})
-        seen = await tab.wait_for(lambda e: e["type"] == "message" and e["message"]["channel"] == "slack")
+        seen = await tab.wait_for(
+            lambda e: e["type"] == "message" and e["message"]["channel"] == "slack" and e["message"]["text"] == "Lab on Tuesday?"
+        )
         assert seen["message"]["author"]["name"] == "Dario" and seen["message"]["text"] == "Lab on Tuesday?"
         await tab.send(type="message", text="Tuesday works")
 

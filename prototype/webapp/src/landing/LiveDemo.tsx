@@ -18,8 +18,8 @@ const color = { Marco: "var(--m1)", Sara: "var(--m2)", Ada: "var(--m3)" };
 const evidence = (chat: Line[]) => chat.map((m, i) => ({ speaker: m.who, text: m.text, at_ms: i }));
 
 const OWNER_CHAT: Line[] = [
-  { who: "Marco", color: color.Marco, text: "Someone has to write the conclusion slides before Thursday." },
-  { who: "Sara", color: color.Sara, text: "Yes, we can't run the tests without it." },
+  { who: "Marco", color: color.Marco, text: "Who can finish the conclusion slides by Friday?" },
+  { who: "Sara", color: color.Sara, text: "I have the notes from our last meeting. I can share them." },
 ];
 const BLOCKER_CHAT: Line[] = [
   { who: "Ada", color: color.Ada, text: "The survey is still open, results maybe next week." },
@@ -60,12 +60,12 @@ const SCENARIOS: Scenario[] = [
       proposal_id: "demo-blocker",
       kind: "blocker",
       status: "pending",
-      rationale: "Friday's test waits on work that is not ready.",
+      rationale: "Friday's charts depend on survey results that may arrive next week.",
       payload: {
         title: "Make the results charts",
         certainty: "blocked",
         depends_on_title: "Close the survey and share the results",
-        ways_forward: ["Test with mock data on Friday", "Move the test to Monday"],
+        ways_forward: ["Draft the charts with sample data", "Wait for the survey results"],
         context: { strategy_id: "cs7_blockers_dependencies", topic: "Results charts", evidence: evidence(BLOCKER_CHAT) },
       },
     },

@@ -9,8 +9,8 @@ import { Nav } from "./Nav";
 
 // The little chat of "How it works": two messages, then the card Cadence posts (CS5).
 const CHAT = [
-  { who: "Marco", color: "var(--m1)", text: "Someone has to write the conclusion slides before Thursday." },
-  { who: "Sara", color: "var(--m2)", text: "Yes, we can't run the tests without it." },
+  { who: "Marco", color: "var(--m1)", text: "Who can finish the conclusion slides by Friday?" },
+  { who: "Sara", color: "var(--m2)", text: "I have the notes from our last meeting. I can share them." },
 ];
 
 // How it works, as input → what Cadence notices → result. Each step drives the app window beside it.
@@ -18,7 +18,7 @@ const STORY = [
   {
     kicker: "What you give",
     title: "You talk. Cadence listens.",
-    text: "Your group chats as usual, in the browser or in Slack and Discord. At the start you share the brief.",
+    text: "Cadence is an AI coordinator for student teams. Share your brief, then talk in Slack, Discord or the web app.",
     points: ["Your messages, as you write them", "The assignment and your notes", "Who knows what: name, background, skills"],
   },
   {
@@ -148,7 +148,7 @@ function Stage({ step }: { step: number }) {
           <div className="stage__card">
             <p className="stage__from"><LogoMark size={16} /> Cadence <em>Ownership</em></p>
             <p className="stage__title">Write the conclusion slides</p>
-            <p className="stage__why">Nobody took this task yet. Sara could own it, by Fri 27 Nov.</p>
+            <p className="stage__why">Sara has the notes. Could she finish the slides by Fri 27 Nov?</p>
             <div className="stage__buttons"><b>Confirm</b><span>Change</span><span>Not now</span></div>
           </div>
           <div className="stage__done">
@@ -289,8 +289,9 @@ export function Landing() {
       <section id="demo" className="band doodles" aria-labelledby="demo-title">
         <div className="tryit">
           <div className="tryit__text">
-            <h2 id="demo-title">Try it: answer Cadence's card.</h2>
-            <p>Pick a situation. Two or three messages arrive, then the card Cadence would post in your group. Confirm, choose, or say “not now”, and see what changes.</p>
+            <img className="companion" src="/brand/cadence-present.webp" width={752} height={896} alt="" loading="lazy" decoding="async" />
+            <h2 id="demo-title">What would your team do?</h2>
+            <p>Pick a sample chat. See what Cadence spots, then answer its suggestion to see how the plan changes.</p>
           </div>
           <LiveDemo />
         </div>
@@ -313,7 +314,9 @@ export function Landing() {
 
       <section className="rule" aria-labelledby="rule-title">
         <div className="rule__inner">
-          <span className="rule__mark" aria-hidden="true"><LogoMark size={30} /></span>
+          <div className="companion-seal">
+            <img className="companion" src="/brand/cadence-wave.webp" width={752} height={896} alt="" loading="lazy" decoding="async" />
+          </div>
           <h2 id="rule-title">Cadence suggests.<br /><em>Your group decides.</em></h2>
           <ul className="rule__list">{RULES.map((r) => <li key={r}><FontAwesomeIcon icon={faCheck} /> {r}</li>)}</ul>
           <Where long />

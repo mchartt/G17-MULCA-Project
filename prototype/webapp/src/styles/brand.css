@@ -569,3 +569,29 @@
   .console > .side { padding: 0; }
   .side__head { padding: .45rem .6rem .45rem .9rem; }
 }
+
+/* The companion introduces the sandbox and signs off after the guide.
+   Keep the product mark for identity, navigation and actual proposals. */
+.landing .companion {
+  display: block;
+  width: auto;
+  height: clamp(8rem, 14vw, 12rem);
+  filter: drop-shadow(0 .55rem .45rem rgb(42 32 102 / 12%));
+}
+.tryit__text .companion { margin: 0 0 1.25rem -.35rem; }
+.tryit__text h2 { max-width: 16ch; text-wrap: balance; }
+.landing .companion-seal {
+  display: grid;
+  place-items: center;
+  grid-template: 100% / 100%;
+  width: clamp(6rem, 10vw, 8rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--brand-mist);
+  margin: .5rem 0;
+}
+.companion-seal .companion { height: clamp(7rem, 11.5vw, 9.25rem); grid-area: 1 / 1; }
+@media (max-width: 760px), (max-height: 640px) {
+  .tryit__text .companion { height: 5.5rem; margin-bottom: .75rem; }
+  .tryit__text h2 { max-width: none; }
+}

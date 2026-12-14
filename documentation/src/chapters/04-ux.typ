@@ -170,20 +170,20 @@ The last scenario follows one project from start to end, outside our course. It 
 
 Over the two weeks Cadence stepped in five times on its own and answered three requests. Each time it brought up one thing, said why, and left the choice to the group; the small talk in between got no answer. The chart got an owner a few minutes later; when it was late, the card asked a question instead of moving a date, and the group found its own way round it. The slide-tool decision went into the log with the group's reason, and on the last day nothing was open, so Cadence had nothing to say. This is one group of friends; how often groups react like this over a whole project is what the study of chapter 6 is meant to measure.
 
-#figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
-    shot("channel-examples/crisi29-1-charter.png"), shot("channel-examples/crisi29-2-owner.png"))),
+#figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: center + top,
+    shot("channel-examples/crisi29-1-charter.png", width: 85%), shot("channel-examples/crisi29-2-owner.png", width: 85%))),
   caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 1: 30 November, the charter (left); 1 December, the owner of the chart (right).]) <fig-ex-crisi1>
 
 #figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
     shot("channel-examples/crisi29-3-smalljob.png"), shot("channel-examples/crisi29-4-catchup.png"))),
   caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 1: 2 December, booking the room (left); 4 December, the catch-up (right).]) <fig-ex-crisi2>
 
-#figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
-    shot("channel-examples/crisi29-5-dependency.png"), shot("channel-examples/crisi29-6-decision.png"))),
+#figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: center + top,
+    shot("channel-examples/crisi29-5-dependency.png", width: 94%), shot("channel-examples/crisi29-6-decision.png", width: 94%))),
   caption: [Screenshots of the friends' Discord server during the session (Annex C). Week 2: 7 December, the dependency in the morning (left) and the slide-tool decision in the evening (right).]) <fig-ex-crisi3>
 
-#figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
-    shot("channel-examples/crisi29-7-checkin.png"), shot("channel-examples/crisi29-8-done.png"))),
+#figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: center + top,
+    shot("channel-examples/crisi29-7-checkin.png", width: 88%), shot("channel-examples/crisi29-8-done.png", width: 88%))),
   caption: [Screenshots of the friends' Discord server during the session (Annex C). Last days: 9 December, the check-in (left); 11 December, after the talk (right).]) <fig-ex-crisi4>
 
 == Conversational interaction

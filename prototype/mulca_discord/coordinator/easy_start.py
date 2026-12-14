@@ -36,7 +36,7 @@ GUILD_WELCOME = (
     "Then talk as usual: I step in only when something needs an owner, a date or a decision. "
     "I read only the channels linked to a space, never direct messages."
 )
-VOICE_OFFER = "Want me to listen to your voice calls too? I keep the transcript and turn what you decide into cards. I speak only if you call me by name."
+VOICE_OFFER = "Want me to listen to your voice calls too? I keep the transcript and turn what you decide into cards. I never speak in the call."
 OFFER_SECONDS = 24 * 3600
 
 

@@ -199,7 +199,7 @@ class CoordinatorBridge:
             # Asked in the background; the caller marks its user_text with
             # offered(text), so the server's R10 holds whichever arrives first.
             self._offered.add(text)
-            task = asyncio.create_task(self._answer(channel, author_id, text, question, maybe, place))
+            task = asyncio.create_task(self._answer(channel, author_id, text, question, maybe, place, chat=True))
             self._answers.add(task)
             task.add_done_callback(self._answers.discard)
             await asyncio.sleep(0)
@@ -221,12 +221,14 @@ class CoordinatorBridge:
         while pending := [t for t in self._answers if not t.done()]:
             await asyncio.gather(*pending, return_exceptions=True)
 
-    async def _answer(self, channel: Any, author_id: int, text: str, question: str, maybe: bool, place: str) -> None:
+    async def _answer(
+        self, channel: Any, author_id: int, text: str, question: str, maybe: bool, place: str, *, chat: bool = False,
+    ) -> None:
         request_id = uuid.uuid4().hex
         self._follow_ups.asked(place, author_id)  # only this member's next messages are follow-ups
         message = CoordinatorCommandMessage(
             event="coordinator_command", command="ask", member_id=author_id,
-            args={"question": question, "said": text, **({"maybe": True} if maybe else {})},
+            args={"question": question, "said": text, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
             channel="discord", request_id=request_id,
         )
         if maybe:  # it may end in silence: no "typing"
@@ -337,8 +339,9 @@ class CoordinatorBridge:
         in the web space ("Discord voice") and can become a card here.
         "ambient": every turn is judged (the wake modes judge only after
         "MULCA start", so nothing said before would ever become a card). The
-        lab's unsolicited strategies stay silent in the call (server R12);
-        Cadence speaks only when addressed. Returns the sentence for the member.
+        lab's unsolicited strategies stay silent in the call (server R12), and
+        since 14/12 Cadence never speaks in it at all (server policy). Returns
+        the sentence for the member.
         """
         channel = getattr(interaction, "channel", None)
         found = self._manager.link_for_channel(getattr(channel, "id", 0) or 0)
@@ -361,7 +364,7 @@ class CoordinatorBridge:
             f"Cadence now listens to {getattr(voice, 'mention', 'the voice call')}: it joins when someone is there. "
             "What is said is transcribed and saved in the project (also on the web, as “Discord voice”); "
             "a decision or a task said aloud becomes a card to confirm here. "
-            "`/coordinator transcript` shows the last hour. Cadence speaks only if you call it by name."
+            "`/coordinator transcript` shows the last hour. Cadence never speaks in the call."
         )
 
     async def _send_to(self, channel_id: int, request_id: str, message, *, errors_as_notice: bool = False) -> dict | None:

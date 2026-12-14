@@ -291,7 +291,7 @@ export function ConnectDialog({ open, code, onClose, onPersonalCode, displayName
             <strong>Voice calls</strong>
             <span className="muted small">
               {place === "discord"
-                ? "Right after the link, Cadence asks in the channel whether to listen to your calls: one click on the voice channel you use. It keeps the transcript and speaks only when called by name."
+                ? "Right after the link, Cadence asks in the channel whether to listen to your calls: one click on the voice channel you use. It keeps the transcript and turns what you decide into cards. It never speaks in the call."
                 : "Cadence cannot join Slack huddles. For voice calls, use Discord."}
             </span>
           </li>

@@ -52,7 +52,7 @@ Student groups already coordinate in Discord, Slack, WhatsApp, Teams or Notion, 
 #figure(wide({
   set text(size: 7.4pt)
   ttable(columns: (1.75fr, 0.78fr, 0.78fr, 0.86fr, 0.78fr, 0.78fr, 0.78fr, 0.86fr),
-  [#v(10pt + 3pt)#th[What the group needs]], tool("cadence.png", [Cadence]), tool("slack.svg", [Slack \ Slackbot, Lists]), tool("teams.svg", [Microsoft 365 \ Facilitator, Planner]), tool("notion.svg", [Notion \ agents]), tool("asana.svg", [Asana \ AI Teammates]), tool("trello.svg", [Trello \ AI]), tool("asee.svg", [ASEE 2026 Discord agent]),
+  [#v(10pt + 3pt)#th[What the group needs]], tool("cadence.svg", [Cadence]), tool("slack.svg", [Slack \ Slackbot, Lists]), tool("teams.svg", [Microsoft 365 \ Facilitator, Planner]), tool("notion.svg", [Notion \ agents]), tool("asana.svg", [Asana \ AI Teammates]), tool("trello.svg", [Trello \ AI]), tool("asee.svg", [ASEE 2026 Discord agent]),
   [Speaks up in the group chat while members talk, with no trigger a user has to set up], yes, part, part, no, no, no, part,
   [Turns an agreement said in the chat into a task with an owner and a date], yes, part, part, part, no, no, no,
   [Notices in the conversation that one piece of work waits on another, and asks the group], yes, no, no, no, no, no, no,

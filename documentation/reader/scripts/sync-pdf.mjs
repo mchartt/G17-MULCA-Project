@@ -19,7 +19,7 @@ mkdirSync(join(pub, "brand"), { recursive: true });
 copyFileSync(source, join(pub, "book.pdf"));
 
 // Fonts are kept in public/fonts as WOFF2 (converted once from assets/fonts/book).
-for (const f of ["cadence-mark-512.png", "topo-gold.svg", "topo-night.svg", "topo-violet.svg"]) {
+for (const f of ["cadence-mark.svg", "cadence-icon-512.png", "topo-gold.svg", "topo-night.svg", "topo-violet.svg"]) {
   copyFileSync(join(workspace, "assets/brand", f), join(pub, "brand", f));
 }
 // The app reads the title and download name at runtime.

@@ -1,6 +1,6 @@
 /**
  * Cadence's mark: the violet "C" of the brand board (new logo, 11/12).
- * The picture is public/brand/cadence-mark-512.png, shown at any size.
+ * The picture is public/brand/cadence-mark.svg (vector), sharp at any size.
  * Decorative next to the word "Cadence" (alt="" and aria-hidden), so screen
  * readers read the name once.
  */
@@ -8,7 +8,7 @@ export function LogoMark({ size = 28, className }: { size?: number; className?: 
   return (
     <img
       className={className}
-      src="/brand/cadence-mark-512.png"
+      src="/brand/cadence-mark.svg"
       width={size}
       height={size}
       alt=""

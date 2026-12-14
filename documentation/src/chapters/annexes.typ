@@ -11,11 +11,11 @@
 
 == Annex A. Prompts
 
-The prompts below are copied from the server code on branch `gitlab-dev`, commit `dddf64a` (1 December 2026). Each one is a plain text file or string; the server adds the chat, the member list and the plan at run time. Placeholders such as `{prompt_fragment}` are filled in by the lab's policy.
+The prompts below are copied from the server code on branch `gitlab-dev`, commit `dddf64a` (1 December 2026). Each one is a plain text file or string; the server adds the chat, the member list and the plan at run time. `{prompt_fragment}` is a short reason written by the judge model when it picks a strategy.
 
 === A.1 Task description of the coordinator (`config/tasks/group_coordinator.yaml`)
 
-This text is given to the lab's agents when the coordinator is on. It sets the role for every answer Cadence gives.
+The lab's judge and reply agents get this text as their task context when the coordinator is on; the card writer (A.2) has its own rules.
 
 #prompt("You accompany a group of 3 to 5 peer university students, with no leader,\nthrough their whole course project. Your job is coordination, not content:\nyou notice coordination gaps (an action nobody takes, a decision that does\nnot close, a hidden dependency, work late before a deadline) and you\npropose one short, motivated action at a time.\nYou never change the project state yourself: what you suggest becomes a\ncard with buttons, and nothing changes until a member clicks it.\nUse only what is in the chat or in the saved project state. Never invent a\nfact, a date, a task or a decision. Answer in the language of the group.")
 
@@ -50,7 +50,7 @@ The card writer receives these rules first, then the rules of the card kind it i
 
 === A.4 When a strategy steps in (strategy files)
 
-The judge model reads these trigger descriptions, including the cases where it must not fire, and picks at most one strategy for each message. Only the two strategies at the centre of the demo are shown here; the others follow the same format.
+The judge model reads these trigger descriptions, including the cases where it must not fire, and picks at most one strategy for each message. Only CS5 and CS7 are shown; the files for CS2, CS3 and K3 are in the same folder and use the same format. The second box of each strategy is the lab's reply template: while the coordinator is on, the server handles CS5 and CS7 itself, and the judge's short reason reaches the card writer as the line _Noticed just now_ (A.2).
 
 ==== Owner and date (`config/strategies/cs5_owner_and_date.yaml`)
 
@@ -92,20 +92,20 @@ R3 and R4 count only cards that were actually posted, so a draft that fails does
 
 #ttable(columns: (1.1fr, 2fr),
   th[Image], th[Source],
-  [Cover and page design], [Designed for this document with the Cadence logo and colours; the Politecnico di Milano and i3Lab logos are taken from our Demo Madness slides; typefaces IBM Plex Sans, Source Serif 4 and IBM Plex Mono (SIL Open Font Licence).],
+  [Cover and page design], [Designed for this document with the Cadence logo and colours; the Politecnico di Milano logo is the official vector from polimi.it and the i3Lab logo is a vector trace of the one on the lab website; typefaces IBM Plex Sans, Source Serif 4 and IBM Plex Mono; signatures and the team name on the acknowledgements page in Mrs Saint Delafield and Caveat (all SIL Open Font Licence).],
   [Team photos], [Provided by the team members.],
   [Web app screens (chapter 4)], [Captured on 10 December 2026 from the delivered web app (project commit `a8c2981`) on a local server. The wording of each card was fixed in advance so that the run can be repeated; everything else is the app as delivered.],
   [Laptop and phone mockups], [Device frames drawn by us in HTML and CSS; the screens inside are the web app captures above, unedited.],
   [Discord and Slack cards with the Cadence avatar], [Captured by the team in its own Discord and Slack workspaces on 22 November and 10 December 2026. The default bot avatar was replaced with the Cadence logo; the content is unchanged.],
   [Discord and Slack conversations], [Scenario F: simulated chats written by the team with our own names, in the real card format and wording rules of Cadence, rendered as HTML in the look of Discord and Slack by our script (`scripts/channels/make_chats.py`), not captured from the two apps. Scenario G: screenshots of the Discord server of the _Dal crollo all'IRI_ group of friends of section 6.5, taken during the session with the Cadence bot running on the real models; the code was updated during the two weeks (section 6.5). The Cadence bot avatar was replaced with the current logo; the messages, cards and times are those of the session.],
-  [Tool logos (table 3.2)], [Slack, Microsoft Teams, Notion, Asana and Trello logos from the svg-logos set (CC0) through Iconify; the logos are trademarks of their owners and are used only to identify the tools. The ASEE agent has no logo, so we used a Tabler icon. Signatures on the acknowledgements page are set in the Mrs Saint Delafield typeface (SIL Open Font Licence).],
+  [Tool logos (table 3.2)], [Slack, Microsoft Teams, Notion, Asana and Trello logos from the svg-logos set (CC0) through Iconify; the logos are trademarks of their owners and are used only to identify the tools. The ASEE agent has no logo, so we used a Tabler icon. ],
   [Diagrams], [Drawn by our own scripts from the requirements (chapter 2) and from the code; icons from Tabler Icons (MIT licence).],
   [Charts (chapter 6)], [Drawn from the result tables in the server documentation (`docs/coordinator/CONVERSATION_EVAL.md`).],
 )
 
 == Annex D. Kit for the next evaluation
 
-The material below is ready for the study of section 6.6 and for the corpus runs of section 6.7. It is in the documentation sources (`evaluation-kit/`).
+The material below is ready for the study of section 6.6 and for the corpus runs of section 6.7. The corpus script and its instructions are in `documentation/evaluation-kit/`; the sheet and the questionnaire are given here.
 
 === D.1 Roles and observation sheet
 

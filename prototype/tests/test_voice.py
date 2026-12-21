@@ -603,6 +603,27 @@ def test_the_capture_counts_what_happened_to_each_packet():
     assert "dave_failed=1" in failing.stats()
 
 
+class WaitingDave(FakeDave):
+    ready = False
+
+
+def test_an_encrypted_frame_without_a_ready_session_is_dropped_not_decoded():
+    for dave, state in ((None, "none"), (WaitingDave(), "waiting")):
+        capture, sync = make_capture(dave)
+        capture.write(User(5), Data(b"e2ee-opus\xfa\xfa"))
+        capture.write(User(5), Data(b"clear-opus"))
+
+        assert capture.counters["dave_unready"] == 1
+        assert capture.counters["unencrypted"] == 1
+        assert capture.counters["decode_failed"] == 0
+        assert f"dave_unready=1, decode_failed=0, dave={state}" in capture.stats()
+
+
+def test_the_stats_say_when_the_dave_session_is_ready():
+    capture, _ = make_capture(FakeDave())
+    assert capture.stats().endswith("dave=ready")
+
+
 class _BorrowConflict(BaseException):
     """
     Stands in for a davey (Rust, via PyO3) panic: not guaranteed to be an

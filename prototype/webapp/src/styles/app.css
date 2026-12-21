@@ -185,6 +185,44 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .msg__list { margin: 0; padding-left: 1.1rem; display: grid; gap: .15rem; }
 .msg__sources { font-size: var(--t-xs); color: var(--ink2); border-top: 1px solid var(--line, currentColor); padding-top: .3rem; margin-top: .1rem; }
 .msg__sources-label { font-weight: 600; }
+/* An answer Cadence found on the web: why it looked, small numbered marks, then its pages as links. */
+.msg__why { font-size: var(--t-xs); color: var(--ink2); text-wrap: pretty; }
+.cite { display: inline-grid; place-items: center; min-width: 1.15rem; height: 1.15rem; margin: 0 .1rem 0 .25rem; padding: 0 .2rem; border-radius: var(--r-sm); background: var(--surface); box-shadow: inset 0 0 0 1px var(--ag-ln); color: var(--ag-fg); font-size: .6875rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; text-decoration: none; vertical-align: .12em; transition: background-color 150ms var(--ease), color 150ms var(--ease); }
+.cite:hover { background: var(--ag-fg); color: #fff; }
+/* One line in the chat, however many pages; the list opens in the panel at the right (.webpages). */
+.websources { display: inline-flex; justify-self: start; align-items: center; gap: .45rem; max-width: 100%; min-height: 2rem; margin-top: .3rem; padding: 0 .7rem; border: 1px solid var(--ag-ln); border-radius: var(--r-field); background: var(--surface); color: var(--ink); font-size: var(--t-xs); text-decoration: none; cursor: pointer; transition: background-color var(--dur-tap) var(--ease), border-color var(--dur-tap) var(--ease); }
+.websources:hover { border-color: var(--ag-fg); background: color-mix(in srgb, var(--ag-bg) 45%, var(--surface)); }
+.websources[aria-expanded="true"] { border-color: var(--ag-fg); box-shadow: inset 0 0 0 1px var(--ag-fg); }
+.websources svg { flex: none; color: var(--ag-fg); }
+.websources__title { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.websources__host { color: var(--ink2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.websources__more { font-size: .625rem; transition: translate var(--dur-state) var(--ease); }
+.websources:hover .websources__more, .websources[aria-expanded="true"] .websources__more { translate: 2px 0; }
+/* The panel: the frame of Quick access (.quick), its title still while the list scrolls. */
+.quick.webpages { gap: 0; padding-top: 0; animation: sources-in var(--dur-enter) var(--ease) both; }
+@keyframes sources-in { from { opacity: 0; translate: 1rem 0; } }
+.webpages .webpages__head { position: sticky; top: 0; z-index: 1; padding: 1rem .35rem .75rem; background: var(--surface); }
+.webpages ol { list-style: none; margin: 0; padding: 0; }
+.webpages li + li { border-top: 1px solid var(--line-s); }
+.webpages a { display: grid; grid-template-columns: 1.25rem minmax(0, 1fr) auto; column-gap: .65rem; row-gap: .25rem; padding: .85rem .35rem; border-radius: var(--r-field); color: var(--ink); text-decoration: none; overflow-wrap: anywhere; transition: background-color var(--dur-tap) var(--ease); }
+.webpages a:hover { background: var(--ag-bg); }
+/* The same mark as in the answer (.cite), so the eye can match them. */
+.webpages__n { display: grid; place-items: center; height: 1.25rem; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--ag-ln); background: var(--surface); color: var(--ag-fg); font-size: .75rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
+.webpages__title { font-size: var(--t-sm); font-weight: 600; line-height: 1.25rem; text-wrap: pretty; }
+.webpages a:hover .webpages__title { text-decoration: underline; text-underline-offset: .18em; }
+.webpages__out { margin-top: .25rem; font-size: .7rem; color: var(--ink3); }
+.webpages a:hover .webpages__out { color: var(--ag-fg); }
+.webpages__claim, .webpages__host { grid-column: 2 / -1; font-size: var(--t-xs); line-height: 1.45; }
+.webpages__host { color: var(--ink2); }
+.cite:focus-visible, .websources:focus-visible { outline: var(--focus); outline-offset: 1px; }
+.webpages a:focus-visible { outline: var(--focus); outline-offset: -2px; }
+@media (max-width: 40rem) {
+  .websources { min-height: 2.75rem; }
+  /* On a phone the list comes up from the bottom, under the thumb. */
+  .console > .quick.webpages { inset: auto 0 0; width: 100%; max-height: 70dvh; padding-bottom: calc(1rem + env(safe-area-inset-bottom)); border-left: 0; border-radius: var(--r-dialog) var(--r-dialog) 0 0; animation-name: sources-up; }
+  .webpages .quick__close { width: 2.75rem; height: 2.75rem; margin: -.5rem -.35rem 0 0; }
+}
+@keyframes sources-up { from { translate: 0 100%; } }
 .msg__agent-label { color: var(--ag-fg); }
 .composer { display: flex; gap: .6rem; align-items: flex-end; margin: 0 1.5rem 1.5rem; padding: .4rem .4rem .4rem .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .composer textarea { flex: 1; resize: none; border: none; padding: .55rem 0; background: transparent; }
@@ -454,6 +492,26 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 /* Setting up a space (Francesco, Figma "Onboarding and setup"): a stepper Team > Profile > Brief > Charter
    and one card for the current step. It folds to the stepper line and goes once the charter is confirmed. */
 .setup { margin: 1rem 1.5rem 0; padding: .7rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
+/* The room it takes opens and closes with it, so the chat below slides instead of jumping. */
+.setup-fold { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 320ms var(--ease); }
+.setup-fold > .setup { min-height: 0; transform-origin: calc(100% - 9rem) -2rem; }
+.setup-fold--in > .setup { animation: setup-in 320ms var(--ease) both; }
+@starting-style { .setup-fold--in { grid-template-rows: 0fr; } }
+.setup-fold--out { grid-template-rows: 0fr; pointer-events: none; transition: grid-template-rows 420ms var(--ease-in-out); }
+.setup-fold--out > .setup { overflow: hidden; animation: setup-out 420ms var(--ease-in-out) both; }
+@keyframes setup-in { from { opacity: 0; scale: .6; filter: blur(6px); } }
+@keyframes setup-out { 55% { opacity: .9; filter: blur(1px); } to { opacity: 0; scale: .06; filter: blur(8px); } }
+/* It lands in the header as an icon, with one small puff. */
+.setup-icon { position: relative; color: var(--act); }
+.setup-icon:hover:not(:disabled) { color: var(--act-h); }
+.setup-icon--puff svg { animation: setup-land 480ms var(--ease) both; }
+.setup-icon--puff::after { content: ""; position: absolute; top: 50%; left: 50%; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; pointer-events: none; color: var(--ag-ln); animation: setup-puff 640ms var(--ease) both; }
+@keyframes setup-land { from { opacity: 0; scale: .2; } 55% { opacity: 1; scale: 1.35; } }
+@keyframes setup-puff {
+  from { opacity: 1; box-shadow: 0 0 currentColor, 0 0 currentColor, 0 0 currentColor, 0 0 currentColor, 0 0 currentColor, 0 0 currentColor, 0 0 currentColor, 0 0 currentColor; }
+  55% { opacity: 1; }
+  to { opacity: 0; box-shadow: 0 -24px 0 -2px currentColor, 17px -17px 0 -1px currentColor, 24px 0 0 -2px currentColor, 17px 17px 0 -1px currentColor, 0 24px 0 -2px currentColor, -17px 17px 0 -1px currentColor, -24px 0 0 -2px currentColor, -17px -17px 0 -1px currentColor; }
+}
 .setup__head { display: flex; flex-wrap: wrap; gap: .4rem 1.2rem; align-items: center; }
 .setup__head h3 { font-size: var(--t-xs); font-weight: 600; }
 .setup__head > .btn { margin-left: auto; }

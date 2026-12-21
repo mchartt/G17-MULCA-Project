@@ -38,7 +38,7 @@ test("two members: create, join, kickoff card, confirm, plan", async ({ browser 
   await bruno.getByRole("textbox", { name: "Assignment" }).fill("Deliver the prototype by 2 December.");
   await bruno.getByRole("button", { name: "Send to Cadence" }).click();
   const card = ada.locator(".card", { hasText: "Project charter" });
-  await expect(card).toContainText("Stepping in because");
+  await expect(card).toContainText("Asked by Bruno");
   await expect(card.getByRole("status")).toHaveText("Waiting for a member to confirm");
 
   // Nothing changed yet; the first click applies it everywhere.

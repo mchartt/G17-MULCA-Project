@@ -165,6 +165,9 @@ class WebHub:
         self._late: dict[str, tuple[int, bool]] = {}
         # Messages to Cadence being answered, per group: the "thinking" line.
         self._thinking: dict[int, int] = {}
+        # Web searches running, per group: the "searching the web" line. By
+        # request id, "" for one nobody asked for.
+        self._searching: dict[int, set[str]] = {}
         # Answers being written (post_message); the server answers them in order.
         self._answers: set[asyncio.Task] = set()
 
@@ -303,6 +306,7 @@ class WebHub:
                 "me": {"id": member.id, "name": member.display_name},
                 # Cadence is answering right now (a tab opened or reconnected mid-answer).
                 "thinking": self._thinking.get(group.id, 0) > 0,
+                "searching": bool(self._searching.get(group.id)),
                 "members": self._members_json(group.id),
                 "messages": [self.message_json(m) for m in history],
                 # The cards with the time they were posted: the browser puts each
@@ -458,6 +462,21 @@ class WebHub:
             # Cadence's message just cleared the line in the browser, and another
             # answer is still on its way: show it again.
             await self.broadcast(group_id, {"type": "typing", "on": True})
+
+    async def _search_line(self, group_id: int, request_id: str, on: bool) -> None:
+        """MUCA-Server started or ended a web search: every tab of the group shows it."""
+        running = self._searching.setdefault(group_id, set())
+        before = bool(running)
+        if on:
+            running.add(request_id)
+            # A server that went away never says "idle": the line must not stay forever.
+            asyncio.get_running_loop().call_later(
+                LATE_ANSWER_SECONDS, lambda: asyncio.ensure_future(self._search_line(group_id, request_id, False))
+            )
+        else:
+            running.discard(request_id)
+        if before != bool(running):
+            await self.broadcast(group_id, {"type": "searching", "on": bool(running)})
 
     async def _give_up(self, request_id: str) -> None:
         """A late answer that never came: the banner goes off and Cadence says so."""
@@ -634,6 +653,9 @@ class WebHub:
             await self.broadcast(group.id, {"type": "state", "state": data.get("state", {})})
         elif event == "coordinator_mirror":
             await self._show_mirror(group.id, data)
+        elif event == "coordinator_activity":
+            await self._search_line(group.id, str(data.get("requestId", "")), data.get("state") == "searching")
+            return  # not the answer the request waits for
         future = self._waiting.get(data.get("requestId", ""))
         if future is not None and not future.done():
             future.set_result(_answer(data))

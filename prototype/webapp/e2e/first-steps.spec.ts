@@ -62,8 +62,9 @@ test("first steps, team, language and an edited goal", async ({ browser }) => {
   await ada.locator("dialog[open] button[type=submit]").click();
   await expect(steps).toContainText("Confirm the charter");
   await steps.getByRole("button", { name: "Show the card" }).click();
-  const charter = ada.locator(".card", { hasText: "Project charter" }).first();
-  await charter.getByRole("button", { name: "Confirm" }).click();
+  // The group chose Italian a moment ago: the card speaks it too.
+  const charter = ada.locator(".card", { hasText: "Charter del progetto" }).first();
+  await charter.getByRole("button", { name: "Conferma" }).click();
   await expect(steps).toHaveCount(0);
   if (SHOTS) await ada.screenshot({ path: `${SHOTS}/2-after-charter.png` });
 
@@ -81,7 +82,7 @@ test("first steps, team, language and an edited goal", async ({ browser }) => {
   await showPage(ada, "Chat");
   const edit = ada.locator(".card", { hasText: "Ada edited the goal and deliverables." });
   await expect(edit).toContainText("Ship Cadence for the demo.");
-  await edit.getByRole("button", { name: "Confirm" }).click();
+  await edit.getByRole("button", { name: "Conferma" }).click();
   await showPage(ada, "Decisions");
   await expect(ada.locator(".goal-card__text")).toHaveText("Ship Cadence for the demo.");
   await showPage(ada, "Chat");

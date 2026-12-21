@@ -35,6 +35,7 @@ import discord
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
 from ..addressing import FollowUps, for_cadence
+from ..dispatch import quiet_links
 from ..invites import invite_in
 from ..links import Link
 from ..sessions import Scope, SessionRegistry
@@ -263,7 +264,7 @@ class CoordinatorBridge:
         try:
             # No mentions: Cadence's words never ping anyone.
             extra = {"view": view} if view is not None else {}
-            await channel.send(text, allowed_mentions=discord.AllowedMentions.none(), **extra)
+            await channel.send(quiet_links(text), allowed_mentions=discord.AllowedMentions.none(), **extra)
             self._follow_ups.answered(place)
         except discord.HTTPException:
             logger.exception("Could not post Cadence's answer in %s", place)
@@ -462,6 +463,9 @@ class CoordinatorBridge:
         if event == "coordinator_mirror":
             await self._show_mirror(session, data)
             return
+        if event == "coordinator_activity":
+            await self._show_searching(session, data)
+            return
         future = self._waiting.get(data.get("requestId", ""))
         if future is not None and not future.done():
             future.set_result(data)
@@ -470,6 +474,16 @@ class CoordinatorBridge:
             if data.get("ok") or not maybe:
                 await self._say(channel, str(data.get("text", "")), f"discord:{getattr(channel, 'id', '')}")
         # A coordinator_state nobody waits for is for the web app: ignored here.
+
+    async def _show_searching(self, session: "ScopeSession", data: dict) -> None:
+        """Cadence is searching the web: "typing", also when nobody called it. It fades by itself."""
+        channel = session.replies.channel
+        if data.get("state") != "searching" or channel is None:
+            return
+        try:
+            await channel.typing()
+        except discord.HTTPException:
+            logger.info("Could not show typing in %s", session.scope.conversation_id)
 
     async def _show_mirror(self, session: "ScopeSession", data: dict) -> None:
         """Linked groups: show here what a member wrote in another channel."""
@@ -480,7 +494,7 @@ class CoordinatorBridge:
             return
         try:
             # No mentions: a mirrored "@everyone" must not ping this server.
-            await channel.send(mirror_text(data), allowed_mentions=discord.AllowedMentions.none())
+            await channel.send(quiet_links(mirror_text(data)), allowed_mentions=discord.AllowedMentions.none())
         except discord.HTTPException:
             logger.exception("Could not mirror a message into %s", session.scope.conversation_id)
 
@@ -499,7 +513,7 @@ class CoordinatorBridge:
         picture = avatar_url(data, os.environ.get("CADENCE_APP_URL") or os.environ.get("CADENCE_PUBLIC_URL"))
         try:
             await hook.send(
-                content=text[:2000],
+                content=quiet_links(text)[:2000],
                 username=author_name(data, for_discord=True),
                 avatar_url=picture or discord.utils.MISSING,
                 # No mentions: a mirrored "@everyone" must not ping this server.

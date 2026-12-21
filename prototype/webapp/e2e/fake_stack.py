@@ -6,6 +6,8 @@ use it for the live run.
 
 What is fake (and only here):
   - the model: ScriptedModel answers each card schema with a fixed draft;
+  - the web: ScriptedSearch returns fixed pages (WEB_ANSWERS). Their content was
+    read on the real pages on 2026-12-21; no search runs here;
   - the intervention agent: FakePolicy fires a coordinator strategy when a
     message contains a scripted phrase (TRIGGERS) instead of a model judging
     it. Everything after that is the real code: ProactiveBridge rules R1-R7,
@@ -28,6 +30,7 @@ sys.path.insert(0, str(PROTOTYPE))
 import uvicorn  # noqa: E402
 from muca_server import create_app  # noqa: E402
 from muca_server.cognition.coordination.settings import CoordinatorSettings  # noqa: E402
+from muca_server.cognition.coordination.web_research import Findings  # noqa: E402
 from muca_server.cognition.coordination.wiring import build_coordinator_factory  # noqa: E402
 from muca_server.sessions import DefaultSessionComponentsFactory  # noqa: E402
 
@@ -60,6 +63,49 @@ DRAFTS = {
         "rationale": "Stepping in because the test method is open and both options are on the table.",
     },
 }
+# Word in a question -> what the scripted search "finds" (answer in Italian, in English, pages).
+WEB_ANSWERS = {
+    "render": (
+        "Sì, si addormenta: un servizio web gratuito di Render si spegne dopo 15 minuti senza traffico e ci mette circa un minuto a ripartire [1]. I piani a pagamento non si spengono [1].",
+        "Yes, it sleeps: a free Render web service spins down after 15 minutes without traffic and takes about a minute to start again [1]. Paid plans do not spin down [1].",
+        [("https://render.com/docs/faq", "Render FAQ")],
+    ),
+    "figma": (
+        "Sì, in tre potete modificare insieme lo stesso file con il piano gratuito Starter [1][2]. La cartella del team contiene al massimo 3 file Figma Design e ogni file 3 pagine [1][3].",
+        "Yes, three of you can edit the same file together on the free Starter plan [1][2]. The team folder holds at most 3 Figma Design files, with 3 pages each [1][3].",
+        [
+            ("https://help.figma.com/hc/en-us/articles/13838684089751-Starter-plan-overview", "Starter plan overview"),
+            ("https://help.figma.com/hc/en-us/articles/1500006775761-How-many-people-can-be-in-a-file-at-once", "How many people can be in a file at once?"),
+            ("https://help.figma.com/hc/en-us/articles/360038511293-Create-and-manage-pages", "Create and manage pages"),
+        ],
+    ),
+}
+
+
+class ScriptedSearch:
+    """Stands in for the web search: a fixed answer after a short, visible wait."""
+
+    async def search(self, question, *, language, **_):
+        await asyncio.sleep(float(os.environ.get("FAKE_SEARCH_SECONDS", "2")))
+        italian, english, pages = next((a for word, a in WEB_ANSWERS.items() if word in question.lower()), ("", "", []))
+        return Findings(
+            {
+                "answer": italian if language == "Italian" else english,
+                "sources": [{"url": url, "title": title, "date": ""} for url, title in pages],
+                "enough": True, "missing": "", "next_question": "",
+            },
+            1,
+            frozenset(url for url, _ in pages),
+        )
+
+
+def web_question(text: str) -> tuple[str, str]:
+    """(the scripted question for the web, its language), or ("", "") when the text needs no search."""
+    word = next((w for w in WEB_ANSWERS if w in text.lower()), "")
+    language = "Italian" if any(w in f" {text.lower()} " for w in (" il ", " che ", " la ", " si ", " non ", " basta ")) else "English"
+    return (f"What are the limits of the free plan of {word.capitalize()}?", language) if word else ("", "")
+
+
 def scripted(name: str, user: str) -> dict:
     """The draft for one schema, built from ids that really are in the request."""
     import re
@@ -112,7 +158,19 @@ def scripted(name: str, user: str) -> dict:
         if "<note>" in user:
             return {"answer": "", "task_ids": [], "milestone_ids": [], "decision_ids": [], "documents": []}
         question = user.split("<question>")[1].split("</question>")[0].strip()
-        return {"answer": f"SCRIPTED answer to: {question}", "task_ids": [], "milestone_ids": [], "decision_ids": [], "documents": []}
+        wanted, language = web_question(question)
+        return {
+            "answer": "" if wanted else f"SCRIPTED answer to: {question}",
+            "task_ids": [], "milestone_ids": [], "decision_ids": [], "documents": [],
+            "research": {"needed": bool(wanted), "question": wanted, "complex": False, "language": language},
+        }
+    if name == "open_fact":
+        wanted, language = web_question(user.split("<chat>")[1])
+        return {
+            "look_up": bool(wanted), "question": wanted, "complex": False, "language": language,
+            "reason": "Intervengo perché la scelta dello strumento dipende da questo limite e nessuno lo conosce."
+            if language == "Italian" else "Stepping in because the choice of the tool waits on this limit and nobody knows it.",
+        }
     if name == "likely_dependencies":
         # Dependency suggestion, SCRIPTED: a new task named "Test ..." waits on the first other open task.
         new = re.findall(r"task_id (\w+): (.*?) \|", user.split("<new>")[1].split("</new>")[0])
@@ -128,7 +186,7 @@ def scripted(name: str, user: str) -> dict:
 
 
 # Phrase in a message -> the strategy the fake "intervention agent" picks.
-TRIGGERS = {"font": "cs2_delegate_simple_task", "think-aloud": "cs3_close_decision"}
+TRIGGERS = {"font": "cs2_delegate_simple_task", "think-aloud": "cs3_close_decision", "non lo so": "cs8_open_fact", "no idea": "cs8_open_fact"}
 
 
 class ScriptedModel:
@@ -168,6 +226,9 @@ class FakePolicy(AnswerEverything):
             )
             await self._port.no_reply()
             return False
+        if web_question(utterance.content)[0]:
+            await self._port.no_reply()  # members talking about a tool: nobody called Cadence
+            return False
         return await super().on_utterance(utterance)
 
 
@@ -189,7 +250,8 @@ async def main() -> None:
             agent_factory=Factory(),
             policy_factory=lambda context: FakePolicy(),
             coordinator_factory=build_coordinator_factory(
-                CoordinatorSettings(enabled=True), client=ScriptedModel(), db_dir=str(tmp)
+                CoordinatorSettings(enabled=True, web_research=True), client=ScriptedModel(), db_dir=str(tmp),
+                search_provider=ScriptedSearch(),
             ),
         ),
         # "Delete space" removes the group's file on the server (offline token).

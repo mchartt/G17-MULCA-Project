@@ -1,4 +1,4 @@
-import { parseAgentText, type Inline } from "../lib/agentText";
+import { parseAgentText, type Inline, type WebSource } from "../lib/agentText";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
 import { faCompass, faPaperPlane } from "../lib/icons";
@@ -7,6 +7,7 @@ import { mentionParts, parseSlash, suggest } from "../lib/slash";
 import { finishedLongAgo } from "./plan";
 import { ProposalCard } from "./ProposalCard";
 import { useNow } from "./useNow";
+import { WebSources } from "./WebSources";
 import { dotFor, nameOf, type Space } from "./space";
 
 // "discord_voice": a line said in the Discord voice call, transcribed by MUCA-Server.
@@ -117,7 +118,7 @@ export function Chat({ space, onSay, onCommand, onAnswer, disabled }: Props) {
         <div ref={end} />
       </div>
       {/* Outside the log: announced once as a status, not again as a new log line. */}
-      {space.thinking && <Thinking name={space.agentName} />}
+      {(space.searching || space.thinking) && <Thinking key={space.searching ? "web" : "plan"} name={space.agentName} searching={space.searching} />}
       {hints.length > 0 && (
         <ul className="hints" aria-label="Suggestions">
           {hints.map((h) => (
@@ -152,8 +153,8 @@ export function Chat({ space, onSay, onCommand, onAnswer, disabled }: Props) {
 export const THINKING_LINES = ["{name} is thinking…", "{name} is cooking…", "Let me see…", "{name} is looking at the plan…"];
 
 /** Feedback while Cadence prepares an answer: three dots and a short line, in dark gray. */
-export function Thinking({ name }: { name: string }) {
-  const [line] = useState(() => THINKING_LINES[Math.floor(Math.random() * THINKING_LINES.length)]!.replace("{name}", name));
+export function Thinking({ name, searching = false }: { name: string; searching?: boolean }) {
+  const [line] = useState(() => searching ? `${name} is searching the web…` : THINKING_LINES[Math.floor(Math.random() * THINKING_LINES.length)]!.replace("{name}", name));
   return (
     <div className="thinking" role="status" data-testid="thinking">
       <span className="thinking__dots" aria-hidden="true"><span /><span /><span /></span>
@@ -191,10 +192,12 @@ export function Message({ space, author, text, channel, mine }: { space: Space; 
 
 /** Cadence's reply: paragraphs, lists and bold read from plain text (never HTML), then its sources apart. */
 export function AgentReply({ text }: { text: string }) {
-  const { blocks, sources } = parseAgentText(text);
-  const show = (parts: Inline[]) => parts.map((p, n) => (p.bold ? <strong key={n}>{p.text}</strong> : <span key={n}>{p.text}</span>));
+  const { blocks, sources, web } = parseAgentText(text);
+  const words = (t: string) => (web ? cited(t, web.sources) : t);
+  const show = (parts: Inline[]) => parts.map((p, n) => (p.bold ? <strong key={n}>{words(p.text)}</strong> : <span key={n}>{words(p.text)}</span>));
   return (
     <div className="msg__text msg__text--agent">
+      {web?.why && <p className="msg__why">{web.why}</p>}
       {blocks.map((block, n) =>
         block.kind === "list" ? (
           <ul key={n} className="msg__list">{block.items.map((item, i) => <li key={i}>{show(item)}</li>)}</ul>
@@ -207,8 +210,23 @@ export function AgentReply({ text }: { text: string }) {
           <span className="msg__sources-label">{sources.label}:</span> {sources.text}
         </p>
       )}
+      {web && <WebSources label={web.label} sources={web.sources} />}
     </div>
   );
+}
+
+/** "[1]" in an answer found on the web, as a small link to that source. */
+function cited(text: string, sources: WebSource[]) {
+  return text.split(/\s*\[(\d)\]/g).map((piece, i) => {
+    if (i % 2 === 0) return piece;
+    const source = sources.find((s) => s.n === Number(piece));
+    if (!source) return ` [${piece}]`;
+    return (
+      <a key={i} className="cite" href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`${piece}: ${source.title}`}>
+        {piece}
+      </a>
+    );
+  });
 }
 
 /** The message with @coordinator and every @Teammate shown as a tag, so the group sees who was addressed. */

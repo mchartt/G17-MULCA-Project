@@ -30,6 +30,13 @@ async function noOverflow(page: Page, where: string) {
   expect(tallest, `notice height on ${where}`).toBeLessThanOrEqual(130);
 }
 
+/** On a phone the pages open from "Menu". */
+async function openPage(page: Page, name: string) {
+  const menu = page.getByRole("button", { name: "Menu", exact: true });
+  if (await menu.isVisible()) await menu.click();
+  await page.getByRole("list", { name: "Pages" }).getByRole("button", { name }).click();
+}
+
 const say = async (page: Page, text: string) => {
   await page.getByLabel("Message to the group").fill(text);
   await page.keyboard.press("Enter");
@@ -61,6 +68,8 @@ test("a busy space stays inside its columns at every width", async ({ browser })
   // Many long tasks, added from the chat.
   for (let i = 1; i <= 25; i++) await say(ada, `/task add Task ${i}: write the complete evaluation protocol for the user study with every single detail included`);
   // A decision card (scripted trigger on the offline stack) and a long notice.
+  // Two members with a view each: the server closes no decision on one question alone.
+  await say(ada, "SUS is quicker, it is one page");
   await say(bart, "Think-aloud or SUS for the test?");
   await ada.locator(".card").last().waitFor({ timeout: 15_000 });
   await say(ada, "/help");
@@ -72,12 +81,12 @@ test("a busy space stays inside its columns at every width", async ({ browser })
     await noOverflow(ada, `chat at ${width}`);
     if (SHOTS) await ada.screenshot({ path: `${SHOTS}/stress-chat-${width}.png` });
     for (const page of ["Tasks", "Decisions", "Dependencies"]) {
-      await ada.getByRole("list", { name: "Pages" }).getByRole("button", { name: page }).click();
+      await openPage(ada, page);
       await ada.waitForTimeout(300);
       await noOverflow(ada, `${page} at ${width}`);
       if (SHOTS && page === "Tasks") await ada.screenshot({ path: `${SHOTS}/stress-tasks-${width}.png` });
     }
-    await ada.getByRole("list", { name: "Pages" }).getByRole("button", { name: "Chat" }).click();
+    await openPage(ada, "Chat");
   }
 });
 

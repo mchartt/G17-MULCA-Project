@@ -166,7 +166,8 @@
 .quick__scrim { display: none; }
 
 /* The chat sits on a light grey with a few sketched friends: robots, stars, squares. Decoration only. */
-.chat__log { background-color: var(--chat-bg); background-image: var(--doodles); background-size: 320px 320px; }
+/* On the whole view, not only the log: no seam behind the setup card, the "thinking" line and the message box. */
+.talk { flex: 1; display: flex; flex-direction: column; min-height: 0; background-color: var(--chat-bg); background-image: var(--doodles); background-size: 320px 320px; }
 .chat__empty { padding: 2rem; border-radius: var(--r-card); background: var(--glass); border: 1px solid var(--glass-line); box-shadow: var(--shadow-card); }
 .chat__empty-mark { justify-self: center; display: inline-grid; place-items: center; width: 3rem; height: 3rem; border-radius: var(--r-card); background: var(--ag-solid); color: #fff; font-size: 1.2rem; box-shadow: 0 8px 20px rgba(97, 64, 232, .3); }
 .chat__empty-title { font-size: var(--t-md); font-weight: 600; }

@@ -61,6 +61,7 @@ WELCOME = (
 )
 # Slack has no "typing" for bots: this line stands for it, then becomes the answer.
 THINKING = "_Cadence is thinking…_"
+SEARCHING = "_Cadence is searching the web…_"
 # A late answer that has not come after this long: the thinking line says so.
 LATE_ANSWER_SECONDS = 180
 
@@ -125,6 +126,8 @@ class SlackHub:
         # (channel, the "thinking" message's timestamp or "", maybe).
         self._follow_ups = FollowUps()
         self._late: dict[str, tuple[str, str, bool]] = {}
+        # The "thinking" line of each request being answered: (channel, timestamp).
+        self._lines: dict[str, tuple[str, str]] = {}
         self._answers: set[asyncio.Task] = set()
 
     async def wait_for_answers(self) -> None:
@@ -228,6 +231,10 @@ class SlackHub:
 
         def build(request_id: str) -> CoordinatorCommandMessage:
             sent.append(request_id)
+            if thinking:
+                self._lines[request_id] = (channel, thinking)
+                while len(self._lines) > 50:
+                    self._lines.pop(next(iter(self._lines)))
             return CoordinatorCommandMessage(
                 event="coordinator_command", command="ask", member_id=ids.member_id(user),
                 args={"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
@@ -392,6 +399,13 @@ class SlackHub:
                 return
             if event == "coordinator_mirror":
                 await self._show_mirror(channel, data)
+                return
+            if event == "coordinator_activity":
+                # Only the line a member is waiting on: a look of Cadence's own
+                # may end in silence, and Slack cannot take a message back quietly.
+                line = self._lines.pop(data.get("requestId", ""), None) if data.get("state") == "searching" else None
+                if line is not None:
+                    await self._api.update(*line, SEARCHING)
                 return
         except Exception:  # Slack refused: the session must keep working
             logger.exception("Could not show %s in Slack channel %s", event, channel)

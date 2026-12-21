@@ -65,6 +65,8 @@ test("CS2: a simple task becomes a card; Why? explains it; I'll take it puts it 
 
 test("CS3: the decision card has one button per option; the choice goes to the decision log", async ({ browser }) => {
   const [ada, bruno] = await space(browser, "Group CS3");
+  // Two members with a view each: one question alone is not a decision ready to close (server, _ripe_decision).
+  await say(bruno, "SUS is quicker, it is one page");
   await say(ada, "Think-aloud or SUS? We keep going round in circles");
   const card = bruno.locator(".card", { hasText: "Close the decision" });
   await expect(card).toContainText("Which usability test do we run?");

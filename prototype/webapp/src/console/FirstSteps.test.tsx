@@ -1,6 +1,13 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { FirstSteps, firstSteps } from "./FirstSteps";
+import type { ComponentProps } from "react";
+import { FirstSteps as Card, SetupIcon, firstSteps, useSetup } from "./FirstSteps";
+
+/** As in Console.tsx: the icon in the header and the card share one state. */
+function FirstSteps(props: Omit<ComponentProps<typeof Card>, "setup">) {
+  const setup = useSetup(props.inviteCode);
+  return <><SetupIcon {...props} setup={setup} onOpen={() => {}} /><Card {...props} setup={setup} /></>;
+}
 
 const onProfile = vi.fn();
 const onBrief = vi.fn();
@@ -50,16 +57,19 @@ test("a charter card waiting in the chat makes the charter the current step", ()
   expect(screen.getByRole("button", { name: "Show the card" })).toBeInTheDocument();
 });
 
-test("the card folds to the stepper line, and stays folded in this browser", async () => {
-  const { unmount } = render(<FirstSteps state={{}} memberCount={1} {...base} />);
+test("Hide turns the card into an icon that says how far the group is, and it stays so in this browser", async () => {
+  const { unmount } = render(<FirstSteps state={{}} memberCount={2} {...base} />);
   await userEvent.click(screen.getByRole("button", { name: "Hide" }));
-  expect(screen.queryByText("Step 1 of 4")).toBeNull();
+  const icon = await screen.findByRole("button", { name: "Set up your space: 1 of 4 done" });
+  expect(icon).toHaveFocus();
+  expect(screen.queryByRole("heading", { name: "Set up your space" })).toBeNull();
   unmount();
-  render(<FirstSteps state={{}} memberCount={1} {...base} />);
-  expect(screen.queryByText("Step 1 of 4")).toBeNull();
-  // Clicking a step opens the card on it.
-  await userEvent.click(screen.getByRole("button", { name: /^Brief/ }));
-  expect(screen.getByText("Step 3 of 4")).toBeInTheDocument();
+  render(<FirstSteps state={{}} memberCount={2} {...base} />);
+  expect(screen.queryByText(/^Step \d of 4$/)).toBeNull();
+  // The icon brings the card back, open where the group is.
+  await userEvent.click(screen.getByRole("button", { name: /^Set up your space/ }));
+  expect(screen.getByText("Step 2 of 4")).toBeInTheDocument();
+  expect(screen.getByRole("button", { name: "Hide" })).toHaveFocus();
 });
 
 test("nothing is shown before the state arrives, or once the charter is confirmed", () => {

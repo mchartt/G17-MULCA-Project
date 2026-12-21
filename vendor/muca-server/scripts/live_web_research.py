@@ -91,7 +91,7 @@ def price(model: str, tokens: tuple[int, int], searches: int = 0) -> float:
 class Pace:
     """Keeps the tokens of the last minute under the deployment's limit."""
 
-    def __init__(self, per_minute: int = 95_000) -> None:
+    def __init__(self, per_minute: int = 100_000) -> None:
         self._limit, self._spent, self._lock = per_minute, [], asyncio.Lock()
 
     async def room(self, expected: int) -> None:
@@ -272,7 +272,7 @@ async def grade(client, grader: str, scenario: Scenario, row: dict) -> dict:
         model=grader, instructions=GRADER_SYSTEM, text={"format": GRADE}, store=False, timeout=120, max_output_tokens=6_000,
         **({} if scenario.fault else {"tools": [{"type": "web_search"}], "max_tool_calls": 2}),
         input=f"<chat>\n{asked}\n</chat>\n<expected>\n{scenario.expect}\nTo avoid: {scenario.avoid}\n</expected>\n{extra}\n"
-              f"{f'A web search ran and ended: {row['outcome']}.' if row['searched'] else 'No web search ran.'}\n"
+              f"{f'A web search ran and ended: ' + row['outcome'] + '.' if row['searched'] else 'No web search ran.'}\n"
               f"<answer>\n{row['text']}\n</answer>",
     )
     searches = sum(getattr(item, "type", "") == "web_search_call" for item in response.output)
@@ -398,6 +398,10 @@ async def benchmark(args) -> None:
     if args.sample and args.sample < len(chosen):  # evenly spread, the same ones every time
         chosen = [chosen[int(n * len(chosen) / args.sample)] for n in range(args.sample)]
     jobs = [(s, run) for s in chosen for run in range(1, (args.repeats if s.critical else 1) + 1)]
+    if args.skip:  # a stopped run goes on where it was, without paying twice
+        kept = [json.loads(line) for line in Path(args.skip).read_text(encoding="utf-8").splitlines()[1:]]
+        seen = {(row["id"], row["run"]) for row in kept}
+        jobs = [(s, run) for s, run in jobs if (s.id, run) not in seen]
     commit = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=Path(__file__).parent).stdout.strip()
     path = Path(args.out)
     slots = asyncio.Semaphore(args.parallel)
@@ -416,7 +420,7 @@ async def benchmark(args) -> None:
                 if spent >= args.max_usd:
                     skipped += 1
                     return
-                await writing.room(4_000 if args.decide_only or not scenario.search or scenario.fault else 45_000)  # what Azure sets aside for one
+                await writing.room(4_000 if args.decide_only or not scenario.search or scenario.fault else 60_000)  # what Azure sets aside for one
                 row = await run_one(client, model, scenario, run, args.decide_only)
                 spent += price(model, row["tokens"]) + row.get("cost_usd", 0.0)
                 if args.grader and row["text"]:
@@ -446,6 +450,7 @@ def main() -> None:
     parser.add_argument("--max-usd", type=float, default=1.0)
     parser.add_argument("--category", default="", help="comma separated")
     parser.add_argument("--sample", type=int, default=0, help="only so many scenarios, evenly spread")
+    parser.add_argument("--skip", default="", help="results of a stopped run: what it holds is not run again")
     parser.add_argument("--env", default="")
     args = parser.parse_args()
     if args.what != "report":

@@ -37,3 +37,9 @@ def test_why_names_the_question_and_quotes_the_answers():
 def test_slack_shows_the_same_card():
     blocks = str(card_blocks(PROPOSAL))
     assert "How you plan the work" in blocks and "Split by area, check in every Monday." in blocks
+
+
+def test_a_confirmed_dependency_is_not_titled_twice():
+    payload = {"certainty": "possible", "context": {"strategy_id": "cs7_blockers_dependencies"}}
+    assert card_title("blocker", payload, "applied") == "Dependency"
+    assert card_title("blocker", payload) == "Possible dependency (not confirmed yet) · Dependency"

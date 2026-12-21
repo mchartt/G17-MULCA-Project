@@ -111,7 +111,7 @@ def card_title(kind: str | None, payload: dict, status: str = "pending") -> str:
     else:
         title = KIND_TITLES.get(kind or "", "Proposal")
     need = NEED_LABELS.get((payload.get("context") or {}).get("strategy_id", ""))
-    return f"{title} · {need}" if need else title
+    return f"{title} · {need}" if need and need != title else title  # not "Dependency · Dependency"
 
 
 def card_fields(kind: str | None, payload: dict, who: Who) -> list[tuple[str, str]]:

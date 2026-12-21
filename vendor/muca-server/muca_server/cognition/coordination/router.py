@@ -824,7 +824,7 @@ class CoordinatorRouter:
             if proposal is not None and proposal.kind is ProposalKind.BLOCKER and proposal.status is ProposalStatus.APPLIED:
                 # A confirmed dependency can add tasks nobody owns: ask who takes them, with a card.
                 added = [t.task_id for t in (await self._store_now().load_state()).tasks if t.task_id not in before]
-                self._plan.suggest_owners(added, message.channel)
+                self._plan.suggest_owners(added, message.channel, evidence=proposal.payload["context"]["evidence"])
 
     async def _on_approach(self, message: CoordinatorCommandMessage) -> None:
         """"Plan together": ask how the group plans the work, now (a member's action)."""

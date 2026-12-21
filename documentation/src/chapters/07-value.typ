@@ -4,7 +4,7 @@
 
 == Who it is for
 
-Cadence is for a group of three to five university students who share a course project and have nobody in charge. They already talk every day, in their own web space, on Discord or on Slack. In our own course group, and in the friends' session of chapter 6, the project slipped in three places: work agreed and never taken, work waiting on other work, and choices argued again after they were made (chapter 2).
+Cadence is for a group of three to five university students who share a course project and have nobody in charge. They already talk every day, in their own web space, on Discord or on Slack. In our own course group, and in the literature of chapter 2, the project slipped in three places: work agreed and never taken, work waiting on other work, and choices argued again after they were made (chapter 2).
 
 #keyidea[Cadence reads the chat, proposes one card when an owner, a date, a dependency or a decision is missing, and waits for a member to confirm.]
 
@@ -38,4 +38,4 @@ The comparison is in @tab-competitors (chapter 3), read from each tool's officia
 
 == Why the combination matters
 
-The pieces depend on each other. Proactivity without the confirm step would make Cadence a bot that edits the plan behind the group's back. The confirm step without proactivity would make it one more tool that waits to be used. Following the work without the chat would need someone to keep the plan up to date, which is the job nobody in a peer group wants. One plan across channels matters because a student group rarely agrees on a single app: in the friends' session part of the organising happened on WhatsApp, outside Cadence (section 6.5). And the Reflection page counts the group's work, never a person's: the data model has no per-person score.
+The pieces depend on each other. Proactivity without the confirm step would make Cadence a bot that edits the plan behind the group's back. The confirm step without proactivity would make it one more tool that waits to be used. Following the work without the chat would need someone to keep the plan up to date, which is the job nobody in a peer group wants. One plan across channels matters because a student group rarely agrees on a single app: many groups also organise part of the work on WhatsApp, outside Cadence (section 8.2). And the Reflection page counts the group's work, never a person's: the data model has no per-person score.

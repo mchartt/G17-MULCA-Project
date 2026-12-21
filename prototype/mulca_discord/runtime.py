@@ -592,6 +592,9 @@ class BotRuntime:
                 and not _humans(channel)
                 and started is not None
                 and time.time() - started >= CALL_REMINDER_MIN_SECONDS
+                # The diary is the lab's study (MULCA); with the Group
+                # Coordinator on, the bot is Cadence and has no diary.
+                and self.coordinator_chat is None
             ):
                 await self._post_call_ended_reminder(link)
 
@@ -1009,6 +1012,9 @@ class BotRuntime:
         due_for_greeting = (
             link is not None
             and is_real_participant
+            # The greetings belong to the lab's MULCA study; with the Group
+            # Coordinator on, the bot is Cadence and does not post them.
+            and self.coordinator_chat is None
             and self._greet_if_due(scope.conversation_id)
         )
         if due_for_greeting:

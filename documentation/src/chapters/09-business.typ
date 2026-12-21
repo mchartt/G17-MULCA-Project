@@ -36,7 +36,7 @@ We see two options, which can coexist:
 The order matters: first evidence, then money. A study with real groups (section 6.6) comes before any pricing; if groups keep Cadence and confirm its cards, a pilot with one course for a full term follows.
 
 1. *Open release.* Publish the code, so that anyone can check that the rules of Annex B and the confirm gate behave as described.
-2. *Course servers first.* Offer Cadence to the Discord servers of a few courses at Politecnico di Milano, where the team studies, and run the study of section 6.6 there. The friends needed two invitations before they started, so the first session is introduced by the teacher in class and starts with the charter card.
+2. *Course servers first.* Offer Cadence to the Discord servers of a few courses at Politecnico di Milano, where the team studies, and run the study of section 6.6 there. A new group may not try a bot on its own, so the first session is introduced by the teacher in class and starts with the charter card.
 3. *App directories.* List the Slack app and the Discord bot in their official directories, with the web app as the place where a group sees its plan.
 4. *Teaching staff.* Present the results to teaching and learning units, with the privacy design as the main argument.
 
@@ -48,7 +48,7 @@ The order matters: first evidence, then money. A study with real groups (section
   [Students feel watched and remove the bot.], [Keep the rules that are already in the product: no scores, no reports, _Not now_ on every card, a clear data notice. Measure removals in the study.],
   [Platform rules: on Discord, reading messages is a privileged permission, reviewed above 10,000 users and renewed yearly @discordintent2026.], [Prepare the review early, with the privacy notice and the data flows of chapter 5.],
   [Wrong cards erode trust.], [Keep silence as the default, improve the strategies on written corpora before each release, and track turned-down and expired cards per strategy.],
-  [Part of the group talks where Cadence cannot read: the friends used WhatsApp too.], [A forward-to-Cadence command first, then an adapter for the channels groups use most.],
+  [Part of the group talks where Cadence cannot read: many groups use WhatsApp too.], [A forward-to-Cadence command first, then an adapter for the channels groups use most.],
   [Model prices or availability change.], [The judge and the writer are separate settings; a cheaper or stronger model can be swapped without changing the strategies.],
   [Data protection for European students.], [Move the models to EU Data Zone deployments: today the Azure resource is in France Central, but its Global Standard deployments may process data outside the EU. Delete a space's data when the group deletes the space.],
 ))

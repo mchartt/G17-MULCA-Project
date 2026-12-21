@@ -11,7 +11,7 @@
 #v(4pt)
 #wide(grid(columns: (1fr,) * 4, column-gutter: 3mm,
   ..(
-    ("3 + 2 of 5", "unsolicited cards in two weeks with four friends: 3 confirmed with a click, 2 taken up in the chat, none rejected"),
+    ("1,523", "automated tests passed on 14 December, on the server, the Discord and Slack clients and the web app; 1 failed"),
     ("22 of 22", "runs where a dependency was expected got a dependency card, before and after we rewrote its prompt (section 6.3)"),
     ("5 → 1", "false dependency cards in 26 runs where none was expected; 0 in 7 runs on new domains, before and after"),
     ("≈ $0.003", "model cost of one card draft in the team's logged run of 15 November (estimate)"),
@@ -24,4 +24,4 @@
   }))))
 #v(4pt)
 
-*Where we are.* On 14 December 2026, 1,523 automated tests on the server, the Discord and Slack clients and the web app passed and 1 failed; they check, among other things, that a card cites only real chat lines and that the plan changes only after a member confirms. Of the 17 browser tests, 11 passed; 5 check rules and wording that the team changed after writing them, and 1 found two colours in the chat below the WCAG contrast ratio (section 6.2). In two weeks on the friends' Discord project Cadence stepped in five times: three cards were confirmed with a click, two were taken up in the chat within minutes, none was rejected. The friends said it was not intrusive and asked for web search and documents. The next steps (chapter 8) are a study with four to six groups over a full course project, to measure how much coordination effort Cadence saves, then web search, documents drafted from the plan and a persistent deployment.
+*Where we are.* On 14 December 2026, 1,523 automated tests on the server, the Discord and Slack clients and the web app passed and 1 failed; they check, among other things, that a card cites only real chat lines and that the plan changes only after a member confirms. Of the 17 browser tests, 11 passed; 5 check rules and wording that the team changed after writing them, and 1 found two colours in the chat below the WCAG contrast ratio (section 6.2). The four of us used Cadence as a group on the web, Discord and Slack with the real models; these sessions found the bugs we fixed on 14 December (section 6.5). On 13 January 2027 other groups of the course try it in a joint session at the i3lab, which tests whether each strategy steps in at the right moment and has the effect it is meant to have. The next steps (chapter 8) are a study with four to six groups over a full course project, to measure how much coordination effort Cadence saves, then web search, documents drafted from the plan and a persistent deployment.

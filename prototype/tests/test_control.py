@@ -561,6 +561,23 @@ async def test_the_first_real_message_starts_the_cooldown_without_a_greeting():
     assert text.sent == [messages.FIRST_SESSION_MESSAGE]
 
 
+async def test_cadence_posts_no_session_greeting():
+    # The greetings are the lab's MULCA study; Cadence (coordinator on) has none.
+    class Coordinator:
+        async def chat(self, *args, **kwargs):
+            return True
+
+    runtime = make_runtime()
+    runtime.coordinator_chat = Coordinator()
+    text = runtime.client.add_channel(111, members=[FakeMember(5, "Ada")])
+
+    await runtime.on_message(message(5, text))
+    _age_greeting(runtime, "channel:111", days=2)
+    await runtime.on_message(message(5, text))
+
+    assert text.sent == []
+
+
 async def test_the_reminder_does_not_repeat_within_two_days():
     runtime = make_runtime()
     text = runtime.client.add_channel(111, members=[FakeMember(5, "Ada")])
@@ -1702,6 +1719,16 @@ async def test_everyone_leaving_a_call_posts_the_diary_reminder_once():
 
     assert text.sent_messages[0].deleted
     assert len(text.sent) == 2
+
+
+async def test_cadence_posts_no_diary_reminder_when_a_call_ends():
+    # The diary is the lab's MULCA study; Cadence (coordinator on) has none.
+    runtime, text, _ = runtime_in_a_call(600)
+    runtime.coordinator_chat = object()
+
+    await runtime.sync_voice(ALPHA)
+
+    assert text.sent == []
 
 
 async def test_a_short_call_gets_no_reminder():

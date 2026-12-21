@@ -7,7 +7,7 @@ Cadence, Ctrl+Alt+Design (group 17), Advanced User Interfaces 2026–27.
 - `Cadence_Logo_Vector.svg`: the Cadence logo.
 - `source/`: the HTML the slides are made from.
 
-Slide 19 shows screenshots of the friends' Discord server, the same images as figures 4.13–4.16 of the documentation (`documentation/assets/screenshots/channel-examples/crisi29-*.png`).
+Slide 19 shows scenario G, a simulated Discord chat written by the team, the same images as figures 4.13–4.16 of the documentation (`documentation/assets/screenshots/channel-examples/crisi29-*.png`).
 
 ## Build
 

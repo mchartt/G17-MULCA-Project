@@ -113,6 +113,17 @@ def scripted(name: str, user: str) -> dict:
             return {"answer": "", "task_ids": [], "milestone_ids": [], "decision_ids": [], "documents": []}
         question = user.split("<question>")[1].split("</question>")[0].strip()
         return {"answer": f"SCRIPTED answer to: {question}", "task_ids": [], "milestone_ids": [], "decision_ids": [], "documents": []}
+    if name == "files_answer":
+        # Files shared in the chat, SCRIPTED: every line "To do: X" of the files is a new task.
+        attached = user.split("<attached>")[1].split("</attached>")[0]
+        items = [{"title": t.strip(), "owner_id": None, "due_date": None} for t in re.findall(r"^To do: (.+)$", attached, re.MULTILINE)]
+        none = {"kind": "none", "task_id": None, "title": "", "owner_id": None, "due_date": None, "items": []}
+        return {
+            "answer": f"SCRIPTED reading: {len(items)} new tasks, on the card.", "task_ids": [], "milestone_ids": [],
+            "decision_ids": [], "documents": [], "action": {**none, "kind": "plan", "items": items} if items else none,
+            "more_actions": [], "file": {"relevant": True, "assignment": False},
+            "pictures": [{"name": n, "text": "SCRIPTED words of the picture"} for n in re.findall(r"\[file: (.+?)\] \(a picture", attached)],
+        }
     if name == "likely_dependencies":
         # Dependency suggestion, SCRIPTED: a new task named "Test ..." waits on the first other open task.
         new = re.findall(r"task_id (\w+): (.*?) \|", user.split("<new>")[1].split("</new>")[0])
@@ -142,7 +153,10 @@ class ScriptedModel:
         if name == "project_answer" and "take your time" in kwargs["messages"][1]["content"]:
             # SCRIPTED delay: lets the browser test see "Cadence is thinking…" (thinking.spec.ts).
             await asyncio.sleep(2.5)
-        content = json.dumps(scripted(name, kwargs["messages"][1]["content"]))
+        user = kwargs["messages"][1]["content"]
+        if isinstance(user, list):  # text and pictures: the script reads the text
+            user = user[0]["text"]
+        content = json.dumps(scripted(name, user))
         return SimpleNamespace(choices=[SimpleNamespace(message=SimpleNamespace(content=content))], usage=None)
 
 

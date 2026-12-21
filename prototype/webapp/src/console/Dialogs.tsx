@@ -118,7 +118,7 @@ export function KickoffDialog({ open, onClose, onSend, onRead }: KickoffProps) {
           <div className="upload">
             <label className="btn btn--soft btn--small" htmlFor="kickoff-file">{reading ? "Reading the document…" : "Upload a document"}</label>
             <input id="kickoff-file" className="sr-only" type="file" accept={DOCUMENT_TYPES} onChange={(e) => void upload(e)} disabled={reading} />
-            <span className="muted small">{source ? `Read from ${source}. You can edit the text below.` : "PDF, Word, PowerPoint or text, up to 10 MB. The file is not kept."}</span>
+            <span className="muted small">{source ? `Read from ${source}. You can edit the text below.` : "PDF, Word, PowerPoint, Excel or text, up to 10 MB. The file is not kept."}</span>
           </div>
         )}
         <label htmlFor="kickoff-text">Assignment</label>

@@ -35,6 +35,7 @@ from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMess
 
 from ..addressing import MAX_QUESTION_CHARS as MAX_ADDRESSED_CHARS
 from ..addressing import FollowUps, addressed, call
+from ..attachments import AttachmentText, files_for_cadence
 from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
 from ..sessions import Scope, ScopeSession, SessionRegistry
@@ -330,8 +331,16 @@ class WebHub:
     # Going out: what a member does
     # ------------------------------------------------------------------
 
-    async def post_message(self, member: Member, text: str) -> None:
+    async def post_message(self, member: Member, text: str, files: list[AttachmentText] = ()) -> None:
         text = text.strip()[:MAX_MESSAGE_CHARS]
+        shared = files_for_cadence(text, files, tagged=True)
+        if shared is not None:
+            # Cadence reads the files against the plan, and always answers: here they are
+            # attached for it. The chat keeps the message and the files' names.
+            stored = self.store.add_message(member.group_id, member.id, shared["said"])
+            await self.broadcast(member.group_id, {"type": "message", "message": self.message_json(stored)})
+            self._answer_later(member, shared["question"], args=shared)
+            return
         if not text:
             return
         stored = self.store.add_message(member.group_id, member.id, text)
@@ -390,14 +399,17 @@ class WebHub:
 
     def _answer_later(
         self, member: Member, question: str, *, maybe: bool = False, said: str = "", chat: bool = False,
+        args: dict | None = None,
     ) -> None:
-        task = asyncio.create_task(self._answer_safely(member, question, maybe=maybe, said=said, chat=chat))
+        task = asyncio.create_task(self._answer_safely(member, question, maybe=maybe, said=said, chat=chat, args=args))
         self._answers.add(task)
         task.add_done_callback(self._answers.discard)
 
-    async def _answer_safely(self, member: Member, question: str, *, maybe: bool, said: str, chat: bool = False) -> None:
+    async def _answer_safely(
+        self, member: Member, question: str, *, maybe: bool, said: str, chat: bool = False, args: dict | None = None,
+    ) -> None:
         try:
-            await self._answer_in_chat(member, question, maybe=maybe, said=said, chat=chat)
+            await self._answer_in_chat(member, question, maybe=maybe, said=said, chat=chat, args=args)
         except Exception:
             logger.exception("Cadence's answer failed for group %s", member.group_id)
             if not maybe:
@@ -405,6 +417,7 @@ class WebHub:
 
     async def _answer_in_chat(
         self, member: Member, question: str, *, maybe: bool = False, said: str = "", chat: bool = False,
+        args: dict | None = None,
     ) -> None:
         """
         Cadence's answer, posted in the chat for the whole group; a "maybe" left
@@ -414,7 +427,7 @@ class WebHub:
         with no sign at all and the group thought Cadence was not answering
         (Matteo, 21/11); a thinking line that ends in silence is the lesser evil.
         """
-        args = {"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})}
+        args = args or {"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})}
         request_id = uuid.uuid4().hex
         group_id = member.group_id
         # Whom the answer is for: only their next messages count as follow-ups.

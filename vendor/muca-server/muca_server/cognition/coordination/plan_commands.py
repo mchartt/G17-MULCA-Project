@@ -59,6 +59,7 @@ from .models import (
     PlanPayload,
     ProactiveContext,
     ProposalKind,
+    TaskAssignmentPayload,
     TaskStatus,
 )
 from .plan_writes import topic_key
@@ -184,20 +185,25 @@ class PlanCommands:
         if self._dependencies is not None:
             await asyncio.gather(self._dependencies, return_exceptions=True)
 
-    def suggest_owners(self, new_ids: list[str], channel: str) -> None:
+    def suggest_owners(self, new_ids: list[str], channel: str, *, evidence: list[dict] = ()) -> None:
         """
         A confirmed dependency card can add tasks nobody owns (the task that
         waits, the work it waits on). They stay unassigned, and Cadence asks
         who takes them with the same card as "Find owners" (decided 22/11:
         better a card to assign well than an owner guessed from the chat).
+        `evidence`: the messages behind the dependency card, shown under "Why?".
         """
         if not new_ids or (self._owners is not None and not self._owners.done()):
             return
-        self._owners = asyncio.create_task(self._owner_cards(set(new_ids), channel))
+        self._owners = asyncio.create_task(self._owner_cards(set(new_ids), channel, evidence))
 
-    async def _owner_cards(self, new_ids: set[str], channel: str) -> None:
+    async def _owner_cards(self, new_ids: set[str], channel: str, evidence: list[dict]) -> None:
         try:
-            await self._find_owners(SimpleNamespace(channel=channel, request_id="", event="coordinator_command"), only=new_ids)
+            await self._find_owners(
+                SimpleNamespace(channel=channel, request_id="", event="coordinator_command"),
+                only=new_ids,
+                evidence=[Evidence.model_validate(e) for e in evidence],
+            )
         except Exception:
             logger.exception("Could not suggest owners for the tasks a dependency card added")
 
@@ -328,7 +334,7 @@ class PlanCommands:
         await self._send_proposal(proposal)
         await self._notice(True, "Plan card posted: any member can confirm or reject it.", message.request_id)
 
-    async def _find_owners(self, message, *, only: set[str] | None = None) -> None:
+    async def _find_owners(self, message, *, only: set[str] | None = None, evidence: list[Evidence] = ()) -> None:
         """
         "Find owners" (Matteo, 20/11): every open task with no owner, and the
         member Cadence suggests for each from the profiles, in one plan card.
@@ -356,12 +362,36 @@ class PlanCommands:
             PlanItem(title=task.title, owner_id=item.owner_id, reason=item.reason, due_date=task.due_date, task_id=task.task_id)
             for task, item in zip(ownerless, draft.payload.items)
         ]
+        if quiet and evidence and all(item.owner_id is None for item in items):
+            # Nobody to suggest: on a plan card "Confirm" would change nothing
+            # (21/12 live, "Server access from Matteo: anyone"). A card with
+            # "I'll take it" for each task instead.
+            await self._who_takes_it(ownerless, list(evidence), message.channel)
+            return
         proposal = await self._service().create(
             ProposalKind.PLAN, PlanPayload(items=items), rationale=draft.rationale, origin_channel=message.channel
         )
         await self._send_proposal(proposal)
         if not quiet:
             await self._notice(True, "Cadence suggested owners in a card: any member can confirm it.", message.request_id)
+
+    async def _who_takes_it(self, tasks: list, evidence: list[Evidence], channel: str) -> None:
+        """One owner card, with no owner suggested, for each task a dependency just added."""
+        it = italian(await self._store().setting("language"), evidence[-1].text)
+        for task in tasks:
+            payload = TaskAssignmentPayload(
+                context=ProactiveContext(strategy_id="cs5_owner_and_date", topic=task.title[:120], evidence=evidence),
+                task_id=task.task_id,
+                title=task.title,
+                due_date=task.due_date,
+            )
+            rationale = (
+                "Questa attività è appena entrata nel piano e non ha ancora un responsabile."
+                if it else "This task has just been added to the plan and nobody owns it yet."
+            )
+            await self._send_proposal(
+                await self._service().create(ProposalKind.TASK_OWNER, payload, rationale=rationale, origin_channel=channel)
+            )
 
     async def _checkin(self, message) -> None:
         asker = self._participants().get(message.member_id, "")

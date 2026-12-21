@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import dataclasses
 from types import SimpleNamespace
 
 from mulca_discord.coordinator.bridge import CoordinatorBridge
@@ -54,3 +55,13 @@ async def test_voice_explains_a_conflict_and_changes_nothing():
 
 def test_spoken_lines_have_their_own_tag():
     assert channel_name("discord_voice") == "Discord voice"
+
+
+async def test_voice_already_listening_says_so_and_does_not_rejoin():
+    bridge, bot, applied, interaction = world()
+    _, link = bridge._manager.link_for_channel(42)
+    listening = dataclasses.replace(link, voice_channel_id=555, listening_mode="ambient")
+    bridge._manager = SimpleNamespace(link_for_channel=lambda channel_id: (bot, listening))
+    said = await bridge.serve_voice(interaction, SimpleNamespace(id=555, mention="<#555>"))
+    assert said.startswith("Cadence already listens to <#555>")
+    assert bot.store.saved == [] and applied == []

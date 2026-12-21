@@ -8,7 +8,7 @@
 
 *A dependency card can do harm.* A card that says "the rehearsal may wait on the slides" starts a discussion. If the dependency is not real, the group has spent attention on nothing, and it trusts the next card less. For this reason the dependency strategy asks a question instead of stating a fact, never asks about personal reasons or suggests that anyone is slow, and has a "possible" level that records nothing until a member confirms. It is also the strategy we measured most against written conversations (chapter 6).
 
-*People answer in words as often as with the button.* The confirm gate was introduced so that the model could never change the project by itself, and it shaped the whole interface: dashed until confirmed, solid once a member clicked, with the name of who clicked. But members do not always click. In the live dependency runs the confirmation was typed under the card in 5 of 8 runs. The next step is to recognise a typed "yes" under a card and offer to apply it, still with one click.
+*Live channels find what the tests miss.* None of the bugs we found in our own sessions was caught by the automated tests: a message naming Cadence in the middle of a sentence that never reached the other channels, a channel not yet linked that gave the wrong instructions, the lab's study messages still posted by the bot, and a voice call where nothing was transcribed. Each live session ended in a fix, and the joint session of 13 January will be the first with people who did not build Cadence. A smaller gap is the confirm gate: a member may type "yes" under a card instead of clicking, and Cadence does not recognise it yet; the next step is to offer to apply it, still with one click.
 
 == Limits
 

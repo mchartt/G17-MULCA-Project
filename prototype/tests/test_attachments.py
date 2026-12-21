@@ -5,7 +5,14 @@ import io
 import pytest
 
 from mulca_discord import attachments as attachments_module
-from mulca_discord.attachments import AttachmentText, extract_text, files_for_cadence, read_attachments
+from mulca_discord.attachments import (
+    MAX_PICTURES,
+    AttachmentText,
+    extract_pictures,
+    extract_text,
+    files_for_cadence,
+    read_attachments,
+)
 
 
 class FakeAttachment:
@@ -190,3 +197,66 @@ def test_which_messages_with_files_go_to_cadence():
     assert files_for_cadence("look!", [photo]) is None  # a photo between members
     assert files_for_cadence("Cadence, look!", [photo])["files"][0]["readable"] is False  # it says it cannot
     assert files_for_cadence("Cadence, ciao", []) is None
+
+
+# ----------------------------------------------------------------------
+# Photos, screenshots and scans
+# ----------------------------------------------------------------------
+
+
+def png(size=(3000, 1500), color=(200, 30, 30, 255), exif=None) -> bytes:
+    from PIL import Image
+
+    data = io.BytesIO()
+    Image.new("RGBA", size, color).save(data, "PNG", **({"exif": exif} if exif else {}))
+    return data.getvalue()
+
+
+def opened(url: str):
+    import base64
+
+    from PIL import Image
+
+    assert url.startswith("data:image/jpeg;base64,")
+    return Image.open(io.BytesIO(base64.b64decode(url.split(",", 1)[1])))
+
+
+def scan(pages: int) -> bytes:
+    from PIL import Image
+
+    data = io.BytesIO()
+    first, *rest = [Image.new("RGB", (300, 400), "white") for _ in range(pages)]
+    first.save(data, "PDF", save_all=True, append_images=rest)
+    return data.getvalue()
+
+
+def test_a_picture_is_made_small_white_behind_and_without_its_place():
+    from PIL import Image
+
+    exif = Image.Exif()
+    exif[0x010F] = "Phone maker"
+    exif.get_ifd(0x8825)[1] = "N"  # GPS
+    ((url,), more) = extract_pictures("board.PNG", png(color=(0, 0, 0, 0), exif=exif))
+    image = opened(url)
+    assert image.size == (2000, 1000) and not more
+    assert min(image.getpixel((5, 5))) > 250  # transparent is white, not black
+    assert dict(image.getexif()) == {}
+    assert extract_pictures("board.png", b"not a picture") == ((), False)
+
+
+async def test_a_scanned_pdf_is_its_first_pages_as_pictures():
+    [result] = await read_attachments([FakeAttachment("brief.pdf", scan(6))])
+    assert not result.readable and len(result.pictures) == MAX_PICTURES and result.truncated
+    assert files_for_cadence("", [result])["unasked"] is True  # a document, read without calling Cadence
+    [short] = await read_attachments([FakeAttachment("brief.pdf", scan(1))])
+    assert len(short.pictures) == 1 and not short.truncated
+
+
+async def test_a_photo_is_read_only_when_the_message_calls_cadence():
+    photo = FakeAttachment("us.png", png((20, 20)))
+    [skipped] = await read_attachments([photo])
+    assert skipped.pictures == () and photo.reads == 0
+    [read] = await read_attachments([photo], pictures=True)
+    shared = files_for_cadence("Cadence, add what is on the board", [read])
+    assert shared["files"][0]["pictures"] == list(read.pictures) and "unasked" not in shared
+    assert files_for_cadence("us at the lab", [read]) is None

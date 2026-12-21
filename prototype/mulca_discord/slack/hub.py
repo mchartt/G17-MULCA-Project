@@ -31,7 +31,7 @@ import uuid
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
 from ..addressing import FollowUps, for_cadence
-from ..attachments import files_for_cadence, read_attachments
+from ..attachments import calls_cadence, files_for_cadence, read_attachments
 from ..invites import invite_in
 from ..coordinator.card_content import why_text
 from ..coordinator.cards import split_action
@@ -236,11 +236,11 @@ class SlackHub:
         (attachments.files_for_cadence says when). False = an ordinary message.
         """
         files = [SlackFile(self._api, channel, f) for f in shared]
-        attached = await read_attachments(files)
+        attached = await read_attachments(files, pictures=calls_cadence(text, tagged=tagged))
         if any(f.refused for f in files):
             # Said in words: without the scope every file looks unreadable, and nobody would know why.
             logger.warning("Slack channel %s: a file could not be downloaded (is the files:read scope there?)", channel)
-            if not any(a.readable for a in attached):
+            if not any(a.readable or a.pictures for a in attached):
                 if channel not in self._told_no_files:
                     self._told_no_files.add(channel)
                     await self._api.post(channel, NO_FILE_ACCESS)

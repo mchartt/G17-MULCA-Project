@@ -68,7 +68,7 @@ from .models import (
 from .plan_writes import topic_key
 from .ask_action import AskAction
 from .ask_cards import DEPENDENCY_STRATEGY, action_draft, card_line
-from .attached_files import AttachedFile, attached_files, file_notes
+from .attached_files import AttachedFile, attached_files, file_notes, with_read_text
 from .plan_writer import AskAnswer, PlanWriter, WhyAnswer
 from .proposals import ProposalService, new_id
 from .writer import MAX_RATIONALE_CHARS, check_rationale
@@ -610,7 +610,7 @@ class PlanCommands:
         state = await store.load_state()
         chat = await self._recent_chat() if self._recent_chat is not None else []
         said = "\n".join([question, *(f"📎 {f.name}" for f in files)]).strip()
-        readable = [f for f in files if f.readable]
+        readable = [f for f in files if f.seen]
         it = italian(state.language, question or " ".join(line.split(": ", 1)[-1] for line in chat[-10:]))
         if not readable and not question:
             await self._finish_files(message, said, file_notes(files, kept=[], refused="", it=it))
@@ -634,9 +634,12 @@ class PlanCommands:
         if answer is not None:
             it = written_in_italian(answer.answer)
             await self._note_progress(answer, state, now)
+            readable = with_read_text(readable, answer.pictures or {})
         kept, refused = [], ""
         if self._keep_document is not None and (answer is None or answer.relevant):
             for f in readable:
+                if not f.text:  # a picture with nothing to keep, or not read this time
+                    continue
                 problem = await self._keep_document(f.name, f.text, message.member_id)
                 refused = problem or refused
                 if not problem:
@@ -664,8 +667,8 @@ class PlanCommands:
                 refusals.append(refusal)
         charter = False
         if answer.assignment and state.charter is None and self._charter_from is not None:
-            brief = "\n\n".join(f.text for f in readable)
-            charter = await self._charter_from(message.member_id, brief, message.channel)
+            brief = "\n\n".join(f.text for f in readable if f.text)
+            charter = bool(brief) and await self._charter_from(message.member_id, brief, message.channel)
         words = [answer.answer, *([] if cards else dict.fromkeys(refusals))]
         if charter:
             words.append(

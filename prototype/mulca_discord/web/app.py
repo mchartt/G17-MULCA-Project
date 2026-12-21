@@ -28,7 +28,7 @@ import asyncio
 import logging
 import os
 from pathlib import Path
-from typing import Literal
+from typing import Annotated, Literal
 from urllib.parse import unquote
 
 from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
@@ -37,7 +37,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
-from ..attachments import MAX_BYTES, MAX_CHARS, AttachmentText, extract_text
+from ..attachments import MAX_BYTES, MAX_CHARS, MAX_PICTURES, AttachmentText, extract_pictures, extract_text
 from .account_routes import add_account_routes, bearer
 from .connect_routes import add_connect_routes
 from .identity_routes import add_identity_routes
@@ -74,8 +74,12 @@ class ChatFile(BaseModel):
     """A file attached to a message: its text, as /api/extract gave it to the browser."""
 
     name: str = Field(min_length=1, max_length=200)
-    text: str = Field(max_length=MAX_CHARS)
+    text: str = Field(default="", max_length=MAX_CHARS)
     truncated: bool = False
+    # A photo, a screenshot or a scan, as /api/extract made it.
+    pictures: list[Annotated[str, Field(max_length=1_500_000, pattern=r"^data:image/jpeg;base64,")]] = Field(
+        default_factory=list, max_length=MAX_PICTURES
+    )
 
 
 class ChatFrame(BaseModel):
@@ -160,13 +164,17 @@ def create_web_app(
         return {"token": token, "inviteCode": group.invite_code, "memberId": member.id}
 
     @app.post("/api/extract")
-    async def extract(request: Request, authorization: str = Header(default=""), x_file_name: str = Header(default="")) -> dict:
+    async def extract(
+        request: Request, pictures: bool = False, authorization: str = Header(default=""), x_file_name: str = Header(default="")
+    ) -> dict:
         """
         The text of a document a member uploads (PDF, Word, PowerPoint, Excel,
         plain text), so the assignment does not have to be pasted by hand. The file
         is read in memory and not kept: only its text goes back to the browser,
         where the member can edit it before sending it to Cadence.
         The body is the file itself; its name travels in X-File-Name.
+        ?pictures=true (the chat): a photo, a screenshot or a scan is given
+        back as small JPEGs, for the model to look at.
         """
         if hub.store.member_by_token(authorization.removeprefix("Bearer ").strip()) is None:
             raise HTTPException(401, "Unknown or expired access.")
@@ -179,6 +187,11 @@ def create_web_app(
         name = unquote(x_file_name)[:200] or "document"
         text = await asyncio.to_thread(extract_text, name, data, request.headers.get("content-type"))
         text = "\n".join(line.rstrip() for line in (text or "").splitlines()).strip()
+        if not text and pictures:
+            shown, more = await asyncio.to_thread(extract_pictures, name, data)
+            if shown:
+                return {"name": name, "text": "", "truncated": more, "pictures": list(shown)}
+            raise HTTPException(422, "This file could not be read. Use PDF, Word, PowerPoint, Excel, text or an image (PNG, JPG, WebP).")
         if not text:
             raise HTTPException(422, "No text could be read from this file. Use a PDF with real text (not a scan or a photo), Word, PowerPoint, Excel or a text file.")
         return {"name": name, "text": text[:MAX_CHARS], "truncated": len(text) > MAX_CHARS}
@@ -298,7 +311,10 @@ async def _handle(hub: WebHub, ws: WebSocket, member, frame: dict) -> None:
             chat = ChatFrame.model_validate(frame)
             files = [
                 # One more than what is there: longer than what was read.
-                AttachmentText(f.name, f.text, len(f.text) + f.truncated, readable=bool(f.text.strip()))
+                AttachmentText(
+                    f.name, f.text, len(f.text) + f.truncated, readable=bool(f.text.strip()),
+                    pictures=tuple(f.pictures), more_pictures=bool(f.pictures) and f.truncated,
+                )
                 for f in chat.files
             ]
             await hub.post_message(member, chat.text, files)

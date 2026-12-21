@@ -3,17 +3,19 @@
 import { ADAPTER_URL, ApiError } from "./api";
 
 export const DOCUMENT_TYPES = ".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md";
+/** In the chat also photos and screenshots: Cadence looks at them. */
+export const CHAT_TYPES = `${DOCUMENT_TYPES},.png,.jpg,.jpeg,.webp,.gif`;
 /** Files in one chat message: the adapter refuses more (web/app.py). */
 export const MAX_CHAT_FILES = 3;
 /** A file read by the adapter, ready to go with a message. */
-export type ReadFile = { name: string; text: string; truncated: boolean };
+export type ReadFile = { name: string; text: string; truncated: boolean; pictures?: string[] };
 const MAX_BYTES = 10 * 1024 * 1024;
 
-export async function readDocument(token: string, file: File): Promise<ReadFile> {
+export async function readDocument(token: string, file: File, pictures = false): Promise<ReadFile> {
   if (file.size > MAX_BYTES) throw new ApiError("The file is larger than 10 MB.");
   let res: Response;
   try {
-    res = await fetch(`${ADAPTER_URL}/api/extract`, {
+    res = await fetch(`${ADAPTER_URL}/api/extract${pictures ? "?pictures=true" : ""}`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${token}`,

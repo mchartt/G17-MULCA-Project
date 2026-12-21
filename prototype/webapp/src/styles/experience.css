@@ -184,6 +184,7 @@
 .attached { margin: 0 1.5rem .5rem; display: grid; gap: .35rem; font-size: var(--t-xs); }
 .attached__files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
 .attached__files li { display: flex; align-items: center; gap: .45rem; max-width: 100%; padding-left: .7rem; border: 1px solid var(--line-s); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-soft); }
+.attached__files img { width: 1.75rem; height: 1.75rem; margin-left: -.35rem; object-fit: cover; border-radius: var(--r-sm); }
 .attached__name { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
 .attached__refused { color: var(--er); }
 

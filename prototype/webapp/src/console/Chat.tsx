@@ -1,7 +1,7 @@
 import { parseAgentText, type Inline } from "../lib/agentText";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { DOCUMENT_TYPES, MAX_CHAT_FILES, type ReadFile } from "../lib/documents";
+import { CHAT_TYPES, MAX_CHAT_FILES, type ReadFile } from "../lib/documents";
 import { faCompass, faFileLines, faPaperclip, faPaperPlane, faXmark } from "../lib/icons";
 import type { Answer, Click, Person } from "../lib/types";
 import { mentionParts, parseSlash, suggest } from "../lib/slash";
@@ -184,7 +184,7 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
             <ul className="attached__files" aria-label="Attached files">
               {files.map((file, n) => (
                 <li key={`${n}-${file.name}`}>
-                  <FontAwesomeIcon icon={faFileLines} />
+                  {file.pictures?.length ? <img src={file.pictures[0]} alt="" /> : <FontAwesomeIcon icon={faFileLines} />}
                   <span className="attached__name" title={file.name}>{file.name}</span>
                   {file.truncated && <span className="muted">first part only</span>}
                   <button type="button" className="icon-btn" aria-label={`Remove ${file.name}`} onClick={() => setFiles(files.filter((_, i) => i !== n))}><FontAwesomeIcon icon={faXmark} /></button>
@@ -193,7 +193,7 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
             </ul>
           )}
           <p className={refused ? "attached__refused" : "muted"} role="status">
-            {refused || (reading > 0 ? "Reading the file…" : "Cadence will read it, keep it in the project's documents and propose changes as cards.")}
+            {refused || (reading > 0 ? "Reading the file…" : "Cadence will read it, keep what it says in the project's documents and propose changes as cards.")}
           </p>
         </div>
       )}
@@ -205,8 +205,8 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
         onDragLeave={() => setDropping(false)}
         onDrop={onDrop}
       >
-        <input ref={picker} className="sr-only" type="file" multiple accept={DOCUMENT_TYPES} tabIndex={-1} aria-hidden="true" data-testid="chat-files" onChange={(e) => { void attach([...(e.target.files ?? [])]); e.target.value = ""; }} />
-        <button type="button" className="icon-btn composer__attach" title="Attach files (PDF, Word, PowerPoint, Excel, text)" disabled={disabled || files.length + reading >= MAX_CHAT_FILES} onClick={() => picker.current?.click()}>
+        <input ref={picker} className="sr-only" type="file" multiple accept={CHAT_TYPES} tabIndex={-1} aria-hidden="true" data-testid="chat-files" onChange={(e) => { void attach([...(e.target.files ?? [])]); e.target.value = ""; }} />
+        <button type="button" className="icon-btn composer__attach" title="Attach files (PDF, Word, PowerPoint, Excel, text, images)" disabled={disabled || files.length + reading >= MAX_CHAT_FILES} onClick={() => picker.current?.click()}>
           <FontAwesomeIcon icon={faPaperclip} /><span className="sr-only">Attach files</span>
         </button>
         <label htmlFor="composer-input" className="sr-only">Message to the group</label>

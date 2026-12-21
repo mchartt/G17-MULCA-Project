@@ -6,12 +6,17 @@ message.txt attachment, which the bot dropped -- groups pasted their user
 analysis and MULCA never got it. Plain text, Word (.docx), PDF, Excel (.xlsx)
 and PowerPoint (.pptx, its slides' text) are read, tables included (a plan is
 often a table, 21/12); anything else is named, so
-MULCA can say it couldn't read it. A PDF made of scanned images has no text
-to read and is named the same way.
+MULCA can say it couldn't read it.
+
+A photo or a screenshot, and a PDF made of scanned pages, has no text: Cadence
+gets it as small JPEG pictures its model can look at. The lab's agent, which
+reads text only, is still told that it could not be read (readable = False).
 """
 
 from __future__ import annotations
 
+import asyncio
+import base64
 import io
 import logging
 from dataclasses import dataclass
@@ -31,6 +36,10 @@ MAX_BYTES = 10 * 1024 * 1024
 # workbook of a million rows.
 MAX_SHEET_CHARS = 200_000
 
+PICTURE_EXTENSIONS = (".png", ".jpg", ".jpeg", ".webp", ".gif", ".bmp")
+MAX_PICTURES = 4  # pages of a scan shown to the model
+PICTURE_SIDE = 2000  # pixels, the longer side: the words of a screenshot stay readable
+
 TEXT_EXTENSIONS = (".txt", ".md", ".csv", ".json", ".log", ".tsv")
 
 
@@ -42,10 +51,13 @@ class AttachmentText:
     chars: int
     # False when it couldn't be read at all (an image, a scan, too big).
     readable: bool = True
+    # JPEG data URLs of a photo, a screenshot or a scan (never kept).
+    pictures: tuple[str, ...] = ()
+    more_pictures: bool = False  # a scan with more pages than those
 
     @property
     def truncated(self) -> bool:
-        return self.readable and len(self.text) < self.chars
+        return self.more_pictures or (self.readable and len(self.text) < self.chars)
 
 
 def _kind(name: str, content_type: str | None) -> str | None:
@@ -62,6 +74,47 @@ def _kind(name: str, content_type: str | None) -> str | None:
     if lower.endswith(TEXT_EXTENSIONS) or (content_type or "").startswith("text/"):
         return "text"
     return None
+
+
+def is_picture(name: str) -> bool:
+    return name.lower().endswith(PICTURE_EXTENSIONS)
+
+
+def _jpeg(image) -> str:
+    """One picture as a small JPEG data URL: upright, and without what a phone writes in it (place, device)."""
+    from PIL import Image, ImageOps
+
+    image = ImageOps.exif_transpose(image).convert("RGBA")
+    image.thumbnail((PICTURE_SIDE, PICTURE_SIDE))
+    page = Image.new("RGB", image.size, "white")  # a transparent screenshot would turn black
+    page.paste(image, mask=image.getchannel("A"))
+    data = io.BytesIO()
+    page.save(data, "JPEG", quality=85)
+    return "data:image/jpeg;base64," + base64.b64encode(data.getvalue()).decode()
+
+
+def extract_pictures(name: str, data: bytes) -> tuple[tuple[str, ...], bool]:
+    """(the pictures of a photo or of a scanned PDF's first pages, whether it has more); none if there are none."""
+    try:
+        if is_picture(name):
+            from PIL import Image
+
+            with Image.open(io.BytesIO(data)) as image:
+                return (_jpeg(image),), False
+        if name.lower().endswith(".pdf"):
+            import pypdf
+
+            pages = pypdf.PdfReader(io.BytesIO(data)).pages
+            pictures = []
+            for page in pages[:MAX_PICTURES]:
+                # A scan is one picture per page: the largest, not a logo beside it.
+                found = [i.image for i in page.images if i.image is not None]
+                if found:
+                    pictures.append(_jpeg(max(found, key=lambda i: i.width * i.height)))
+            return tuple(pictures), bool(pictures) and len(pages) > MAX_PICTURES
+    except Exception:
+        logger.warning("Could not look at %s", name, exc_info=True)
+    return (), False
 
 
 def _row(cells) -> str:
@@ -154,10 +207,12 @@ def extract_text(name: str, data: bytes, content_type: str | None = None) -> str
     return None
 
 
-async def read_attachments(attachments) -> list[AttachmentText]:
+async def read_attachments(attachments, *, pictures: bool = False) -> list[AttachmentText]:
     """
     Each attachment's text, in order, within MAX_CHARS for all of them
     together. discord.Attachment-like: name, size, content_type, read().
+    pictures: also photos and screenshots, for a message that calls Cadence
+    (a photo between members is not even downloaded).
     """
 
     results: list[AttachmentText] = []
@@ -165,7 +220,8 @@ async def read_attachments(attachments) -> list[AttachmentText]:
     for attachment in attachments:
         name = getattr(attachment, "filename", None) or getattr(attachment, "name", "file")
         content_type = getattr(attachment, "content_type", None)
-        if _kind(name, content_type) is None or (attachment.size or 0) > MAX_BYTES:
+        known = _kind(name, content_type) is not None or (pictures and is_picture(name))
+        if not known or (attachment.size or 0) > MAX_BYTES:
             results.append(AttachmentText(name=name, text="", chars=0, readable=False))
             continue
 
@@ -178,13 +234,19 @@ async def read_attachments(attachments) -> list[AttachmentText]:
 
         text = (extract_text(name, data, content_type) or "").strip()
         if not text:
-            results.append(AttachmentText(name=name, text="", chars=0, readable=False))
+            shown, more = await asyncio.to_thread(extract_pictures, name, data)
+            results.append(AttachmentText(name, "", 0, readable=False, pictures=shown, more_pictures=more))
             continue
 
         kept = text[:room]
         room -= len(kept)
         results.append(AttachmentText(name=name, text=kept, chars=len(text)))
     return results
+
+
+def calls_cadence(text: str, *, tagged: bool = False) -> bool:
+    """Whether a message with files is written to Cadence (its name or a mention, anywhere)."""
+    return tagged or call(text) is not None
 
 
 def files_for_cadence(text: str, files: list[AttachmentText], *, tagged: bool = False) -> dict | None:
@@ -194,16 +256,23 @@ def files_for_cadence(text: str, files: list[AttachmentText], *, tagged: bool = 
     share them in the project's own channel. When they did not call Cadence,
     `unasked` lets it stay silent on a file that is not about the project.
     None = not for Cadence (a photo between members): an ordinary message.
+    A photo is read only when they call Cadence: most are not about the work.
     """
     called = call(text)
-    asked = bool(called) or tagged
-    if not files or not (asked or any(f.readable for f in files)):
+    asked = calls_cadence(text, tagged=tagged)
+    if not files or not (asked or any(f.readable or (f.pictures and not is_picture(f.name)) for f in files)):
         return None
     question = called[0] if called and called[1] else text.strip()
     return {
         "question": question[:MAX_QUESTION_CHARS],
         "said": with_file_names(text, files),
-        "files": [{"name": f.name, "text": f.text, "chars": f.chars, "readable": f.readable} for f in files],
+        "files": [
+            {
+                "name": f.name, "text": f.text, "chars": f.chars, "readable": f.readable,
+                **({"pictures": list(f.pictures), "truncated": f.more_pictures} if f.pictures else {}),
+            }
+            for f in files
+        ],
         **({} if asked else {"unasked": True}),
     }
 

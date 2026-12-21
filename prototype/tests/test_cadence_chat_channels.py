@@ -307,3 +307,21 @@ async def test_a_slack_download_reads_the_file_and_takes_the_sign_in_redirect_as
     finally:
         await runner.cleanup()
     assert seen == ["Bearer unused"] * 3  # the redirect was not followed
+
+
+async def test_a_photo_sent_to_cadence_on_slack_is_shown_to_it():
+    import io
+
+    from PIL import Image
+
+    data = io.BytesIO()
+    Image.new("RGB", (30, 30), "white").save(data, "PNG")
+    slack = SlackWithFiles()
+
+    async def download(channel, url):
+        return data.getvalue()
+
+    slack.download = download
+    hub, asked = slack_hub(slack, {"ok": True, "text": "Read."})
+    await hub.on_message(slack_message("Cadence, what is on the board?", name="board.png"))
+    assert asked[0]["files"][0]["pictures"][0].startswith("data:image/jpeg;base64,")

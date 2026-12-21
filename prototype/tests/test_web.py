@@ -670,3 +670,18 @@ def test_the_browser_sends_at_most_three_files_of_the_length_that_was_read():
     for files in ([file] * 4, [{**file, "text": "x" * (MAX_CHARS + 1)}], [{**file, "name": ""}]):
         with pytest.raises(ValidationError):
             ChatFrame.model_validate({"type": "message", "text": "hi", "files": files})
+
+
+def test_the_browser_sends_only_jpeg_pictures():
+    from pydantic import ValidationError
+
+    from mulca_discord.web.app import ChatFrame
+
+    def frame(pictures):
+        return ChatFrame.model_validate({"type": "message", "files": [{"name": "a.png", "pictures": pictures}]})
+
+    good = "data:image/jpeg;base64,/9j/AAAA"
+    assert frame([good]).files[0].pictures == [good]
+    for pictures in (["https://evil.example/a.jpg"], [good] * 5):
+        with pytest.raises(ValidationError):
+            frame(pictures)

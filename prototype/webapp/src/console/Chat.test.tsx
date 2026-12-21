@@ -150,3 +150,13 @@ test("a message carries at most three files, dropped on the box too", async () =
   expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(3);
   expect(screen.getByRole("button", { name: "Attach files" })).toBeDisabled();
 });
+
+test("a photo shows as a small picture on its chip and goes with the message", async () => {
+  const photo = { name: "board.png", text: "", truncated: false, pictures: ["data:image/jpeg;base64,/9j/AAAA"] };
+  const { onSay } = open(emptySpace, async () => photo);
+  await userEvent.upload(screen.getByTestId("chat-files"), new File(["x"], "board.png", { type: "image/png" }));
+  const chips = await screen.findByRole("list", { name: "Attached files" });
+  expect(chips.querySelector("img")).toHaveAttribute("src", photo.pictures[0]);
+  await userEvent.click(screen.getByRole("button", { name: "Send" }));
+  expect(onSay).toHaveBeenCalledWith("", [photo]);
+});

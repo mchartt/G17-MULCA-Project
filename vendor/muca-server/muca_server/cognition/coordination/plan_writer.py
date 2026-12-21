@@ -40,9 +40,9 @@ from .models import (
     TaskStatus,
 )
 from .ask_action import ACTION_SCHEMA, AskAction, ask_action as _ask_action
-from .attached_files import FILES_SYSTEM, MAX_MORE_ACTIONS, NO_WORDS, AttachedFile, files_block, files_schema
+from .attached_files import FILES_SYSTEM, MAX_MORE_ACTIONS, NO_WORDS, AttachedFile, files_block, files_schema, with_pictures
 from .wording import italian
-from .writer import ATTEMPTS, ProposalWriter, check_rationale
+from .writer import ATTEMPTS, CALL_TIMEOUT_SECONDS, FILES_TIMEOUT_SECONDS, ProposalWriter, check_rationale
 
 logger = logging.getLogger(__name__)
 
@@ -395,6 +395,7 @@ class AskAnswer:
     more: tuple[AskAction, ...] = ()
     relevant: bool = True
     assignment: bool = False
+    pictures: dict[str, str] | None = None  # file name -> what the model read in its pictures
 
     @property
     def found(self) -> bool:
@@ -594,13 +595,15 @@ class PlanWriter:
                     found.answer, found.tasks, found.milestones, found.decisions, found.documents,
                     actions[0] if actions else None, progress_pair, tuple(actions[1:]), relevant,
                     relevant and about["assignment"] is True,
+                    {str(p["name"]): str(p["text"]) for p in data["pictures"]},
                 )
             return AskAnswer(
                 found.answer, found.tasks, found.milestones, found.decisions, found.documents, action, progress_pair
             )
 
         if files:
-            return await self._run("files", ASK_SYSTEM + FILES_SYSTEM, user, FILES_SCHEMA, check)
+            return await self._run("files", ASK_SYSTEM + FILES_SYSTEM, with_pictures(user, files), FILES_SCHEMA, check,
+                                   timeout=FILES_TIMEOUT_SECONDS)
         return await self._run("ask", ASK_SYSTEM, user, ASK_SCHEMA, check)
 
     async def draft_progress_question(
@@ -733,10 +736,10 @@ class PlanWriter:
 
         return await self._run("topics", TOPICS_SYSTEM, user, TOPICS_SCHEMA, check)
 
-    async def _run(self, name, system, user, schema, check):
+    async def _run(self, name, system, user, schema, check, timeout=CALL_TIMEOUT_SECONDS):
         for attempt in range(1, ATTEMPTS + 1):
             try:
-                return check(await self._writer.call_json(system, user, schema))
+                return check(await self._writer.call_json(system, user, schema, timeout=timeout))
             except (ValidationError, ValueError, KeyError, TypeError) as exc:
                 logger.warning("%s draft invalid (attempt %d): %s", name, attempt, exc)
             except Exception:

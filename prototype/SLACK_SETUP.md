@@ -51,6 +51,7 @@ oauth_config:
       - groups:read
       - users:read          # members' names
       - app_mentions:read
+      - files:read          # open a file shared in the channel (its text only, 21/12)
 settings:
   event_subscriptions:
     bot_events:
@@ -72,6 +73,11 @@ and the user scopes `openid`, `profile`, add the second redirect URL, then
 reinstall the app once in each workspace (Slack asks again for the new
 scopes). Until then, copies of web and Discord messages stay one line written
 by Cadence, as before: nothing breaks.
+
+**Already created the app before 21/12?** Add the bot scope `files:read`
+(OAuth & Permissions → Bot Token Scopes), then add Cadence again to each
+workspace. Until then Cadence cannot open the files shared on Slack and says
+so once in the channel; everything else works as before.
 
 ## 2. Let every workspace add it
 

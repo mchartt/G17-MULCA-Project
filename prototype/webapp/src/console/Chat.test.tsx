@@ -1,6 +1,7 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { expect, test, vi } from "vitest";
+import type { ReadFile } from "../lib/documents";
 import { Chat } from "./Chat";
 import { emptySpace, type Space } from "./space";
 
@@ -9,10 +10,12 @@ Element.prototype.scrollIntoView = vi.fn();
 
 const noAnswer = async () => ({ type: "notice" as const, ok: true, text: "" });
 
-function open(space: Space = emptySpace) {
+const readIt = async (file: File) => ({ name: file.name, text: "text", truncated: false });
+
+function open(space: Space = emptySpace, onRead: (file: File) => Promise<ReadFile> = readIt) {
   const onSay = vi.fn();
   const onCommand = vi.fn();
-  render(<Chat space={space} onSay={onSay} onCommand={onCommand} onAnswer={noAnswer} disabled={false} />);
+  render(<Chat space={space} onSay={onSay} onRead={onRead} onCommand={onCommand} onAnswer={noAnswer} disabled={false} />);
   return { onSay, onCommand, box: screen.getByLabelText("Message to the group") };
 }
 
@@ -80,7 +83,7 @@ test("the empty chat says what Cadence does in plain words, without teaching @ o
 test("while Cadence prepares an answer the chat says so, and its message clears the line", async () => {
   const { reduce } = await import("./space");
   let space = reduce({ ...emptySpace, agentName: "Cadence" }, { type: "typing", on: true });
-  const { unmount } = render(<Chat space={space} onSay={vi.fn()} onCommand={vi.fn()} onAnswer={noAnswer} disabled={false} />);
+  const { unmount } = render(<Chat space={space} onSay={vi.fn()} onRead={readIt} onCommand={vi.fn()} onAnswer={noAnswer} disabled={false} />);
   const line = screen.getByTestId("thinking");
   expect(line).toHaveAttribute("role", "status");
   expect(line.textContent).toMatch(/Cadence is thinking…|Cadence is cooking…|Let me see…|Cadence is looking at the plan…/);
@@ -113,4 +116,37 @@ test("a card about a task finished more than an hour ago leaves the chat; one fi
   open(space);
   expect(screen.queryByText("Task old")).toBeNull();
   expect(screen.getByText("Task new")).toBeInTheDocument();
+});
+
+test("an attached file is read, shown as a chip and sent with the message, or alone", async () => {
+  const { onSay, box } = open();
+  const send = screen.getByRole("button", { name: "Send" });
+  await userEvent.upload(screen.getByTestId("chat-files"), new File(["x"], "minutes.pdf"));
+  expect(await screen.findByRole("list", { name: "Attached files" })).toHaveTextContent("minutes.pdf");
+  expect(send).toBeEnabled(); // a file with no words is a message too
+  await userEvent.type(box, "/checkin what changes?{Enter}"); // with a file it is a message, not a command
+  expect(onSay).toHaveBeenCalledWith("/checkin what changes?", [{ name: "minutes.pdf", text: "text", truncated: false }]);
+  expect(screen.queryByRole("list", { name: "Attached files" })).toBeNull();
+  expect(send).toBeDisabled();
+});
+
+test("an attached file can be removed, and one that cannot be read says why and is not sent", async () => {
+  const { onSay, box } = open(emptySpace, async (file) => {
+    if (file.name === "scan.pdf") throw new Error("No text could be read from this file.");
+    return readIt(file);
+  });
+  await userEvent.upload(screen.getByTestId("chat-files"), [new File(["x"], "scan.pdf"), new File(["x"], "plan.docx")]);
+  expect(await screen.findByText("scan.pdf: No text could be read from this file.")).toBeVisible();
+  await userEvent.click(await screen.findByRole("button", { name: "Remove plan.docx" }));
+  await userEvent.type(box, "hello{Enter}");
+  expect(onSay).toHaveBeenCalledWith("hello");
+});
+
+test("a message carries at most three files, dropped on the box too", async () => {
+  const { box } = open();
+  const files = ["a", "b", "c", "d"].map((n) => new File(["x"], `${n}.txt`));
+  fireEvent.drop(box.closest("form")!, { dataTransfer: { files, types: ["Files"] } });
+  expect(await screen.findByText("Up to 3 files in one message.")).toBeVisible();
+  expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(3);
+  expect(screen.getByRole("button", { name: "Attach files" })).toBeDisabled();
 });

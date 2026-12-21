@@ -37,7 +37,7 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
-from ..attachments import MAX_BYTES, MAX_CHARS, extract_text
+from ..attachments import MAX_BYTES, MAX_CHARS, AttachmentText, extract_text
 from .account_routes import add_account_routes, bearer
 from .connect_routes import add_connect_routes
 from .identity_routes import add_identity_routes
@@ -67,9 +67,21 @@ class DeleteGroup(BaseModel):
     confirm: str = Field(max_length=80)
 
 
+MAX_CHAT_FILES = 3  # per message, the same as the browser (webapp/src/lib/documents.ts)
+
+
+class ChatFile(BaseModel):
+    """A file attached to a message: its text, as /api/extract gave it to the browser."""
+
+    name: str = Field(min_length=1, max_length=200)
+    text: str = Field(max_length=MAX_CHARS)
+    truncated: bool = False
+
+
 class ChatFrame(BaseModel):
     type: Literal["message"]
-    text: str = Field(max_length=4000)
+    text: str = Field(default="", max_length=4000)
+    files: list[ChatFile] = Field(default_factory=list, max_length=MAX_CHAT_FILES)
 
 
 class CommandFrame(BaseModel):
@@ -150,8 +162,8 @@ def create_web_app(
     @app.post("/api/extract")
     async def extract(request: Request, authorization: str = Header(default=""), x_file_name: str = Header(default="")) -> dict:
         """
-        The text of a document a member uploads (PDF, Word, PowerPoint, plain
-        text), so the assignment does not have to be pasted by hand. The file
+        The text of a document a member uploads (PDF, Word, PowerPoint, Excel,
+        plain text), so the assignment does not have to be pasted by hand. The file
         is read in memory and not kept: only its text goes back to the browser,
         where the member can edit it before sending it to Cadence.
         The body is the file itself; its name travels in X-File-Name.
@@ -168,7 +180,7 @@ def create_web_app(
         text = await asyncio.to_thread(extract_text, name, data, request.headers.get("content-type"))
         text = "\n".join(line.rstrip() for line in (text or "").splitlines()).strip()
         if not text:
-            raise HTTPException(422, "No text could be read from this file. Use a PDF with real text (not a scan), Word, PowerPoint or a text file.")
+            raise HTTPException(422, "No text could be read from this file. Use a PDF with real text (not a scan or a photo), Word, PowerPoint, Excel or a text file.")
         return {"name": name, "text": text[:MAX_CHARS], "truncated": len(text) > MAX_CHARS}
 
     @app.get("/api/session")
@@ -283,7 +295,13 @@ async def _handle(hub: WebHub, ws: WebSocket, member, frame: dict) -> None:
     kind = frame.get("type")
     try:
         if kind == "message":
-            await hub.post_message(member, ChatFrame.model_validate(frame).text)
+            chat = ChatFrame.model_validate(frame)
+            files = [
+                # One more than what is there: longer than what was read.
+                AttachmentText(f.name, f.text, len(f.text) + f.truncated, readable=bool(f.text.strip()))
+                for f in chat.files
+            ]
+            await hub.post_message(member, chat.text, files)
         elif kind == "command":
             cmd = CommandFrame.model_validate(frame)
             answer = await hub.command(member, cmd.command, cmd.args)

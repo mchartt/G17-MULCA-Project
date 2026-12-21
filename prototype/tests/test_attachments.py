@@ -5,7 +5,7 @@ import io
 import pytest
 
 from mulca_discord import attachments as attachments_module
-from mulca_discord.attachments import extract_text, read_attachments
+from mulca_discord.attachments import AttachmentText, extract_text, files_for_cadence, read_attachments
 
 
 class FakeAttachment:
@@ -122,3 +122,71 @@ def test_a_broken_pdf_has_no_text():
     pytest.importorskip("pypdf")
 
     assert extract_text("broken.pdf", b"not a pdf") is None
+
+# ----------------------------------------------------------------------
+# Tables and sheets, and the files Cadence reads (21/12)
+# ----------------------------------------------------------------------
+
+
+def test_word_tables_are_read_in_their_place():
+    import docx
+
+    document = docx.Document()
+    document.add_paragraph("Who does what")
+    table = document.add_table(rows=2, cols=2)
+    for cell, text in zip((c for row in table.rows for c in row.cells), ("Task", "Owner", "Survey", "Ada")):
+        cell.text = text
+    document.add_paragraph("Next meeting on Friday")
+    data = io.BytesIO()
+    document.save(data)
+
+    assert extract_text("plan.docx", data.getvalue()) == "Who does what\nTask | Owner\nSurvey | Ada\nNext meeting on Friday"
+
+
+def test_powerpoint_tables_are_read():
+    import pptx
+    from pptx.util import Inches
+
+    deck = pptx.Presentation()
+    slide = deck.slides.add_slide(deck.slide_layouts[6])
+    table = slide.shapes.add_table(1, 2, 0, 0, Inches(4), Inches(1)).table
+    table.cell(0, 0).text, table.cell(0, 1).text = "Prototype", "10 January"
+    data = io.BytesIO()
+    deck.save(data)
+
+    assert extract_text("deck.pptx", data.getvalue()) == "Slide 1:\nPrototype | 10 January"
+
+
+def test_excel_sheets_are_read_row_by_row_with_clean_dates():
+    from datetime import datetime
+
+    import openpyxl
+
+    book = openpyxl.Workbook()
+    book.active.title = "Plan"
+    book.active.append(["Task", "Owner", "Due"])
+    book.active.append([None, None, None])
+    book.active.append(["Survey", "Ada", datetime(2026, 11, 20)])
+    book.create_sheet("Empty")
+    data = io.BytesIO()
+    book.save(data)
+
+    assert extract_text("plan.xlsx", data.getvalue()) == "Sheet Plan:\nTask | Owner | Due\nSurvey | Ada | 2026-11-20"
+    assert extract_text("plan.xlsx", b"not a workbook") is None
+
+
+def test_which_messages_with_files_go_to_cadence():
+    pdf, photo = AttachmentText("minutes.pdf", "text", 4), AttachmentText("photo.png", "", 0, readable=False)
+
+    shared = files_for_cadence("the minutes", [pdf])
+    assert shared["question"] == "the minutes" and shared["unasked"] is True  # it may stay silent
+    assert shared["said"] == "the minutes\n\N{PAPERCLIP} minutes.pdf"
+    assert shared["files"] == [{"name": "minutes.pdf", "text": "text", "chars": 4, "readable": True}]
+
+    called = files_for_cadence("Cadence, what changes?", [pdf])
+    assert called["question"] == "what changes?" and "unasked" not in called
+    assert "unasked" not in files_for_cadence("", [pdf], tagged=True)
+
+    assert files_for_cadence("look!", [photo]) is None  # a photo between members
+    assert files_for_cadence("Cadence, look!", [photo])["files"][0]["readable"] is False  # it says it cannot
+    assert files_for_cadence("Cadence, ciao", []) is None

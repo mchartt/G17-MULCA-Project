@@ -78,6 +78,8 @@ _RULES: list[tuple[re.Pattern[str], str | Callable[[re.Match[str]], str]]] = [
      "Riaperta: «\\1» è di nuovo aperta. La scelta precedente e il suo motivo restano nel registro."),
     (re.compile(r"^Got it: no more suggestions like this about " + Q + r" for (\d+) minutes\.$"),
      "Ok: niente più suggerimenti come questo su «\\1» per \\2 minuti."),
+    (re.compile(r"^A project keeps up to (\d+) documents: remove one first\.$"),
+     "Non l'ho salvato: un progetto tiene fino a \\1 documenti, prima toglietene uno."),
     (re.compile(r"^This card was already (\w+)\.$"), _already),
     (re.compile(r"^This card is no longer valid: (.*)$"), "Questa card non è più valida: \\1"),
 ]

@@ -7,7 +7,8 @@ A Slack channel the bot was invited to is one MUCA conversation,
 /coordinator link <invite code>, like a Discord channel.
 
 Going out (a member acts):
-    on_message   a message in the channel -> user_text (the agent may answer)
+    on_message   a message in the channel -> user_text (the agent may answer);
+                 with files -> coordinator_command "ask" with their text
     on_command   /coordinator ...         -> coordinator_command
     on_action    a card button            -> proposal_response
 Coming back (MUCA-Server answers), _on_coordinator_event:
@@ -30,6 +31,7 @@ import uuid
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
 from ..addressing import FollowUps, for_cadence
+from ..attachments import files_for_cadence, read_attachments
 from ..invites import invite_in
 from ..coordinator.card_content import why_text
 from ..coordinator.cards import split_action
@@ -39,7 +41,7 @@ from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
 from ..sessions import Scope, ScopeSession, SessionRegistry
 from . import ids
-from .api import SlackApi
+from .api import FileRefused, SlackApi
 from .cards import ACTION_ID, card_blocks, card_text, to_mrkdwn
 from .commands import Usage, parse, state_text
 
@@ -58,6 +60,10 @@ WELCOME = (
     "1. Paste your web space's invite link here (or `/coordinator link <code>`): plan, tasks and cards become shared.\n"
     "2. Talk as usual: when something has no owner, no date or no decision, I post a card to confirm with one click.\n"
     "Ask me anything about the project by writing *Cadence* or @-mentioning me. `/coordinator help` lists the rest."
+)
+NO_FILE_ACCESS = (
+    "I can't open the files shared here yet: this workspace added me before I could read files. Add me again with "
+    "*Add Cadence to Slack* in the web app (Connect Slack or Discord), or attach the file in the web chat."
 )
 # Slack has no "typing" for bots: this line stands for it, then becomes the answer.
 THINKING = "_Cadence is thinking…_"
@@ -96,6 +102,29 @@ class SlackChannel:
         return reply
 
 
+class SlackFile:
+    """A file of a Slack message, as attachments.read_attachments reads one (a discord.Attachment)."""
+
+    def __init__(self, api: SlackApi, channel: str, file: dict) -> None:
+        self._api, self._channel = api, channel
+        self._url = str(file.get("url_private_download") or file.get("url_private") or "")
+        self.filename = str(file.get("name") or file.get("title") or "file")
+        self.size = file.get("size") if isinstance(file.get("size"), int) else 0
+        # A link to Google Drive and the like is not a file Slack holds: named, never read.
+        self.content_type = str(file.get("mimetype") or "")
+        self.external = file.get("mode") == "external" or file.get("is_external") is True
+        self.refused = False  # Slack did not give it to the bot
+
+    async def read(self) -> bytes:
+        if self.external:
+            raise ValueError("kept outside Slack")
+        try:
+            return await self._api.download(self._channel, self._url)
+        except FileRefused:
+            self.refused = True
+            raise
+
+
 class SlackHub:
     def __init__(
         self,
@@ -126,6 +155,8 @@ class SlackHub:
         self._follow_ups = FollowUps()
         self._late: dict[str, tuple[str, str, bool]] = {}
         self._answers: set[asyncio.Task] = set()
+        # Channels already told that Cadence has no access to files there (once per run).
+        self._told_no_files: set[str] = set()
 
     async def wait_for_answers(self) -> None:
         """Wait for the follow-ups being answered in the background (tests, shutdown)."""
@@ -145,11 +176,12 @@ class SlackHub:
 
     async def on_message(self, event: dict) -> None:
         """A Slack "message" event. Only plain messages written by people in a channel."""
-        if event.get("subtype") or event.get("bot_id") or event.get("channel_type") == "im":
+        if event.get("subtype") not in (None, "file_share") or event.get("bot_id") or event.get("channel_type") == "im":
             return  # edits, joins, bots (also our own posts), direct messages
         channel, user = event.get("channel", ""), event.get("user", "")
         text = (event.get("text") or "").strip()
-        if not channel or not user or self._is_me(user) or not text:
+        shared = [f for f in event.get("files") or [] if isinstance(f, dict)]
+        if not channel or not user or self._is_me(user) or not (text or shared):
             return
         code = invite_in(text)
         if code is not None:
@@ -162,6 +194,11 @@ class SlackHub:
         readable = USER_MENTION.sub(
             lambda m: MENTION if self._is_me(m[1]) else f"@{roster.get(m[1], 'someone')}", text
         )
+
+        if shared and await self._files(channel, user, readable, shared, tagged=mentions_bot):
+            return
+        if not text:
+            return  # only a picture, between members
 
         routed = for_cadence(readable, follow_ups=self._follow_ups, place=channel,
                              member_names=roster.values(), tagged=mentions_bot, member=user)
@@ -193,6 +230,27 @@ class SlackHub:
         except (ConnectionError, OSError, MucaConnectionLost):
             logger.exception("MUCA-Server unreachable; Slack message not delivered")
 
+    async def _files(self, channel: str, user: str, text: str, shared: list[dict], *, tagged: bool) -> bool:
+        """
+        Files shared with a message: Cadence reads them against the plan
+        (attachments.files_for_cadence says when). False = an ordinary message.
+        """
+        files = [SlackFile(self._api, channel, f) for f in shared]
+        attached = await read_attachments(files)
+        if any(f.refused for f in files):
+            # Said in words: without the scope every file looks unreadable, and nobody would know why.
+            logger.warning("Slack channel %s: a file could not be downloaded (is the files:read scope there?)", channel)
+            if not any(a.readable for a in attached):
+                if channel not in self._told_no_files:
+                    self._told_no_files.add(channel)
+                    await self._api.post(channel, NO_FILE_ACCESS)
+                return False  # its words, if any, are still answered
+        args = files_for_cadence(text, attached, tagged=tagged)
+        if args is None:
+            return False
+        await self._answer_in_channel(channel, user, args["question"], False, args=args)
+        return True
+
     async def on_joined(self, event: dict) -> None:
         """
         Slack "member_joined_channel": when Cadence itself is added to a
@@ -215,6 +273,7 @@ class SlackHub:
 
     async def _answer_in_channel(
         self, channel: str, user: str, question: str, maybe: bool, said: str = "", *, chat: bool = False,
+        args: dict | None = None,
     ) -> None:
         """
         Cadence answers in the channel from everything the project holds
@@ -223,27 +282,29 @@ class SlackHub:
         the answer; a "maybe" may end in silence, so it shows nothing first.
         """
         self._follow_ups.asked(channel, user)  # only this member's next messages are follow-ups
-        thinking = "" if maybe else await self._api.post(channel, THINKING)
+        # So may a file shared without calling Cadence (attachments.files_for_cadence).
+        unasked = (args or {}).get("unasked") is True
+        thinking = "" if maybe or unasked else await self._api.post(channel, THINKING)
         sent: list[str] = []
 
         def build(request_id: str) -> CoordinatorCommandMessage:
             sent.append(request_id)
             return CoordinatorCommandMessage(
                 event="coordinator_command", command="ask", member_id=ids.member_id(user),
-                args={"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
+                args=args or {"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
                 channel="slack", request_id=request_id,
             )
 
         answer = await self._ask(channel, user, build)
         if answer is None:  # late: the "thinking" line stays until it comes
-            self._late[sent[0]] = (channel, thinking, maybe)
+            self._late[sent[0]] = (channel, thinking, maybe or unasked)
             while len(self._late) > 50:
                 self._late.pop(next(iter(self._late)))
             asyncio.get_running_loop().call_later(
                 LATE_ANSWER_SECONDS, lambda: asyncio.ensure_future(self.give_up(sent[0]))
             )
             return
-        await self._say(channel, thinking, answer, maybe)
+        await self._say(channel, thinking, answer, maybe or unasked)
 
     async def give_up(self, request_id: str) -> None:
         """A late answer that never came: the thinking line becomes "unavailable"."""

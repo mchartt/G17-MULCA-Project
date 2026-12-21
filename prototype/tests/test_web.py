@@ -638,3 +638,35 @@ async def test_a_tab_that_reconnects_gets_the_answered_cards_with_the_history(hu
     assert isinstance(hello["cards"][0]["ts"], float)
     # An answered card is not sent again as a live card.
     assert [e["type"] for e in seen[1:]].count("proposal") == 0
+
+async def test_a_message_with_files_goes_to_cadence_and_the_chat_keeps_their_names(hub):
+    """21/12: files attached in the web chat are read by Cadence against the plan."""
+    from mulca_discord.attachments import AttachmentText
+
+    group, member, _ = hub.create_group("Team", "Ada")
+    asked = []
+
+    async def command(member, name, args, request_id=None):
+        asked.append((name, args))
+        return {"type": "notice", "ok": True, "text": "The minutes move the survey."}
+
+    hub.command = command
+    await hub.post_message(member, "", [AttachmentText("minutes.pdf", "Survey by Friday", 16)])
+    await hub.wait_for_answers()
+    assert [m.text for m in hub.store.history(group.id)] == ["\N{PAPERCLIP} minutes.pdf", "The minutes move the survey."]
+    ((name, args),) = asked
+    assert name == "ask" and args["files"][0]["text"] == "Survey by Friday"
+    assert "unasked" not in args and "maybe" not in args  # attached for Cadence: always answered
+
+
+def test_the_browser_sends_at_most_three_files_of_the_length_that_was_read():
+    from pydantic import ValidationError
+
+    from mulca_discord.attachments import MAX_CHARS
+    from mulca_discord.web.app import ChatFrame
+
+    file = {"name": "a.pdf", "text": "x"}
+    assert ChatFrame.model_validate({"type": "message", "files": [file]}).text == ""
+    for files in ([file] * 4, [{**file, "text": "x" * (MAX_CHARS + 1)}], [{**file, "name": ""}]):
+        with pytest.raises(ValidationError):
+            ChatFrame.model_validate({"type": "message", "text": "hi", "files": files})

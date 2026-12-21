@@ -1,7 +1,8 @@
 import { parseAgentText, type Inline } from "../lib/agentText";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import { faCompass, faPaperPlane } from "../lib/icons";
+import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
+import { DOCUMENT_TYPES, MAX_CHAT_FILES, type ReadFile } from "../lib/documents";
+import { faCompass, faFileLines, faPaperclip, faPaperPlane, faXmark } from "../lib/icons";
 import type { Answer, Click, Person } from "../lib/types";
 import { mentionParts, parseSlash, suggest } from "../lib/slash";
 import { finishedLongAgo } from "./plan";
@@ -14,16 +15,24 @@ const CHANNEL_NAMES: Record<string, string> = { web: "Web", discord: "Discord", 
 
 type Props = {
   space: Space;
-  onSay: (text: string) => void;
+  onSay: (text: string, files?: ReadFile[]) => void;
+  /** Read a file the member attaches (its text only; the file is not kept). */
+  onRead: (file: File) => Promise<ReadFile>;
   /** A line that starts with "/": run it, never send it to the group. */
   onCommand: (text: string) => void;
   onAnswer: (proposalId: string, click: Click) => Promise<Answer>;
   disabled: boolean;
 };
 
-export function Chat({ space, onSay, onCommand, onAnswer, disabled }: Props) {
+export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Props) {
   const [draft, setDraft] = useState("");
   const input = useRef<HTMLTextAreaElement>(null);
+  // Files attached to the message being written: Cadence reads them against the plan.
+  const picker = useRef<HTMLInputElement>(null);
+  const [files, setFiles] = useState<ReadFile[]>([]);
+  const [reading, setReading] = useState(0);
+  const [refused, setRefused] = useState("");
+  const [dropping, setDropping] = useState(false);
   // Commands after "/", Cadence and the teammates after "@", offered while typing.
   const teammates = space.members.filter((m) => m.id !== space.me?.id).map((m) => m.name);
   const hints = suggest(draft, teammates);
@@ -38,6 +47,7 @@ export function Chat({ space, onSay, onCommand, onAnswer, disabled }: Props) {
     const id = p.payload?.task_id;
     return typeof id === "string" && finished.has(id);
   };
+  const ready = !disabled && !reading && (draft.trim() !== "" || files.length > 0);
   // The box is one line and grows with what is typed (up to its max-height in the CSS).
   useLayoutEffect(() => {
     const el = input.current;
@@ -52,10 +62,48 @@ export function Chat({ space, onSay, onCommand, onAnswer, disabled }: Props) {
 
   function send(e?: FormEvent) {
     e?.preventDefault();
-    if (!draft.trim() || disabled) return;
-    if (parseSlash(draft)) onCommand(draft);
+    if (!ready) return;
+    if (files.length) onSay(draft, files);
+    else if (parseSlash(draft)) onCommand(draft);
     else onSay(draft);
     setDraft("");
+    setFiles([]);
+    setRefused("");
+  }
+
+  async function attach(chosen: File[]) {
+    if (!chosen.length || disabled) return;
+    setRefused("");
+    const room = Math.max(0, MAX_CHAT_FILES - files.length - reading);
+    if (chosen.length > room) setRefused(`Up to ${MAX_CHAT_FILES} files in one message.`);
+    const taken = chosen.slice(0, room);
+    setReading((n) => n + taken.length);
+    await Promise.all(
+      taken.map(async (file) => {
+        try {
+          const read = await onRead(file);
+          setFiles((now) => [...now, read]);
+        } catch (error) {
+          setRefused(`${file.name}: ${error instanceof Error ? error.message : "the file could not be read."}`);
+        } finally {
+          setReading((n) => n - 1);
+        }
+      }),
+    );
+    input.current?.focus();
+  }
+
+  function onDrop(e: DragEvent) {
+    e.preventDefault();
+    setDropping(false);
+    void attach([...e.dataTransfer.files]);
+  }
+
+  function onPaste(e: ClipboardEvent) {
+    // Text copied from Word can carry a picture of itself: with text, paste the text.
+    if (!e.clipboardData.files.length || e.clipboardData.getData("text")) return;
+    e.preventDefault();
+    void attach([...e.clipboardData.files]);
   }
 
   function fill(text: string) {
@@ -130,7 +178,37 @@ export function Chat({ space, onSay, onCommand, onAnswer, disabled }: Props) {
           ))}
         </ul>
       )}
-      <form className="composer" onSubmit={send} data-tour="composer">
+      {(files.length > 0 || reading > 0 || refused) && (
+        <div className="attached">
+          {files.length > 0 && (
+            <ul className="attached__files" aria-label="Attached files">
+              {files.map((file, n) => (
+                <li key={`${n}-${file.name}`}>
+                  <FontAwesomeIcon icon={faFileLines} />
+                  <span className="attached__name" title={file.name}>{file.name}</span>
+                  {file.truncated && <span className="muted">first part only</span>}
+                  <button type="button" className="icon-btn" aria-label={`Remove ${file.name}`} onClick={() => setFiles(files.filter((_, i) => i !== n))}><FontAwesomeIcon icon={faXmark} /></button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <p className={refused ? "attached__refused" : "muted"} role="status">
+            {refused || (reading > 0 ? "Reading the file…" : "Cadence will read it, keep it in the project's documents and propose changes as cards.")}
+          </p>
+        </div>
+      )}
+      <form
+        className={`composer${dropping ? " composer--drop" : ""}`}
+        onSubmit={send}
+        data-tour="composer"
+        onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
+        onDragLeave={() => setDropping(false)}
+        onDrop={onDrop}
+      >
+        <input ref={picker} className="sr-only" type="file" multiple accept={DOCUMENT_TYPES} tabIndex={-1} aria-hidden="true" data-testid="chat-files" onChange={(e) => { void attach([...(e.target.files ?? [])]); e.target.value = ""; }} />
+        <button type="button" className="icon-btn composer__attach" title="Attach files (PDF, Word, PowerPoint, Excel, text)" disabled={disabled || files.length + reading >= MAX_CHAT_FILES} onClick={() => picker.current?.click()}>
+          <FontAwesomeIcon icon={faPaperclip} /><span className="sr-only">Attach files</span>
+        </button>
         <label htmlFor="composer-input" className="sr-only">Message to the group</label>
         <textarea
           id="composer-input"
@@ -139,10 +217,11 @@ export function Chat({ space, onSay, onCommand, onAnswer, disabled }: Props) {
           value={draft}
           onChange={(e) => { setDraft(e.target.value); setPicked(0); }}
           onKeyDown={onKey}
+          onPaste={onPaste}
           placeholder={disabled ? "Reconnecting…" : "Message the group"}
           disabled={disabled}
         />
-        <button className="btn btn--primary btn--round" type="submit" aria-label="Send" disabled={disabled || !draft.trim()}><FontAwesomeIcon icon={faPaperPlane} /></button>
+        <button className="btn btn--primary btn--round" type="submit" aria-label="Send" disabled={!ready}><FontAwesomeIcon icon={faPaperPlane} /></button>
       </form>
     </section>
   );

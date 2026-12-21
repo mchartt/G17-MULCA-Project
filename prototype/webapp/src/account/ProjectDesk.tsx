@@ -47,7 +47,7 @@ export function ProjectDesk({ disabled, onEnter, onBack }: Props) {
   function add(list: FileList | File[]) {
     const incoming = [...list];
     const refused = incoming.filter((f) => !accepted(f));
-    setError(refused.length ? `${refused.map((f) => f.name).join(", ")}: only PDF, Word, PowerPoint, text or Markdown.` : null);
+    setError(refused.length ? `${refused.map((f) => f.name).join(", ")}: only PDF, Word, PowerPoint, Excel, CSV, text or Markdown.` : null);
     setFiles((before) => [...before, ...incoming.filter((f) => accepted(f) && !before.some((b) => b.name === f.name && b.size === f.size))].slice(0, MAX_DOCS));
   }
 
@@ -189,7 +189,7 @@ export function ProjectDesk({ disabled, onEnter, onBack }: Props) {
           <button type="button" className="btn btn--soft" onClick={() => picker.current?.click()} disabled={off || full}>
             <FontAwesomeIcon icon={faFileLines} /> {files.length ? "Add a document" : "Choose documents"}
           </button>
-          <p className="muted small">{full ? "The desk is full: remove one to add another." : "PDF, Word, PowerPoint or text, up to 10 MB each. You can also paste them. Read once, not kept."}</p>
+          <p className="muted small">{full ? "The desk is full: remove one to add another." : "PDF, Word, PowerPoint, Excel or text, up to 10 MB each. You can also paste them. Read once, not kept."}</p>
         </div>
         <input ref={picker} className="sr-only" type="file" multiple accept={DOCUMENT_TYPES} tabIndex={-1} aria-hidden="true" onChange={(e) => { if (e.target.files) add(e.target.files); e.target.value = ""; }} />
       </div>

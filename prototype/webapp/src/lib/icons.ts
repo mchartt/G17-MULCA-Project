@@ -35,6 +35,7 @@ export {
   faListOl,
   faLink,
   faLock,
+  faPaperclip,
   faPaperPlane,
   faRightFromBracket,
   faRotate,

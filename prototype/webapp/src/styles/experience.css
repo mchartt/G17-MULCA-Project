@@ -177,6 +177,16 @@
 /* One line as tall as the send button, so the two sit on the same line; it grows up to six lines, then scrolls. */
 .composer textarea { min-height: 2.5rem; max-height: 9.5rem; line-height: 1.4rem; padding: .55rem 0; overflow-y: auto; box-sizing: border-box; }
 
+/* Files attached to the message being written: chips over the box, with what happens to them. */
+.composer__attach { height: 2.5rem; margin-left: -.5rem; flex: none; }
+.composer__attach:hover:not(:disabled) { color: var(--act); }
+.composer--drop { border-color: var(--act); border-style: dashed; }
+.attached { margin: 0 1.5rem .5rem; display: grid; gap: .35rem; font-size: var(--t-xs); }
+.attached__files { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem; }
+.attached__files li { display: flex; align-items: center; gap: .45rem; max-width: 100%; padding-left: .7rem; border: 1px solid var(--line-s); border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-soft); }
+.attached__name { max-width: 16rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.attached__refused { color: var(--er); }
+
 /* The tour: a floating card beside the element it explains. */
 .tour { position: fixed; z-index: 70; padding: 1.1rem 1.2rem 1rem; border-radius: var(--r-card); background: var(--surface); box-shadow: var(--shadow-lift), 0 0 0 1px var(--line-s); display: grid; gap: .45rem; animation: pop 450ms var(--spring) both; transition: top 450ms var(--ease), left 450ms var(--ease); }
 .tour h2 { font-size: var(--t-md); outline: none; }

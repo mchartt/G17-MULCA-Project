@@ -10,7 +10,14 @@ from __future__ import annotations
 from contextlib import asynccontextmanager
 from types import SimpleNamespace
 
+import pytest
+
+from mulca_discord.attachments import AttachmentText
 from mulca_discord.coordinator.bridge import ASK_SLOW, CoordinatorBridge
+from mulca_discord.slack.api import FileRefused, SdkSlackApi, is_slack_file
+from mulca_discord.slack.hub import NO_FILE_ACCESS, SlackHub
+
+from .test_slack import CHIARA, FakeSlack
 
 
 class Channel:
@@ -174,3 +181,129 @@ async def test_slack_thinking_line_becomes_unavailable_if_no_answer_comes():
     await hub.on_message({"type": "message", "channel": "C1", "user": "U1", "text": "Cadence, sono al 30%."})
     await hub.give_up("req-0")
     assert api.posts == [UNAVAILABLE]
+
+
+# ----------------------------------------------------------------------
+# Files shared in a channel (21/12)
+# ----------------------------------------------------------------------
+
+MINUTES = AttachmentText("minutes.pdf", "Budget due 20 November.", 23)
+PHOTO = AttachmentText("photo.png", "", 0, readable=False)
+
+
+async def test_a_file_shared_on_discord_goes_to_cadence_which_may_stay_silent():
+    bridge, asked = make_bridge([{"ok": True, "text": "The budget is due on the 20th."}, {"ok": True, "text": ""}])
+    channel = Channel()
+    assert await bridge.chat(channel, 1, "here are the minutes", files=[MINUTES]) is True
+    args = asked[0][0]
+    assert args["files"][0]["text"] == "Budget due 20 November." and args["unasked"] is True and "maybe" not in args
+    assert channel.sent == ["The budget is due on the 20th."] and channel.typing_used == 1
+    assert await bridge.chat(channel, 1, "", files=[MINUTES]) is True  # not about the project: silence
+    assert len(channel.sent) == 1
+
+
+async def test_a_photo_between_members_is_an_ordinary_message_on_discord():
+    bridge, asked = make_bridge([])
+    assert await bridge.chat(Channel(), 1, "us at the lab", files=[PHOTO]) is False and asked == []
+
+
+class SlackWithFiles(FakeSlack):
+    def __init__(self, refuse=False) -> None:
+        super().__init__()
+        self.refuse, self.downloads = refuse, []
+
+    async def download(self, channel, url) -> bytes:
+        self.downloads.append((channel, url))
+        if self.refuse:
+            raise FileRefused("302")
+        return b"Budget due 20 November."
+
+
+def slack_message(text="", name="minutes.txt", **file):
+    return {"type": "message", "subtype": "file_share", "channel": "C1", "user": CHIARA, "text": text,
+            "files": [{"name": name, "size": 23, "url_private": "https://files.slack.com/f/1", **file}]}
+
+
+def slack_hub(slack, *answers):
+    hub, asked = SlackHub(slack, "ws://unused"), []
+
+    async def ask(channel, user, build):
+        asked.append(build("r1").args)
+        return answers[len(asked) - 1]
+
+    async def run(channel, action):
+        asked.append("chat")
+
+    hub._ask, hub._run = ask, run
+    return hub, asked
+
+
+async def test_a_file_shared_on_slack_is_downloaded_and_goes_to_cadence():
+    slack = SlackWithFiles()
+    hub, asked = slack_hub(slack, {"ok": True, "text": "Read."}, {"ok": True, "text": "Read again."})
+    await hub.on_message(slack_message())
+    assert slack.downloads == [("C1", "https://files.slack.com/f/1")]
+    assert asked[0]["files"][0] == {"name": "minutes.txt", "text": "Budget due 20 November.", "chars": 23, "readable": True}
+    assert [p["text"] for p in slack.posts] == ["Read."]  # no "thinking" line: it could have stayed silent
+    await hub.on_message(slack_message("Cadence, what changes?"))
+    assert asked[1]["question"] == "what changes?" and "unasked" not in asked[1]
+
+
+async def test_without_the_slack_permission_cadence_says_so_once_and_still_answers_words():
+    slack = SlackWithFiles(refuse=True)
+    hub, asked = slack_hub(slack)
+    await hub.on_message(slack_message())
+    await hub.on_message(slack_message("the minutes are here"))
+    assert [p["text"] for p in slack.posts] == [NO_FILE_ACCESS]
+    assert asked == ["chat"]  # the second message's words go on as an ordinary message
+
+
+async def test_slack_pictures_and_files_kept_elsewhere_are_not_downloaded():
+    slack = SlackWithFiles()
+    hub, asked = slack_hub(slack)
+    await hub.on_message(slack_message(name="photo.png"))
+    await hub.on_message(slack_message(name="plan.docx", mode="external", url_private="https://docs.google.com/d/1"))
+    assert slack.downloads == [] and slack.posts == [] and asked == []
+
+
+async def test_the_bot_token_is_only_ever_sent_to_slack():
+    api = SdkSlackApi(SimpleNamespace(token="unused"))
+    for url in ("https://evil.example/f", "http://files.slack.com/f", "https://files.slack.com.evil.example/f", ""):
+        with pytest.raises(FileRefused):
+            await api.download("C1", url)
+    assert is_slack_file("https://files.slack.com/files-pri/T1-F1/minutes.pdf")
+
+
+async def test_a_slack_download_reads_the_file_and_takes_the_sign_in_redirect_as_a_refusal(monkeypatch):
+    from aiohttp import web
+
+    from mulca_discord.slack import api as slack_api
+
+    seen = []
+
+    async def give(request):
+        seen.append(request.headers.get("Authorization"))
+        if request.path == "/signin":
+            raise web.HTTPFound("/page")
+        return web.Response(body=b"x" * (30 if request.path == "/big" else 10))
+
+    app = web.Application()
+    app.router.add_get("/{name}", give)
+    runner = web.AppRunner(app)
+    await runner.setup()
+    site = web.TCPSite(runner, "127.0.0.1", 0)
+    await site.start()
+    base = f"http://127.0.0.1:{runner.addresses[0][1]}"
+    monkeypatch.setattr(slack_api, "is_slack_file", lambda url: True)  # a local stand-in for files.slack.com
+    monkeypatch.setattr(slack_api, "MAX_BYTES", 20)
+    monkeypatch.setenv("NO_PROXY", "127.0.0.1")
+    api = SdkSlackApi(SimpleNamespace(token="unused"))
+    try:
+        assert await api.download("C1", f"{base}/file") == b"x" * 10
+        with pytest.raises(FileRefused):
+            await api.download("C1", f"{base}/signin")
+        with pytest.raises(ValueError):
+            await api.download("C1", f"{base}/big")
+    finally:
+        await runner.cleanup()
+    assert seen == ["Bearer unused"] * 3  # the redirect was not followed

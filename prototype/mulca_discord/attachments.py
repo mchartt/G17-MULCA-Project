@@ -3,8 +3,9 @@ The text of files attached to a message, for MUCA-Server.
 
 Found live (16-17 Oct): Discord turns a paste over 2,000 characters into a
 message.txt attachment, which the bot dropped -- groups pasted their user
-analysis and MULCA never got it. Plain text, Word (.docx), PDF and
-PowerPoint (.pptx, its slides' text) are read; anything else is named, so
+analysis and MULCA never got it. Plain text, Word (.docx), PDF, Excel (.xlsx)
+and PowerPoint (.pptx, its slides' text) are read, tables included (a plan is
+often a table, 21/12); anything else is named, so
 MULCA can say it couldn't read it. A PDF made of scanned images has no text
 to read and is named the same way.
 """
@@ -15,6 +16,8 @@ import io
 import logging
 from dataclasses import dataclass
 
+from .addressing import MAX_QUESTION_CHARS, call
+
 logger = logging.getLogger(__name__)
 
 # Per message, all attachments together: a few pages of notes fit, while
@@ -23,6 +26,10 @@ MAX_CHARS = 20_000
 # Not downloaded at all above this (Discord allows up to 10 MB on free
 # servers; a text-heavy document is far smaller).
 MAX_BYTES = 10 * 1024 * 1024
+
+# A sheet is read up to here: far more than a message keeps, without walking a
+# workbook of a million rows.
+MAX_SHEET_CHARS = 200_000
 
 TEXT_EXTENSIONS = (".txt", ".md", ".csv", ".json", ".log", ".tsv")
 
@@ -50,9 +57,57 @@ def _kind(name: str, content_type: str | None) -> str | None:
     # Found live (group 3, 25 Oct): a group shared its presentation.
     if lower.endswith(".pptx"):
         return "pptx"
+    if lower.endswith(".xlsx"):
+        return "xlsx"
     if lower.endswith(TEXT_EXTENSIONS) or (content_type or "").startswith("text/"):
         return "text"
     return None
+
+
+def _row(cells) -> str:
+    """One table row as text, "Survey | Ada | 2026-11-20"; "" when it is empty."""
+    words = [" ".join(str(cell).split()) if cell is not None else "" for cell in cells]
+    return " | ".join(words) if any(words) else ""
+
+
+def _docx_text(data: bytes) -> str:
+    """Paragraphs and tables, in the order of the page."""
+    import docx  # python-docx
+    from docx.table import Table
+
+    lines = []
+    for block in docx.Document(io.BytesIO(data)).iter_inner_content():
+        if isinstance(block, Table):
+            lines += [line for row in block.rows if (line := _row(cell.text for cell in row.cells))]
+        else:
+            lines.append(block.text)
+    return "\n".join(lines)
+
+
+def _xlsx_text(data: bytes) -> str:
+    """Every sheet with its name, one line per row; a formula is its last saved result."""
+    import openpyxl
+
+    lines, size = [], 0
+    book = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    try:
+        for sheet in book.worksheets:
+            titled = False
+            for cells in sheet.iter_rows(values_only=True):
+                # A date cell comes with a midnight nobody wrote.
+                line = _row(str(c).removesuffix(" 00:00:00") if c is not None else None for c in cells)
+                if not line:
+                    continue
+                if not titled:
+                    lines.append(f"Sheet {sheet.title}:")
+                    titled = True
+                lines.append(line)
+                size += len(line)
+                if size > MAX_SHEET_CHARS:
+                    return "\n".join(lines)
+    finally:
+        book.close()
+    return "\n".join(lines)
 
 
 def extract_text(name: str, data: bytes, content_type: str | None = None) -> str | None:
@@ -63,10 +118,9 @@ def extract_text(name: str, data: bytes, content_type: str | None = None) -> str
         if kind == "text":
             return data.decode("utf-8", errors="replace")
         if kind == "docx":
-            import docx  # python-docx
-
-            document = docx.Document(io.BytesIO(data))
-            return "\n".join(paragraph.text for paragraph in document.paragraphs)
+            return _docx_text(data)
+        if kind == "xlsx":
+            return _xlsx_text(data)
         if kind == "pdf":
             import pypdf
 
@@ -82,6 +136,9 @@ def extract_text(name: str, data: bytes, content_type: str | None = None) -> str
                     for shape in slide.shapes
                     if shape.has_text_frame and shape.text_frame.text.strip()
                 ]
+                for shape in slide.shapes:
+                    if shape.has_table:
+                        texts += [line for row in shape.table.rows if (line := _row(c.text for c in row.cells))]
                 notes = (
                     slide.notes_slide.notes_text_frame.text.strip()
                     if slide.has_notes_slide and slide.notes_slide.notes_text_frame
@@ -128,3 +185,29 @@ async def read_attachments(attachments) -> list[AttachmentText]:
         room -= len(kept)
         results.append(AttachmentText(name=name, text=kept, chars=len(text)))
     return results
+
+
+def files_for_cadence(text: str, files: list[AttachmentText], *, tagged: bool = False) -> dict | None:
+    """
+    A message with files, as the arguments of Cadence's "ask": the one rule of
+    the web, Discord and Slack. Cadence reads every file it can: the members
+    share them in the project's own channel. When they did not call Cadence,
+    `unasked` lets it stay silent on a file that is not about the project.
+    None = not for Cadence (a photo between members): an ordinary message.
+    """
+    called = call(text)
+    asked = bool(called) or tagged
+    if not files or not (asked or any(f.readable for f in files)):
+        return None
+    question = called[0] if called and called[1] else text.strip()
+    return {
+        "question": question[:MAX_QUESTION_CHARS],
+        "said": with_file_names(text, files),
+        "files": [{"name": f.name, "text": f.text, "chars": f.chars, "readable": f.readable} for f in files],
+        **({} if asked else {"unasked": True}),
+    }
+
+
+def with_file_names(text: str, files: list[AttachmentText]) -> str:
+    """The message as the chat shows and remembers it: its words, then one line per file."""
+    return "\n".join([text.strip(), *(f"\N{PAPERCLIP} {' '.join(f.name.split())}" for f in files)]).strip()

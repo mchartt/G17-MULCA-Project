@@ -113,6 +113,16 @@ def scripted(name: str, user: str) -> dict:
             return {"answer": "", "task_ids": [], "milestone_ids": [], "decision_ids": [], "documents": []}
         question = user.split("<question>")[1].split("</question>")[0].strip()
         return {"answer": f"SCRIPTED answer to: {question}", "task_ids": [], "milestone_ids": [], "decision_ids": [], "documents": []}
+    if name == "files_answer":
+        # Files shared in the chat, SCRIPTED: every line "To do: X" of the files is a new task.
+        attached = user.split("<attached>")[1].split("</attached>")[0]
+        items = [{"title": t.strip(), "owner_id": None, "due_date": None} for t in re.findall(r"^To do: (.+)$", attached, re.MULTILINE)]
+        none = {"kind": "none", "task_id": None, "title": "", "owner_id": None, "due_date": None, "items": []}
+        return {
+            "answer": f"SCRIPTED reading: {len(items)} new tasks, on the card.", "task_ids": [], "milestone_ids": [],
+            "decision_ids": [], "documents": [], "action": {**none, "kind": "plan", "items": items} if items else none,
+            "more_actions": [], "file": {"relevant": True, "assignment": False},
+        }
     if name == "likely_dependencies":
         # Dependency suggestion, SCRIPTED: a new task named "Test ..." waits on the first other open task.
         new = re.findall(r"task_id (\w+): (.*?) \|", user.split("<new>")[1].split("</new>")[0])

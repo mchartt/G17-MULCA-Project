@@ -12,10 +12,23 @@ from __future__ import annotations
 
 import time
 from typing import Any, Protocol
+from urllib.parse import urlsplit
 
+from ..attachments import MAX_BYTES
 from ..names import unique_in_channel
 
+DOWNLOAD_SECONDS = 30
 ROSTER_SECONDS = 300  # how long a channel's member list is reused
+
+
+class FileRefused(Exception):
+    """Slack did not give the file to the bot (most likely the app has no files:read scope)."""
+
+
+def is_slack_file(url: str) -> bool:
+    """The bot's token is sent with the request: only ever to Slack itself, over https."""
+    parts = urlsplit(url)
+    return parts.scheme == "https" and (parts.hostname or "").endswith(".slack.com")
 
 
 class SlackApi(Protocol):
@@ -39,6 +52,10 @@ class SlackApi(Protocol):
 
     async def channels(self) -> list[str]:
         """The channels the bot is a member of (public and private), by id."""
+        ...
+
+    async def download(self, channel: str, url: str) -> bytes:
+        """A file shared in the channel (its url_private). Raises FileRefused if Slack does not give it."""
         ...
 
 
@@ -77,6 +94,29 @@ class SdkSlackApi:
 
     async def ephemeral(self, channel: str, user: str, text: str) -> None:
         await self._client.chat_postEphemeral(channel=channel, user=user, text=text)
+
+    async def download(self, channel: str, url: str) -> bytes:
+        """
+        The bytes of a file. Without the files:read scope Slack does not say
+        no: it redirects to its sign-in page, so a redirect is a refusal.
+        """
+        import aiohttp
+
+        if not is_slack_file(url):
+            raise FileRefused("not a file kept by Slack")
+        timeout = aiohttp.ClientTimeout(total=DOWNLOAD_SECONDS)
+        # trust_env: the same proxy settings as every other call.
+        async with aiohttp.ClientSession(timeout=timeout, trust_env=True) as session:
+            headers = {"Authorization": f"Bearer {self._client.token}"}
+            async with session.get(url, headers=headers, allow_redirects=False) as response:
+                if response.status != 200:
+                    raise FileRefused(f"Slack answered {response.status}")
+                data = await response.content.read(MAX_BYTES + 1)
+                while len(data) <= MAX_BYTES and (more := await response.content.read(MAX_BYTES + 1 - len(data))):
+                    data += more
+        if len(data) > MAX_BYTES:
+            raise ValueError("the file is larger than what is read")
+        return data
 
     async def roster(self, channel: str) -> dict[str, str]:
         cached = self._rosters.get(channel)

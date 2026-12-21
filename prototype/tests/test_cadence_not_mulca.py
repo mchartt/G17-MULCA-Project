@@ -6,7 +6,6 @@ from datetime import datetime, timezone
 from types import SimpleNamespace
 
 from discord import app_commands
-
 from mulca_discord import messages
 from mulca_discord.commands import install_commands
 from mulca_discord.coordinator.bridge import NOT_LINKED

@@ -12,7 +12,7 @@ the repository root:
     python scripts/live_cs5_cs3_cs2_corpus.py selftest      # no model: checks the cases and the checker only
 
 Azure: AZURE_OPENAI_ENDPOINT and AZURE_OPENAI_API_KEY from the environment
-(or a .env passed with --env). Model: MUCA_COORDINATOR_MODEL (default gpt-6.1-sol).
+(or a .env passed with --env). Model: MUCA_COORDINATOR_MODEL (default gpt-6.2-sol).
 
 What a run prints per strategy and split: positives detected, positives fully
 right (right task, right owner rule, options only from the chat), false cards
@@ -297,7 +297,7 @@ async def writer_level(env: dict, which: str, split: str, only: str, repeats: in
 
     profiles = [MemberProfile(member_id=k, display_name=MEMBERS[k], skills=v) for k, v in PROFILES.items()]
     usage = Usage()
-    model = env.get("MUCA_COORDINATOR_MODEL", "gpt-6.1-sol")
+    model = env.get("MUCA_COORDINATOR_MODEL", "gpt-6.2-sol")
     proactive = ProactiveWriter(ProposalWriter(build_openai_client(env), model=model, record_cost=usage))
     wanted = set(SHORT.values()) if which == "all" else {SHORT[which]}
     cases = [c for c in CASES if c.strategy in wanted and (split == "all" or c.split == split) and only.lower() in c.name.lower()]

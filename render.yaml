@@ -43,15 +43,14 @@ services:
       - key: MUCA_COORDINATOR_CHECKIN_HOURS
         value: "24"
       - key: MUCA_COORDINATOR_MODEL
-        value: gpt-6.1-sol
+        value: gpt-6.2-sol
       - key: MUCA_SUMMARY_MODEL
         value: gpt-6-luna
       - key: MUCA_DAILY_SUMMARY_MODEL
         value: gpt-6-luna
       # Voice (/coordinator voice): the Azure deployment that transcribes speech,
-      # e.g. gpt-4o-transcribe or gpt-4o-mini-transcribe. Set it in the Render
-      # dashboard to the deployment that exists on the Azure resource; without
-      # it the server asks for gpt-4o-transcribe, which was not deployed.
+      # when its name is not gpt-4o-transcribe. That one is the server's default
+      # and exists on the Azure resource since 21 Dec 2026: nothing to set.
       # - key: MUCA_TRANSCRIPTION_MODEL
       # The Vercel site that may call the API (production address).
       - key: MULCA_WEB_ALLOWED_ORIGINS

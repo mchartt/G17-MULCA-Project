@@ -97,6 +97,6 @@ test("first steps, team, language and an edited goal", async ({ browser }) => {
   }
   await askCadence(ada, "Find owners");
   await ada.getByRole("dialog", { name: "Find owners" }).getByRole("button", { name: "Ask Cadence to propose owners" }).click();
-  await ada.locator(".card", { hasText: "Plan: who does what" }).getByRole("button", { name: "Confirm" }).click();
+  await ada.locator(".card", { hasText: "Piano: chi fa cosa" }).getByRole("button", { name: "Conferma" }).click();
   if (SHOTS) await ada.screenshot({ path: `${SHOTS}/4-all-done.png` });
 });

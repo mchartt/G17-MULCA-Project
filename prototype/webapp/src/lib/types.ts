@@ -7,6 +7,8 @@ export type Group = { id: number; name: string; inviteCode: string };
 export type ChatMessage = {
   id: number;
   author: Person | null; // null = written by the coordinator
+  /** Photos of this message by file name, only as it arrives: they are not kept. */
+  previews?: Record<string, string>;
   channel: "web" | "discord" | "discord_voice" | "slack" | "calendar";
   text: string;
   ts: number;

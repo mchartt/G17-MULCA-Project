@@ -27,7 +27,9 @@ test("a file attached in the chat becomes a document and a card to confirm", asy
   await page.getByLabel("Message to the group").fill("Here are the minutes");
   await page.keyboard.press("Enter");
   const chat = page.locator(".chat");
-  await expect(chat).toContainText("📎 minutes.txt");
+  const shared = chat.getByRole("list", { name: "Files", exact: true });
+  await expect(shared.first()).toContainText("minutes.txt");
+  await expect(shared.first()).toContainText("In the project's documents");
   await expect(chat).toContainText("“minutes.txt” is now in the project's documents.");
   await expect(page.getByRole("list", { name: "Attached files" })).toHaveCount(0);
   await expect(chat.locator(".card")).toContainText("Book the room");

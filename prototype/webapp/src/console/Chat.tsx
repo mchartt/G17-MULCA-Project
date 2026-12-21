@@ -1,10 +1,11 @@
 import { parseAgentText, type Inline, type WebSource } from "../lib/agentText";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { CHAT_TYPES, MAX_CHAT_FILES, type ReadFile } from "../lib/documents";
-import { faCompass, faFileLines, faPaperclip, faPaperPlane, faXmark } from "../lib/icons";
+import { CHAT_TYPES, MAX_CHAT_FILES, splitFiles, type ReadFile } from "../lib/documents";
+import { faCompass, faPaperclip, faPaperPlane } from "../lib/icons";
 import type { Answer, Click, Person } from "../lib/types";
 import { mentionParts, parseSlash, suggest } from "../lib/slash";
+import { FileTile, SharedFiles } from "./Files";
 import { finishedLongAgo } from "./plan";
 import { ProposalCard } from "./ProposalCard";
 import { useNow } from "./useNow";
@@ -30,8 +31,10 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
   const input = useRef<HTMLTextAreaElement>(null);
   // Files attached to the message being written: Cadence reads them against the plan.
   const picker = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<ReadFile[]>([]);
-  const [reading, setReading] = useState(0);
+  const [tray, setTray] = useState<{ id: number; name: string; size: number; read?: ReadFile }[]>([]);
+  const nextTile = useRef(0);
+  const files = tray.flatMap((t) => (t.read ? [t.read] : []));
+  const reading = tray.length - files.length;
   const [refused, setRefused] = useState("");
   const [dropping, setDropping] = useState(false);
   // Commands after "/", Cadence and the teammates after "@", offered while typing.
@@ -68,26 +71,25 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
     else if (parseSlash(draft)) onCommand(draft);
     else onSay(draft);
     setDraft("");
-    setFiles([]);
+    setTray([]);
     setRefused("");
   }
 
   async function attach(chosen: File[]) {
     if (!chosen.length || disabled) return;
     setRefused("");
-    const room = Math.max(0, MAX_CHAT_FILES - files.length - reading);
+    const room = Math.max(0, MAX_CHAT_FILES - tray.length);
     if (chosen.length > room) setRefused(`Up to ${MAX_CHAT_FILES} files in one message.`);
-    const taken = chosen.slice(0, room);
-    setReading((n) => n + taken.length);
+    const taken = chosen.slice(0, room).map((file) => ({ file, id: nextTile.current++ }));
+    setTray((now) => [...now, ...taken.map(({ file, id }) => ({ id, name: file.name, size: file.size }))]);
     await Promise.all(
-      taken.map(async (file) => {
+      taken.map(async ({ file, id }) => {
         try {
           const read = await onRead(file);
-          setFiles((now) => [...now, read]);
+          setTray((now) => now.map((t) => (t.id === id ? { ...t, read } : t)));
         } catch (error) {
           setRefused(`${file.name}: ${error instanceof Error ? error.message : "the file could not be read."}`);
-        } finally {
-          setReading((n) => n - 1);
+          setTray((now) => now.filter((t) => t.id !== id));
         }
       }),
     );
@@ -137,7 +139,20 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
   }
 
   return (
-    <section className="chat" aria-label="Group chat" data-tour="chat">
+    <section
+      className="chat"
+      aria-label="Group chat"
+      data-tour="chat"
+      onDragOver={(e) => { if (!disabled && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false); }}
+      onDrop={onDrop}
+    >
+      {dropping && (
+        <div className="dropzone" aria-hidden="true">
+          <p><FontAwesomeIcon icon={faPaperclip} /> Drop to attach</p>
+          <span>PDF, Word, PowerPoint, Excel, text or images, up to {MAX_CHAT_FILES}</span>
+        </div>
+      )}
       <div className="chat__log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages" tabIndex={0}>
         {space.timeline.length === 0 && (
           <div className="chat__empty">
@@ -160,7 +175,7 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
               />
             )
           ) : (
-            <Message key={item.message.id} space={space} author={item.message.author} text={item.message.text} channel={item.message.channel} mine={item.message.author?.id === space.me?.id} />
+            <Message key={item.message.id} space={space} author={item.message.author} text={item.message.text} channel={item.message.channel} previews={item.message.previews} mine={item.message.author?.id === space.me?.id} />
           ),
         )}
         <div ref={end} />
@@ -179,35 +194,25 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
           ))}
         </ul>
       )}
-      {(files.length > 0 || reading > 0 || refused) && (
-        <div className="attached">
-          {files.length > 0 && (
-            <ul className="attached__files" aria-label="Attached files">
-              {files.map((file, n) => (
-                <li key={`${n}-${file.name}`}>
-                  {file.pictures?.length ? <img src={file.pictures[0]} alt="" /> : <FontAwesomeIcon icon={faFileLines} />}
-                  <span className="attached__name" title={file.name}>{file.name}</span>
-                  {file.truncated && <span className="muted">first part only</span>}
-                  <button type="button" className="icon-btn" aria-label={`Remove ${file.name}`} onClick={() => setFiles(files.filter((_, i) => i !== n))}><FontAwesomeIcon icon={faXmark} /></button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className={refused ? "attached__refused" : "muted"} role="status">
-            {refused || (reading > 0 ? "Reading the file…" : "Cadence will read it, keep what it says in the project's documents and propose changes as cards.")}
-          </p>
-        </div>
-      )}
       <form
-        className={`composer${dropping ? " composer--drop" : ""}`}
+        className="composer"
         onSubmit={send}
         data-tour="composer"
-        onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
-        onDragLeave={() => setDropping(false)}
-        onDrop={onDrop}
       >
+        {(tray.length > 0 || refused) && (
+          <div className="tray">
+            {tray.length > 0 && (
+              <ul className="tray__files" aria-label="Attached files">
+                {tray.map((t) => <FileTile key={t.id} name={t.name} size={t.size} read={t.read} onRemove={() => setTray(tray.filter((o) => o.id !== t.id))} />)}
+              </ul>
+            )}
+            <p className={refused ? "tray__refused" : "tray__note"} role="status">
+              {refused || (reading > 0 ? "Reading the file…" : "Cadence reads it when you send it, and keeps only its text.")}
+            </p>
+          </div>
+        )}
         <input ref={picker} className="sr-only" type="file" multiple accept={CHAT_TYPES} tabIndex={-1} aria-hidden="true" data-testid="chat-files" onChange={(e) => { void attach([...(e.target.files ?? [])]); e.target.value = ""; }} />
-        <button type="button" className="icon-btn composer__attach" title="Attach files (PDF, Word, PowerPoint, Excel, text, images)" disabled={disabled || files.length + reading >= MAX_CHAT_FILES} onClick={() => picker.current?.click()}>
+        <button type="button" className="icon-btn composer__attach" title="Attach files (PDF, Word, PowerPoint, Excel, text, images)" disabled={disabled || tray.length >= MAX_CHAT_FILES} onClick={() => picker.current?.click()}>
           <FontAwesomeIcon icon={faPaperclip} /><span className="sr-only">Attach files</span>
         </button>
         <label htmlFor="composer-input" className="sr-only">Message to the group</label>
@@ -243,7 +248,7 @@ export function Thinking({ name, searching = false }: { name: string; searching?
 }
 
 /** One chat bubble; also used by the preview screens (src/preview/). */
-export function Message({ space, author, text, channel, mine }: { space: Space; author: Person | null; text: string; channel: string; mine: boolean }) {
+export function Message({ space, author, text, channel, previews, mine }: { space: Space; author: Person | null; text: string; channel: string; previews?: Record<string, string>; mine: boolean }) {
   if (!author) {
     return (
       <div className="msg msg--agent">
@@ -255,6 +260,7 @@ export function Message({ space, author, text, channel, mine }: { space: Space; 
       </div>
     );
   }
+  const { words, files } = splitFiles(text);
   return (
     <div className={`msg${mine ? " msg--mine" : ""}`}>
       <span className="avatar" style={{ background: dotFor(author.id, space.members) }} aria-hidden="true">{initials(author.name)}</span>
@@ -263,7 +269,8 @@ export function Message({ space, author, text, channel, mine }: { space: Space; 
           {mine ? "You" : author.name}
           {channel !== "web" && <span className="tag">{CHANNEL_NAMES[channel] ?? channel}</span>}
         </p>
-        <p className="msg__text">{withMentions(text, space.members.map((m) => m.name))}</p>
+        {(words || !files.length) && <p className="msg__text">{withMentions(words, space.members.map((m) => m.name))}</p>}
+        {files.length > 0 && <SharedFiles names={files} previews={previews} kept={(space.state?.documents ?? []).map((d) => d.name)} />}
       </div>
     </div>
   );

@@ -35,7 +35,7 @@ from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMess
 
 from ..addressing import MAX_QUESTION_CHARS as MAX_ADDRESSED_CHARS
 from ..addressing import FollowUps, addressed, call
-from ..attachments import AttachmentText, files_for_cadence
+from ..attachments import AttachmentText, files_for_cadence, is_picture
 from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
 from ..sessions import Scope, ScopeSession, SessionRegistry
@@ -342,7 +342,10 @@ class WebHub:
             # Cadence reads the files against the plan, and always answers: here they are
             # attached for it. The chat keeps the message and the files' names.
             stored = self.store.add_message(member.group_id, member.id, shared["said"])
-            await self.broadcast(member.group_id, {"type": "message", "message": self.message_json(stored)})
+            # A photo is shown to who is in the chat now; it is not kept, so later only its name is.
+            previews = {" ".join(f.name.split()): f.pictures[0] for f in files if f.pictures and is_picture(f.name)}
+            shown = {**self.message_json(stored), **({"previews": previews} if previews else {})}
+            await self.broadcast(member.group_id, {"type": "message", "message": shown})
             self._answer_later(member, shared["question"], args=shared)
             return
         if not text:

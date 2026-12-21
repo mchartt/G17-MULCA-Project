@@ -145,7 +145,7 @@ test("an attached file can be removed, and one that cannot be read says why and 
 test("a message carries at most three files, dropped on the box too", async () => {
   const { box } = open();
   const files = ["a", "b", "c", "d"].map((n) => new File(["x"], `${n}.txt`));
-  fireEvent.drop(box.closest("form")!, { dataTransfer: { files, types: ["Files"] } });
+  fireEvent.drop(box.closest("section")!, { dataTransfer: { files, types: ["Files"] } });
   expect(await screen.findByText("Up to 3 files in one message.")).toBeVisible();
   expect(screen.getAllByRole("button", { name: /^Remove/ })).toHaveLength(3);
   expect(screen.getByRole("button", { name: "Attach files" })).toBeDisabled();
@@ -159,4 +159,18 @@ test("a photo shows as a small picture on its chip and goes with the message", a
   expect(chips.querySelector("img")).toHaveAttribute("src", photo.pictures[0]);
   await userEvent.click(screen.getByRole("button", { name: "Send" }));
   expect(onSay).toHaveBeenCalledWith("", [photo]);
+});
+
+test("files in a message are cards, a photo opens large, and its names are not shown as text", () => {
+  const message = {
+    id: 1, author: { id: 2, name: "Bruno" }, channel: "web" as const, ts: 1,
+    text: "Here they are\n📎 Minutes of the meeting.docx\n📎 board.png", previews: { "board.png": "data:image/jpeg;base64,/9j/AAAA" },
+  };
+  const documents = [{ document_id: "d", name: "Minutes of the meeting.docx" }];
+  open({ ...emptySpace, state: { documents }, timeline: [{ kind: "message", message }] } as unknown as Space);
+  const files = screen.getByRole("list", { name: "Files" });
+  expect(files).toHaveTextContent("Minutes of the meeting.docx");
+  expect(files).toHaveTextContent("In the project's documents");
+  expect(screen.getByRole("button", { name: "Open board.png" })).toBeVisible();
+  expect(screen.getByRole("log")).not.toHaveTextContent("📎");
 });

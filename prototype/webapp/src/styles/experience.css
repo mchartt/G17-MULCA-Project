@@ -433,3 +433,20 @@
 .linked__name svg { color: var(--ok); }
 .linked__row .btn { margin-left: auto; }
 @media (max-width: 30rem) { .linked__platform { min-width: 0; } .linked__name { display: none; } }
+
+/* When a message was sent: the time beside the name, the day once above its first message. */
+.msg__time { margin-left: auto; padding-left: .75rem; font-size: var(--t-cap); font-weight: 400; color: var(--ink2); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.chat__day { align-self: center; margin: 0; padding: .2rem .75rem; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--line-s); font-size: var(--t-cap); font-weight: 500; color: var(--ink2); }
+
+/* The Discord and Slack channels already linked: in the room block and in the Connect dialog. */
+.room__linked { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: var(--t-xs); }
+.room__linked li { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.room__channel { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.room__on { margin-left: auto; flex: none; color: var(--ok); font-weight: 500; }
+.connect__on { color: var(--ok); }
+.connect__another { margin: 0; font-size: var(--t-base); font-weight: 600; }
+.linked-now { display: grid; gap: .35rem; padding: .8rem 1rem; border-radius: var(--r-field); background: var(--ok-bg); border: 1px solid var(--ok-ln); }
+.linked-now ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .2rem; overflow-wrap: anywhere; }
+.linked-now p { margin: 0; }
+.linked-now__title { font-weight: 600; } /* the text stays dark: green on green is under 4.5:1 */
+.linked-now__title svg { color: var(--ok); }

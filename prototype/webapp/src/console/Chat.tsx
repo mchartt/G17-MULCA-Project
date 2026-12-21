@@ -1,9 +1,10 @@
 import { parseAgentText, type Inline } from "../lib/agentText";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
 import { CHAT_TYPES, MAX_CHAT_FILES, type ReadFile } from "../lib/documents";
 import { faCompass, faFileLines, faPaperclip, faPaperPlane, faXmark } from "../lib/icons";
 import type { Answer, Click, Person } from "../lib/types";
+import { clock, dayKey, dayLabel, fullDate } from "../lib/when";
 import { mentionParts, parseSlash, suggest } from "../lib/slash";
 import { finishedLongAgo } from "./plan";
 import { ProposalCard } from "./ProposalCard";
@@ -47,6 +48,7 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
     const id = p.payload?.task_id;
     return typeof id === "string" && finished.has(id);
   };
+  const shown = space.timeline.filter((t) => t.kind === "message" || (space.proposals[t.id] && !aboutOldDoneTask(space.proposals[t.id])));
   const ready = !disabled && !reading && (draft.trim() !== "" || files.length > 0);
   // The box is one line and grows with what is typed (up to its max-height in the CSS).
   useLayoutEffect(() => {
@@ -146,22 +148,26 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
             <p className="muted small">To ask Cadence directly, start with <code>@coordinator</code>. Type <code>/</code> to see the commands.</p>
           </div>
         )}
-        {space.timeline.map((item) =>
-          item.kind === "proposal" ? (
-            space.proposals[item.id] && !aboutOldDoneTask(space.proposals[item.id]) && (
-              <ProposalCard
-                key={`p-${item.id}`}
-                proposal={space.proposals[item.id]}
-                agentName={space.agentName}
-                language={space.state?.language ?? ""}
-                memberName={(id) => nameOf(id, space) ?? "a member"}
-                onAnswer={(click) => onAnswer(item.id, click)}
-              />
-            )
+        {shown.map((item, n) => {
+          const row = item.kind === "proposal" ? (
+            <ProposalCard
+              proposal={space.proposals[item.id]}
+              agentName={space.agentName}
+              language={space.state?.language ?? ""}
+              memberName={(id) => nameOf(id, space) ?? "a member"}
+              onAnswer={(click) => onAnswer(item.id, click)}
+            />
           ) : (
-            <Message key={item.message.id} space={space} author={item.message.author} text={item.message.text} channel={item.message.channel} mine={item.message.author?.id === space.me?.id} />
-          ),
-        )}
+            <Message space={space} author={item.message.author} text={item.message.text} channel={item.message.channel} ts={item.message.ts} mine={item.message.author?.id === space.me?.id} />
+          );
+          const day = startsDay(shown, n);
+          return (
+            <Fragment key={item.kind === "proposal" ? `p-${item.id}` : item.message.id}>
+              {day !== null && <p className="chat__day"><time dateTime={dayKey(day)}>{dayLabel(day, now)}</time></p>}
+              {row}
+            </Fragment>
+          );
+        })}
         <div ref={end} />
       </div>
       {/* Outside the log: announced once as a status, not again as a new log line. */}
@@ -241,14 +247,31 @@ export function Thinking({ name }: { name: string }) {
   );
 }
 
+/** When this message is the first of its day, its time (the date goes above it); else null. */
+function startsDay(timeline: Space["timeline"], n: number): number | null {
+  const at = (item: Space["timeline"][number]) => (item.kind === "message" ? item.message.ts : item.ts);
+  const ts = at(timeline[n]!);
+  if (!ts) return null; // a card that has just arrived: today, under what was said today
+  for (let i = n - 1; i >= 0; i--) {
+    const before = at(timeline[i]!);
+    if (before) return dayKey(before) === dayKey(ts) ? null : ts;
+  }
+  return ts;
+}
+
+/** The time a message was sent; the whole date on hover. */
+function Sent({ ts }: { ts?: number }) {
+  return ts ? <time className="msg__time" dateTime={new Date(ts * 1000).toISOString()} title={fullDate(ts)}>{clock(ts)}</time> : null;
+}
+
 /** One chat bubble; also used by the preview screens (src/preview/). */
-export function Message({ space, author, text, channel, mine }: { space: Space; author: Person | null; text: string; channel: string; mine: boolean }) {
+export function Message({ space, author, text, channel, mine, ts }: { space: Space; author: Person | null; text: string; channel: string; mine: boolean; ts?: number }) {
   if (!author) {
     return (
       <div className="msg msg--agent">
         <span className="avatar avatar--agent" aria-hidden="true"><FontAwesomeIcon icon={faCompass} /></span>
         <div className="bubble">
-          <p className="msg__who"><span className="msg__agent-label">{space.agentName}</span><span className="tag">Coordinator</span></p>
+          <p className="msg__who"><span className="msg__agent-label">{space.agentName}</span><span className="tag">Coordinator</span><Sent ts={ts} /></p>
           {text ? <AgentReply text={text} /> : <p className="msg__text">…</p>}
         </div>
       </div>
@@ -261,6 +284,7 @@ export function Message({ space, author, text, channel, mine }: { space: Space; 
         <p className="msg__who">
           {mine ? "You" : author.name}
           {channel !== "web" && <span className="tag">{CHANNEL_NAMES[channel] ?? channel}</span>}
+          <Sent ts={ts} />
         </p>
         <p className="msg__text">{withMentions(text, space.members.map((m) => m.name))}</p>
       </div>

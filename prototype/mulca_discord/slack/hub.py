@@ -36,6 +36,7 @@ from ..invites import invite_in
 from ..coordinator.card_content import why_text
 from ..coordinator.cards import split_action
 from ..coordinator.mirror_look import author_name, avatar_url
+from ..coordinator.place import place_command
 from ..coordinator.texts import catchup_text, mirror_text
 from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
@@ -335,6 +336,8 @@ class SlackHub:
             command, args = parse(text)
         except Usage as usage:
             return str(usage)
+        if command == "link":  # the web app lists the channel by its name
+            args = {**args, **await self._place(channel)}
         answer = await self._ask(channel, user, lambda request_id: CoordinatorCommandMessage(
             event="coordinator_command",
             command=command,
@@ -485,7 +488,8 @@ class SlackHub:
         open *now* (LiveGroups). Without this, after a restart a Slack channel
         heard nothing until someone wrote in it: a card fired on Discord or on
         the web was confirmed there and never showed on Slack. Opening the
-        session sends only the roster: no message, no model call of ours.
+        session sends only the roster (no message, no model call of ours) and
+        the channel's name, which the web app shows among the linked channels.
         Returns the channels opened; one that fails is logged and skipped.
         """
         try:
@@ -496,16 +500,27 @@ class SlackHub:
         opened = []
         for channel in channels:
             try:
-                roster = await self._api.roster(channel)
+                members = _participants(await self._api.roster(channel))
+                place = await self._place(channel)
 
-                async def action(client, roster=roster) -> None:
-                    await client.send_participants(_participants(roster), modality="text")
+                async def action(client, members=members, place=place) -> None:
+                    await client.send_participants(members, modality="text")
+                    if members and place:  # a command needs a member to come from
+                        await client.send_coordinator(place_command("slack", next(iter(members)), place))
 
                 await self._run(channel, action)
                 opened.append(channel)
             except Exception:
                 logger.exception("Could not open the session of Slack channel %s", channel)
         return opened
+
+    async def _place(self, channel: str) -> dict[str, str]:
+        """The channel's and the workspace's names; {} if Slack does not say (only the web's list needs them)."""
+        try:
+            return await self._api.place(channel)
+        except Exception:
+            logger.info("Slack channel %s: its name could not be read", channel, exc_info=True)
+            return {}
 
     async def close(self) -> None:
         await self.registry.close_all()

@@ -42,6 +42,7 @@ from ..sessions import Scope, SessionRegistry
 from .cards import CardButton, card_view, proposal_embed, why_text
 from .easy_start import GUILD_WELCOME, VOICE_OFFER, VoiceOffer, greeting_channel, voice_channels
 from .mirror_look import OWN_WEBHOOK_IDS, WEBHOOK_NAME, author_name, avatar_url
+from .place import discord_place, place_command
 from .texts import mirror_text
 
 if TYPE_CHECKING:
@@ -114,6 +115,8 @@ class CoordinatorBridge:
         args: dict[str, Any] | None = None,
     ) -> dict | None:
         """Run one coordinator command for the interaction's channel; the answer, or None."""
+        if command == "link":  # the web app lists the channel by its name
+            args = {**(args or {}), **discord_place(getattr(interaction, "channel", None))}
         request_id = uuid.uuid4().hex
         return await self._send(
             interaction,
@@ -430,8 +433,10 @@ class CoordinatorBridge:
         open *now* (LiveGroups): without this, after a restart a Discord
         channel heard nothing until someone wrote in it, so a card made on
         the web or on Slack never showed here. Only the roster is sent: no
-        message, no model call of ours. A paused bot opens nothing. Returns
-        how many sessions were opened; a channel that fails is logged and skipped.
+        message, no model call of ours; and the channel's name (command "place"),
+        which the web app shows among the linked channels. A paused bot opens
+        nothing. Returns how many sessions were opened; a channel that fails
+        is logged and skipped.
         """
         if getattr(bot, "paused", False):
             return 0
@@ -442,8 +447,11 @@ class CoordinatorBridge:
             if channel is None:
                 continue
 
-            async def action(client, link=link) -> None:
-                await client.send_participants(bot.roster_text(link), modality="text")
+            async def action(client, link=link, place=discord_place(channel)) -> None:
+                roster = bot.roster_text(link)
+                await client.send_participants(roster, modality="text")
+                if roster and place:  # a command needs a member to come from
+                    await client.send_coordinator(place_command("discord", next(iter(roster)), place))
 
             try:
                 await bot.registry.run(scope_for(bot, link), action, reply_channel=channel, retry_once=False)

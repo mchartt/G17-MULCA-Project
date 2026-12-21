@@ -16,6 +16,8 @@ Discord sessions open when the bot starts (warm_up), not at the first message.
 
 from __future__ import annotations
 
+from types import SimpleNamespace
+
 import httpx
 
 from mulca_discord.coordinator.texts import day
@@ -192,3 +194,43 @@ def test_dates_read_as_people_write_them():
     assert day("2026-11-28", today=datetime(2026, 11, 27)) == "28 Nov"
     assert day("2027-01-05", today=datetime(2026, 11, 27)) == "5 Jan 2027"
     assert day("next week") == "next week" and day(None) == ""
+
+
+async def test_the_web_lists_the_linked_channels_with_the_names_their_bots_know(web, coordinator_server):  # noqa: F811
+    """coordinator/place.py: said with the link, and again when the bot starts."""
+
+    def channels(*names):
+        return lambda e: e["type"] == "state" and [
+            (c["channel"], c["name"], c["server"]) for c in e["state"]["channels"]
+        ] == list(names)
+
+    class NamedSlack(FakeSlack):
+        async def place(self, channel):
+            return {"name": "#project", "server": "AUI"}
+
+    _, http, ws_url = web
+    async with httpx.AsyncClient(base_url=http) as api:
+        ada = (await api.post("/api/groups", json={"groupName": "Team 17", "displayName": "Ada"})).json()
+    tab = await Tab.open(ws_url, ada["token"])
+    bridge, bot, link, channel = discord_side(coordinator_server)
+    slack = SlackHub(NamedSlack(), coordinator_server)
+    try:
+        await tab.send(type="command", command="state", requestId="s0")
+        await tab.wait_for(channels())
+
+        # Linked with no name known (as every link before 21/12), named at the bot's next start.
+        assert (await bridge.send_command(member(ADA), "link", {"code": ada["inviteCode"]}))["ok"]
+        await tab.wait_for(channels(("discord", "", "")))
+        channel.name, channel.guild = "general", SimpleNamespace(name="Group 17")
+        bot.links = lambda: [link]
+        assert await bridge.warm_up(bot) == 1
+        await tab.wait_for(channels(("discord", "#general", "Group 17")))
+
+        # Slack says its name with the link itself.
+        assert "Linked" in await slack.on_command("C1", CHIARA, f"link {ada['inviteCode']}")
+        await tab.wait_for(channels(("discord", "#general", "Group 17"), ("slack", "#project", "AUI")))
+    finally:
+        await tab.ws.close()
+        await slack.close()
+        await bot.registry.close_all()
+        SessionRegistry.on_coordinator_event = None

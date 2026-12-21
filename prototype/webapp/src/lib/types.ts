@@ -120,6 +120,9 @@ export type Proposal = {
   };
 };
 
+/** A Discord or Slack channel linked to this space; name and server are "" until its bot said them. */
+export type LinkedChannel = { channel: "discord" | "slack"; name: string; server: string; linked_at: number };
+
 export type ProjectState = {
   charter?: { goal: string; deliverables?: string[]; confirmed_by?: MemberId } | null;
   names?: Names;
@@ -143,6 +146,8 @@ export type ProjectState = {
     done_at?: number | null;
   }[];
   documents?: ProjectDocument[];
+  /** The Discord and Slack channels linked to this space (missing: an older server). */
+  channels?: LinkedChannel[];
   /** decided_by / decided_at: shown when the server sends them (the decision registry page). */
   decisions?: { decision_id?: string; question: string; choice: string; reason?: string; decided_by?: MemberId; decided_at?: number; reopened_at?: number | null }[];
 };

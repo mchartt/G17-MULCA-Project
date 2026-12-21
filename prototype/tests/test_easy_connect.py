@@ -135,7 +135,7 @@ class FakeWebClient:
         self.posted = posted
 
     async def auth_test(self):
-        return {"user_id": self.bot, "team_id": self.team}
+        return {"user_id": self.bot, "team_id": self.team, "team": f"Workspace {self.team}"}
 
     async def chat_postMessage(self, channel, text, blocks=None, unfurl_links=False):
         self.posted.append((self.team, channel, text))
@@ -143,6 +143,9 @@ class FakeWebClient:
 
     async def users_conversations(self, **_):
         return {"channels": [{"id": c} for c in self.channels]}
+
+    async def conversations_info(self, channel):
+        return {"channel": {"id": channel, "name": f"room-{channel.lower()}"}}
 
 
 def workspaces(tmp_path):
@@ -163,6 +166,12 @@ async def test_each_channel_is_answered_with_its_workspace_token(tmp_path):
     await api.post("CX", "hi")
     assert posted == [("TB", "CB2", "hello"), ("TA", "CX", "hi")]
     assert api.is_me("UBOTA") and api.is_me("UBOTB") and not api.is_me("U123")
+
+
+async def test_a_channel_is_called_by_its_name_and_its_workspace(tmp_path):
+    api, _, _ = workspaces(tmp_path)
+    await api.reload()
+    assert await api.place("CB2") == {"name": "#room-cb2", "server": "Workspace TB"}
 
 
 async def test_a_workspace_added_from_the_web_is_picked_up(tmp_path):

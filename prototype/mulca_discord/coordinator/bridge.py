@@ -54,7 +54,7 @@ logger = logging.getLogger(__name__)
 
 # The kickoff waits for the model: give it time, then say so.
 ANSWER_TIMEOUT_SECONDS = 60
-NOT_LINKED = "The coordinator works only in a channel linked to MULCA."
+NOT_LINKED = "Cadence works only in a server's text channel: run this in your group's channel."
 NO_ANSWER = (
     "The coordinator is still working. If it succeeds, the card appears in "
     "this channel: no need to try again."
@@ -353,6 +353,12 @@ class CoordinatorBridge:
             if found is None:
                 return NOT_LINKED
         bot, link = found
+        if link.voice_channel_id == voice.id and link.listening_mode == "ambient":
+            # Already so: nothing to save, and the call is not rejoined.
+            return (
+                f"Cadence already listens to {getattr(voice, 'mention', 'the voice call')}: it joins when someone is there. "
+                "`/coordinator transcript` shows what was said. Cadence never speaks in the call."
+            )
         updated = dataclasses.replace(link, voice_channel_id=voice.id, listening_mode="ambient")
         problems = bot.store.conflicts(updated)
         if problems:

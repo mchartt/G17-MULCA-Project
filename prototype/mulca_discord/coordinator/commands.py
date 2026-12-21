@@ -73,7 +73,32 @@ def install_coordinator(
     manager.primary.client.add_dynamic_items(CardButton)
     bridge._buttons_on.add(id(manager.primary.client))
     tree.add_command(CoordinatorGroup(bridge))
+    _replace_lab_commands(tree)
     return bridge
+
+
+# The lab's commands for every member (commands.py) that belong to its MULCA
+# study, not to Cadence: /diary (the study's diary form), /listen ("toggle"
+# mode, which Cadence's voice never uses) and /help (MULCA's own help, with
+# "MULCA start"). With the coordinator on they would sit next to /coordinator
+# and confuse the group: /diary and /listen go, /help answers with Cadence's
+# help. Admins keep /mulca; /restart stays (it restarts the channel's session).
+LAB_MEMBER_COMMANDS = ("diary", "listen", "help")
+
+
+async def _cadence_help(interaction: discord.Interaction) -> None:
+    await interaction.response.send_message(HELP_TEXT, ephemeral=True)
+
+
+def _replace_lab_commands(tree: app_commands.CommandTree) -> None:
+    remove = getattr(tree, "remove_command", None)
+    if remove is None:
+        return
+    for name in LAB_MEMBER_COMMANDS:
+        remove(name)
+    tree.add_command(
+        app_commands.Command(name="help", description="How to use Cadence here, in three steps.", callback=_cadence_help)
+    )
 
 
 class CoordinatorGroup(app_commands.Group):

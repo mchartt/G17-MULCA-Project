@@ -1974,7 +1974,10 @@ def install_commands(manager: BotManager) -> app_commands.CommandTree:
                 interaction.command.qualified_name if interaction.command else "?",
                 exc_info=error,
             )
-            message = "That didn't work; the error is in MULCA's logs."
+            # With the Group Coordinator on, the bot is Cadence: the members
+            # never met "MULCA" (seen live on 21/12, after /coordinator voice).
+            name = "Cadence" if getattr(manager, "coordinator_chat", None) is not None else "MULCA"
+            message = f"That didn't work; the error is in {name}'s logs."
 
         if interaction.response.is_done():
             await interaction.followup.send(message, ephemeral=True)

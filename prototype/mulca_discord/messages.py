@@ -132,7 +132,8 @@ def _period(budget: Budget) -> tuple[str, str]:
 
 
 def _whose(budget: Budget) -> str:
-    return "my usage limit" if budget.scope == "bot" else "MULCA's shared usage limit"
+    # No name: with the Group Coordinator on, the same bot is Cadence.
+    return "my usage limit" if budget.scope == "bot" else "the shared usage limit"
 
 
 # The stage notices (usage.STAGES) never say what anything costs.
@@ -178,7 +179,7 @@ def limit_reached(budget: Budget) -> str:
     who = (
         "I've reached my usage limit"
         if budget.scope == "bot"
-        else "MULCA has reached its shared usage limit"
+        else "I've reached the shared usage limit"
     )
     return (
         f"{who} {period}, so I'm taking a break until {until}. "

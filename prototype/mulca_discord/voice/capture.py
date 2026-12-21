@@ -33,6 +33,11 @@ except ImportError:  # pragma: no cover - davey ships with discord.py[voice]
     davey = None
     DAVE_AUDIO = None
 
+# Every DAVE-encrypted frame ends with these two bytes (the protocol's magic
+# marker). Seen without a ready session, the frame is still encrypted: given
+# to the Opus decoder it fails or becomes noise, and the transcript is empty.
+DAVE_MAGIC_MARKER = b"\xfa\xfa"
+
 DaveSessionGetter = Callable[[], Any]
 # (user id, float32 mono 24 kHz samples): every user's audio, before the
 # synchronizer picks one speaker.
@@ -64,7 +69,7 @@ class VoiceCapture(voice_recv.AudioSink):
         self.counters: Counter[str] = Counter()
 
     def stats(self) -> str:
-        return ", ".join(
+        counts = ", ".join(
             f"{name}={self.counters[name]}"
             for name in (
                 "packets",
@@ -72,9 +77,19 @@ class VoiceCapture(voice_recv.AudioSink):
                 "dave_decrypted",
                 "dave_passthrough",
                 "dave_failed",
+                "dave_unready",
                 "decode_failed",
             )
         )
+        return f"{counts}, dave={self._dave_state()}"
+
+    def _dave_state(self) -> str:
+        """none (no E2EE session), ready, or waiting (session not ready yet)."""
+
+        session = self._dave_session()
+        if session is None:
+            return "none"
+        return "ready" if getattr(session, "ready", False) else "waiting"
 
     def wants_opus(self) -> bool:
         return True
@@ -114,6 +129,11 @@ class VoiceCapture(voice_recv.AudioSink):
     def _undo_dave(self, user_id: int, opus: bytes) -> bytes | None:
         session = self._dave_session()
         if session is None or not getattr(session, "ready", False):
+            if opus.endswith(DAVE_MAGIC_MARKER):
+                # End-to-end encrypted, but no key to undo it (yet): drop it
+                # rather than feed noise to the transcription.
+                self.counters["dave_unready"] += 1
+                return None
             self.counters["unencrypted"] += 1
             return opus
 

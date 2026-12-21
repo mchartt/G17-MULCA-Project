@@ -655,6 +655,18 @@ def test_the_stats_say_when_the_dave_session_is_ready():
     assert capture.stats().endswith("dave=ready")
 
 
+def test_davey_is_the_api_discord_py_expects():
+    """
+    discord.py 2.7.1 calls process_welcome/process_commit and expects the new
+    keys in use; davey 0.2 also wants prepare_transition/execute_transition,
+    which discord.py never calls, so nothing is ever decrypted (live, 21/12).
+    """
+    import importlib.metadata
+
+    major, minor = (int(part) for part in importlib.metadata.version("davey").split(".")[:2])
+    assert (major, minor) < (0, 2)
+
+
 class _BorrowConflict(BaseException):
     """
     Stands in for a davey (Rust, via PyO3) panic: not guaranteed to be an

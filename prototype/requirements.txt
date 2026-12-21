@@ -1,6 +1,12 @@
 # [voice]: PyNaCl (voice transport) and davey (Discord's end-to-end voice
 # encryption, DAVE) -- both needed to join a voice channel.
 discord.py[voice]>=2.7,<3
+# davey 0.2 changed its API: after a welcome or a commit the caller must now
+# call prepare_transition/execute_transition to use the new keys, which
+# discord.py 2.7.1 does not do. With 0.2 the bot joins the E2EE group but can
+# never decrypt anyone (seen live on 21/12: dave=waiting, epoch=1, members=2,
+# every frame dropped). 0.1.x applies the keys itself, as discord.py expects.
+davey>=0.1.7,<0.2
 # Per-user voice receive for discord.py (only pre-releases are published).
 discord-ext-voice-recv==0.5.2a179
 websockets>=13,<16

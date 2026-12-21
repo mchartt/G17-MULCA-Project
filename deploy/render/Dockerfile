@@ -23,6 +23,14 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1
 
+# libopus: discord.py loads it at runtime to decode the voice call
+# (voice/capture.py). Missing on Render until 21/12: the bot joined the call,
+# its packet router died on the first packet (OpusNotLoaded) and nothing said
+# was ever transcribed.
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends libopus0 \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 # MUCA-Server (the brain), the same install as its own Dockerfile.
@@ -36,7 +44,7 @@ RUN grep -v -- '-e ../../MUCA-Server' requirements.txt > /tmp/requirements.txt \
     && pip install -r /tmp/requirements.txt
 COPY prototype/mulca_discord ./mulca_discord
 # Fails the build now, not at the first request, if something is missing.
-RUN python -c "import muca_server.run_server, mulca_discord.web, mulca_discord.slack.__main__, slack_sdk.socket_mode.aiohttp"
+RUN python -c "import muca_server.run_server, mulca_discord.web, mulca_discord.slack.__main__, slack_sdk.socket_mode.aiohttp, mulca_discord.voice.bridge, discord.opus; discord.opus._load_default() or exit('libopus not found')"
 
 COPY --from=webapp /webapp/dist /app/webapp/dist
 COPY deploy/render/start.sh deploy/render/snapshot.py /app/

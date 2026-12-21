@@ -8,7 +8,7 @@
 
 + *Does the code do what we designed?* The rules, the cards, the confirm gate and the channels are checked by automated tests, with the model replaced by scripted answers so that every run is the same.
 + *Does the real model step in at the right moment, and stay silent otherwise?* We wrote small corpora of group conversations, labelled them before running anything, and ran them against the real Azure models. These runs need the Azure keys, which this document's build machine does not hold, so they were not repeated on 14 December; their figures are those logged at the time.
-+ *Does it work in a real conversation?* The four of us used Cadence as a group on Discord, voice call included, and four friends used it for two weeks (section 6.5). A longer study over a whole project follows the protocol in section 6.6.
++ *Does it work in a real conversation?* The four of us used Cadence as a group on the web, Discord and Slack (section 6.5); other course groups try it in a joint session on 13 January 2027. A longer study over a whole project follows the protocol in section 6.6.
 
 Each figure below gives its date. The automated tests were run again for this document on 14 December 2026, on project commit `2352c9b` of `gitlab-dev` with its copy of MUCA-Server, under Python 3.11 and Node 22 (the versions of the CI and of the deployment). The model corpora and the live runs are those logged during development in the server's evaluation log (`docs/coordinator/CONVERSATION_EVAL.md`), with the code version of each run. We report failures next to successes.
 
@@ -70,26 +70,28 @@ The team ran Cadence with the real models several times during development. On 1
 
 Accessibility was checked with axe on five screens of the web app on 20 November, and again on 11 December on the delivered app (project commit `654e5d3`, offline stack): 24 screens, from the landing and sign-up through the profile steps to the chat, the task, dependency, milestone, decision and reflection pages and their dialogs, with no WCAG 2.1 A or AA violations found. On 14 December the browser suite found two contrast failures on a chat screen the axe scripts do not visit (section 6.2). Sessions with keyboard and screen-reader users are the next accessibility step.
 
-== Real sessions: the team and a group of friends
+== Real sessions: the team, and the joint session of 13 January
 
 Before the final delivery the four of us used Cadence as a group, in a Discord server linked to a web space, with the real Azure models. We worked on a short project task in our own words: we agreed on pieces of work, discussed who would do what, and talked part of the time in a Discord voice call with the bot in the call.
 
 The session went as designed. Cadence stepped in on its own when the group agreed on a piece of work and moved on without an owner, and members confirmed or rejected its cards from Discord; the plan in the web space updated after each click. Members also asked Cadence directly what was still open. In the voice call each spoken turn was transcribed into the channel log, marked as "(voice)", and Cadence treated it like a typed message, so an agreement said out loud could become a card in the text channel. @fig-live-checkin and @fig-live-decision in chapter 4 show cards from our own Discord server and Slack workspace on 22 November and 10 December.
 
-Since we built Cadence ourselves, we also asked friends from our student residence to use it on their own project. @tab-friends sums up the session; the conversations are scenario G of chapter 4.
+These sessions were also where Cadence failed in front of us, and each failure became a fix:
 
-#figure(ttable(columns: (0.9fr, 3fr),
-  th[Part], th[What we did],
-  [Goal], [See whether a group that did not build Cadence accepts it in its own chat, and whether its cards help the group coordinate without getting in the way.],
-  [What we looked at], [When Cadence stepped in and whether the group answered its cards; how much the group used it on its own; whether members found it useful or intrusive; what they missed.],
-  [Participants], [Four friends from our student residence, economics students who already used a Discord server for their group work. They know us.],
-  [Task], [Their real group presentation, _Dal crollo all'IRI_, about two weeks from the brief (30 November) to the talk (11 December). Their Discord server was linked to a Cadence space; they also used the web app to see the plan. Real Azure models.],
-  [Data gathering], [Some of us stayed in the chat as observers, without taking part in the work. We kept the conversation, the cards and the clicks, and at the end we asked the group, informally, how it went. Part of the organising happened on WhatsApp, which Cadence does not read, so the Discord log has gaps.],
-  [Results], [At first the group was hesitant: we had to ask twice before they started, and in the first days they asked each other how it worked (what it reads, what happens if nobody clicks, where to see the plan). Then they got used to it. Over the two weeks Cadence stepped in five times on its own and answered three direct requests. Three of its five cards were confirmed with a click (the owner of the chart, the dependency, the slide-tool decision); the other two were taken up in words in the chat within minutes ("la prenoto io" for the room, the printing on the last day), and none was rejected or silenced. The charter it drafted on request was confirmed as well. The group told us that Cadence answers well and is not intrusive, and that it helps coordination: nobody has to keep the deadlines in mind or chase the others to agree. They missed two features they know from Claude, Gemini and ChatGPT: searching the web and generating documents (chapter 8).],
-), caption: [The session with friends. One group and informal feedback, and part of the organising went through WhatsApp, outside Cadence: it shows real use, not a measured effect, and friends may be kinder to Cadence than strangers.]) <tab-friends>
+#ttable(columns: (0.75fr, 3fr),
+  th[When], th[What we saw],
+  [20 November], [First live run on the web with the real models: an owner-and-date card came after "Someone has to write the user test plan before Thursday", but with no owner suggested, because no member had filled in a profile yet. Answered cards did not come back in the chat history after a reload; fixed in the following days.],
+  [24 November], [Demo space for our tutor: the decision card came after the third message once two members gave reasons for two options. Replaying an earlier exchange in a new space, the same card did not come at all, and we could not tell whether the judge or the writer had stayed silent. In that run the small-job, reopened-decision and progress cards did not fire either.],
+  [1 December], [Discord and Slack linked to one web space: adding the bot, linking the channel, connecting a member's account and Slack-to-Discord sync worked. Two bugs: a message that named Cadence in the middle of a sentence was not copied to the other channels, and a channel not yet linked answered that the project was still to be set up instead of explaining how to link it. Both were fixed on 14 December, together with a rule that keeps Cadence silent in group voice calls.],
+)
+#v(4pt)
+
+These are sessions of the people who built Cadence: we know what it reads and what it will do, so they test whether the system works, not whether a group that meets it for the first time finds it useful.
+
+*Joint session, 13 January 2027.* Our tutors organised an afternoon at the i3lab where the task-support projects of the course try each other's systems in one shared scenario. For Cadence it tests the strategies themselves: whether it steps in at the right moment, and whether its intervention has the intended effect (for example, a task gets an owner after the card). [Results to be added after the session.]
 
 #block(breakable: false, panel(title: [What this evidence supports])[
-The automated tests show that Cadence stays inside its rules and that nothing changes without a member's click. On written cases with the real model, when the judge fired, the CS7 writer drafted the expected dependency in 30 of 30 runs and wrote 1 false card in 33 negative runs, at about \$0.003 per card draft (15 November run); the direct questions were answered from the plan. A 30-case corpus for owner and date, decisions and small jobs is the next run (Annex D.3). In one group of friends, 3 of 5 unsolicited cards were confirmed with a click and 2 were taken up in the chat; their informal feedback was positive. The study of section 6.6 is the step that turns this into a measured effect.
+The automated tests show that Cadence stays inside its rules and that nothing changes without a member's click. On written cases with the real model, when the judge fired, the CS7 writer drafted the expected dependency in 30 of 30 runs and wrote 1 false card in 33 negative runs, at about \$0.003 per card draft (15 November run); the direct questions were answered from the plan. A 30-case corpus for owner and date, decisions and small jobs is the next run (Annex D.3). Our own sessions show that the whole chain works with real models and real channels, and they found real bugs; they do not show how other groups would react. The joint session of 13 January is the first test with people who did not build Cadence, and the study of section 6.6 is the step that turns this into a measured effect.
 ])
 
 == Protocol for the next study
@@ -112,5 +114,5 @@ The next study repeats these sessions with more groups and over more weeks.
 
 - *Groups over a whole project.* The protocol above measures how much Cadence lowers coordination effort over weeks. The store already keeps every card with its kind, status and who answered it, and when.
 - *Owner and date, decisions and small jobs.* A labelled corpus of 30 conversations for CS5, CS3 and CS2 is ready to run against the real writer (Annex D.3).
-- *The judge end to end.* The CS7 corpus measured the writer only. Outside the team and friends sessions, the judge was exercised in live end-to-end runs on one conversation about the RASD deadline: the dependency card with its confirm step came out right in 8 of 8 runs over three successive prompt versions after the fixes, 1 of 2 before; in five of those runs the confirmation was typed under the card rather than clicked. A judge corpus with its own dev and holdout parts is the next step.
+- *The judge end to end.* The CS7 corpus measured the writer only. Outside the team's sessions, the judge was exercised in live end-to-end runs on one conversation about the RASD deadline: the dependency card with its confirm step came out right in 8 of 8 runs over three successive prompt versions after the fixes, 1 of 2 before; in five of those runs the confirmation was typed under the card rather than clicked. A judge corpus with its own dev and holdout parts is the next step.
 - *Voice and load.* The next study also counts how many spoken agreements become cards; a load test comes with the persistent deployment.

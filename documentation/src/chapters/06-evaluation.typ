@@ -72,9 +72,9 @@ Accessibility was checked with axe on five screens of the web app on 20 November
 
 == Real sessions: the team, and the joint session of 13 January
 
-Before the final delivery the four of us used Cadence as a group, in a Discord server linked to a web space, with the real Azure models. We worked on a short project task in our own words: we agreed on pieces of work, discussed who would do what, and talked part of the time in a Discord voice call with the bot in the call.
+Before the final delivery the four of us used Cadence as a group, in a Discord server linked to a web space, with the real Azure models. We worked on a short project task in our own words: we agreed on pieces of work, discussed who would do what.
 
-The session went as designed. Cadence stepped in on its own when the group agreed on a piece of work and moved on without an owner, and members confirmed or rejected its cards from Discord; the plan in the web space updated after each click. Members also asked Cadence directly what was still open. In the voice call each spoken turn was transcribed into the channel log, marked as "(voice)", and Cadence treated it like a typed message, so an agreement said out loud could become a card in the text channel. @fig-live-checkin and @fig-live-decision in chapter 4 show cards from our own Discord server and Slack workspace on 22 November and 10 December.
+The session went as designed. Cadence stepped in on its own when the group agreed on a piece of work and moved on without an owner, and members confirmed or rejected its cards from Discord; the plan in the web space updated after each click. Members also asked Cadence directly what was still open. @fig-live-checkin and @fig-live-decision in chapter 4 show cards from our own Discord server and Slack workspace on 22 November and 10 December.
 
 These sessions were also where Cadence failed in front of us, and each failure became a fix:
 
@@ -83,6 +83,7 @@ These sessions were also where Cadence failed in front of us, and each failure b
   [20 November], [First live run on the web with the real models: an owner-and-date card came after "Someone has to write the user test plan before Thursday", but with no owner suggested, because no member had filled in a profile yet. Answered cards did not come back in the chat history after a reload; fixed in the following days.],
   [24 November], [Demo space for our tutor: the decision card came after the third message once two members gave reasons for two options. Replaying an earlier exchange in a new space, the same card did not come at all, and we could not tell whether the judge or the writer had stayed silent. In that run the small-job, reopened-decision and progress cards did not fire either.],
   [1 December], [Discord and Slack linked to one web space: adding the bot, linking the channel, connecting a member's account and Slack-to-Discord sync worked. Two bugs: a message that named Cadence in the middle of a sentence was not copied to the other channels, and a channel not yet linked answered that the project was still to be set up instead of explaining how to link it. Both were fixed on 14 December, together with a rule that keeps Cadence silent in group voice calls.],
+  [21 December], [Voice call on Discord: with `/coordinator voice` the bot joined the call and said that it would only listen, but `/coordinator transcript` stayed empty while a member spoke, so no spoken line reached the project. The chain from a transcribed line to a card passes the automated tests (section 6.2); the live failure is between Discord and the server and was still open at the time of writing. The bot also posted the lab's diary reminder when the call ended; it no longer does with the coordinator on.],
 )
 #v(4pt)
 

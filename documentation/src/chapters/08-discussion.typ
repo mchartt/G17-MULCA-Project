@@ -17,7 +17,7 @@
 - *The judge reads one channel at a time.* Cards and the plan are shared across linked channels, and the catch-up and the weekly reflection already read every linked channel, but each channel's judge reads its own recent messages. A gap that only shows when the Discord and the Slack conversations are read together is outside what the judge sees today.
 - *Reopened decisions are the next to measure.* Cadence can offer _Keep_ or _Reopen_ when a member argues again against a choice in the decision log; this strategy is the next to get labelled cases in the format of Annex D.3.
 - *Hosting is a demo set-up.* The free Render plan sleeps after fifteen minutes and loses its files when it restarts. Data survives in a local run; in the public demo only if the optional snapshot to object storage is configured.
-- *Voice only on Discord.* Cadence can transcribe a Discord voice call and turn spoken agreements into cards. Slack bots cannot join huddles, so this cannot work on Slack.
+- *Voice only on Discord, and not yet seen live.* Cadence is built to transcribe a Discord voice call and turn spoken agreements into cards, and the automated tests cover that chain, but in our live test of 21 December no spoken line was transcribed (section 6.5). Slack bots cannot join huddles, so this cannot work on Slack.
 - *The browser tests follow the product with a delay.* Five of the 17 browser tests wait for wording or behaviour that changed after they were written (a stricter decision card, cards in the group's language), and a sixth found two colours below the WCAG contrast ratio (section 6.2). Updating these tests and adding the browser suite to the CI, which today runs the web app and channel suites, is the next step.
 
 == Future work

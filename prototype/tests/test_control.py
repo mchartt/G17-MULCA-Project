@@ -1704,6 +1704,16 @@ async def test_everyone_leaving_a_call_posts_the_diary_reminder_once():
     assert len(text.sent) == 2
 
 
+async def test_cadence_posts_no_diary_reminder_when_a_call_ends():
+    # The diary is the lab's MULCA study; Cadence (coordinator on) has none.
+    runtime, text, _ = runtime_in_a_call(600)
+    runtime.coordinator_chat = object()
+
+    await runtime.sync_voice(ALPHA)
+
+    assert text.sent == []
+
+
 async def test_a_short_call_gets_no_reminder():
     runtime, text, _ = runtime_in_a_call(30)
 

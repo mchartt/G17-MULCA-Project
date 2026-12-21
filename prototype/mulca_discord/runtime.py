@@ -592,6 +592,9 @@ class BotRuntime:
                 and not _humans(channel)
                 and started is not None
                 and time.time() - started >= CALL_REMINDER_MIN_SECONDS
+                # The diary is the lab's study (MULCA); with the Group
+                # Coordinator on, the bot is Cadence and has no diary.
+                and self.coordinator_chat is None
             ):
                 await self._post_call_ended_reminder(link)
 

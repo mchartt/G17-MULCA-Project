@@ -67,7 +67,7 @@ from .ask_cards import DEPENDENCY_STRATEGY, action_draft, card_line
 from .plan_writer import AskAnswer, PlanWriter, WhyAnswer
 from .proposals import ProposalService, new_id
 from .writer import MAX_RATIONALE_CHARS, check_rationale
-from .wording import italian, localize, sources_label
+from .wording import italian, localize, sources_label, written_in_italian
 from .store import CoordinationStore, DependencyError
 
 logger = logging.getLogger(__name__)
@@ -517,7 +517,8 @@ class PlanCommands:
             task = next(t for t in state.tasks if t.task_id == answer.progress[0])
             due = task.due_date.isoformat() if task.due_date else ""
             await store.record_progress(task.task_id, due, answer.progress[1], now)
-        text = ask_text(answer, members, it=italian(state.language, f"{question} {answer.answer}"))
+        # The sources line is in the answer's own language (it can differ from the setting).
+        text = ask_text(answer, members, it=written_in_italian(answer.answer))
         if answer.progress is not None and answer.progress[1] in ("on_track", "declined") and answer.action is None:
             # A short "grazie" or "ok" to a progress reply needs no sources line.
             text = answer.answer

@@ -33,6 +33,26 @@ def italian(language: str, sample: str) -> bool:
     return len(_ITALIAN_WORDS.findall(sample or "")) >= 1
 
 
+_ENGLISH_WORDS = re.compile(
+    r"\b(the|and|is|are|of|to|for|with|has|have|no|not|due|by|on|it|this|that|left|still|you|your|what|which|"
+    r"there|here|from|owner|deadline|waiting|after|before|done|yet)\b",
+    re.IGNORECASE,
+)
+# Titles quoted in an answer ("Analisi di mercato") are not its language.
+_QUOTED = re.compile(r"[“«\"][^”»\"]*[”»\"]")
+
+
+def written_in_italian(text: str) -> bool:
+    """
+    Whether a text Cadence wrote is in Italian, read from the text alone: the
+    group's language setting says what Cadence should write, but a reply can
+    follow the asker's language instead. Found live 21/12: an Italian answer in
+    a space set to English got an English "From: task ..." line under it.
+    """
+    plain = _QUOTED.sub(" ", text or "")
+    return len(_ITALIAN_WORDS.findall(plain)) > len(_ENGLISH_WORDS.findall(plain))
+
+
 # A quoted title in any quote style: “x”, «x» or "x".
 Q = '[“«"]([^”»"]*)[”»"]'
 _STATUS = {"applied": "applicata", "rejected": "rifiutata", "expired": "scaduta", "snoozed": "messa in pausa", "pending": "in attesa"}

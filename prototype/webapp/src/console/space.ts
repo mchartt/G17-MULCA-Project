@@ -2,7 +2,7 @@
 // function (easy to test, easy to explain: event in, new state out).
 import type { ChatMessage, Group, HistoryCard, MemberId, Names, Person, ProjectState, Proposal, ServerEvent } from "../lib/types";
 
-export type TimelineItem = { kind: "message"; message: ChatMessage } | { kind: "proposal"; id: string };
+export type TimelineItem = { kind: "message"; message: ChatMessage } | { kind: "proposal"; id: string; ts?: number };
 
 export type Space = {
   agentName: string;
@@ -99,12 +99,13 @@ export function reduce(space: Space, event: ServerEvent): Space {
 /** Messages and cards in one timeline, by time; on a tie the message comes first (a card answers it). */
 function mergeByTime(messages: ChatMessage[], cards: HistoryCard[]): TimelineItem[] {
   const out: TimelineItem[] = [];
+  const card = ({ ts, proposal }: HistoryCard): TimelineItem => ({ kind: "proposal", id: proposal.proposal_id, ts });
   let c = 0;
   for (const m of messages) {
-    while (c < cards.length && cards[c].ts < m.ts) out.push({ kind: "proposal", id: cards[c++].proposal.proposal_id });
+    while (c < cards.length && cards[c].ts < m.ts) out.push(card(cards[c++]));
     out.push({ kind: "message", message: m });
   }
-  while (c < cards.length) out.push({ kind: "proposal", id: cards[c++].proposal.proposal_id });
+  while (c < cards.length) out.push(card(cards[c++]));
   return out;
 }
 

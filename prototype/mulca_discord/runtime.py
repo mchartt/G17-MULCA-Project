@@ -1012,6 +1012,9 @@ class BotRuntime:
         due_for_greeting = (
             link is not None
             and is_real_participant
+            # The greetings belong to the lab's MULCA study; with the Group
+            # Coordinator on, the bot is Cadence and does not post them.
+            and self.coordinator_chat is None
             and self._greet_if_due(scope.conversation_id)
         )
         if due_for_greeting:

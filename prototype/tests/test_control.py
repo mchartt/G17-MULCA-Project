@@ -561,6 +561,23 @@ async def test_the_first_real_message_starts_the_cooldown_without_a_greeting():
     assert text.sent == [messages.FIRST_SESSION_MESSAGE]
 
 
+async def test_cadence_posts_no_session_greeting():
+    # The greetings are the lab's MULCA study; Cadence (coordinator on) has none.
+    class Coordinator:
+        async def chat(self, *args, **kwargs):
+            return True
+
+    runtime = make_runtime()
+    runtime.coordinator_chat = Coordinator()
+    text = runtime.client.add_channel(111, members=[FakeMember(5, "Ada")])
+
+    await runtime.on_message(message(5, text))
+    _age_greeting(runtime, "channel:111", days=2)
+    await runtime.on_message(message(5, text))
+
+    assert text.sent == []
+
+
 async def test_the_reminder_does_not_repeat_within_two_days():
     runtime = make_runtime()
     text = runtime.client.add_channel(111, members=[FakeMember(5, "Ada")])

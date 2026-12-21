@@ -6,6 +6,7 @@ import asyncio
 import base64
 import struct
 from contextlib import suppress
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -604,11 +605,32 @@ def test_the_capture_counts_what_happened_to_each_packet():
 
 
 class WaitingDave(FakeDave):
+    """A session that is not "ready" and has no key for anyone (live, 21/12)."""
+
+    ready = False
+    status = SimpleNamespace(name="pending")
+    epoch = 0
+
+    def decrypt(self, user_id, media_type, packet):
+        raise ValueError("no key yet")
+
+    def get_user_ids(self):
+        return []
+
+
+class KeyedButNotReadyDave(FakeDave):
+    """Not "ready" as a whole, but it already holds the sender's key."""
+
     ready = False
 
+    def decrypt(self, user_id, media_type, packet):
+        assert packet == b"e2ee-opus\xfa\xfa"
+        self.decrypted.append(user_id)
+        return b"opus"
 
-def test_an_encrypted_frame_without_a_ready_session_is_dropped_not_decoded():
-    for dave, state in ((None, "none"), (WaitingDave(), "waiting")):
+
+def test_an_encrypted_frame_without_a_key_is_dropped_not_decoded():
+    for dave, state in ((None, "none"), (WaitingDave(), "waiting(status=pending, epoch=0, members=0)")):
         capture, sync = make_capture(dave)
         capture.write(User(5), Data(b"e2ee-opus\xfa\xfa"))
         capture.write(User(5), Data(b"clear-opus"))
@@ -617,6 +639,15 @@ def test_an_encrypted_frame_without_a_ready_session_is_dropped_not_decoded():
         assert capture.counters["unencrypted"] == 1
         assert capture.counters["decode_failed"] == 0
         assert f"dave_unready=1, decode_failed=0, dave={state}" in capture.stats()
+
+
+def test_an_encrypted_frame_is_still_decrypted_when_the_session_has_the_key():
+    dave = KeyedButNotReadyDave()
+    capture, _ = make_capture(dave)
+    capture.write(User(5), Data(b"e2ee-opus\xfa\xfa"))
+
+    assert dave.decrypted == [5]
+    assert capture.counters["dave_decrypted"] == 1 and capture.counters["dave_unready"] == 0
 
 
 def test_the_stats_say_when_the_dave_session_is_ready():

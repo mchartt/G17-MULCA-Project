@@ -84,12 +84,26 @@ class VoiceCapture(voice_recv.AudioSink):
         return f"{counts}, dave={self._dave_state()}"
 
     def _dave_state(self) -> str:
-        """none (no E2EE session), ready, or waiting (session not ready yet)."""
+        """
+        none (no E2EE session), ready, or waiting (session not ready yet),
+        with what davey says about it: its status, MLS epoch and how many
+        members the group has. Found live on 21/12: "waiting" for a whole
+        call, so most of what was said never reached the transcription.
+        """
 
         session = self._dave_session()
         if session is None:
             return "none"
-        return "ready" if getattr(session, "ready", False) else "waiting"
+        state = "ready" if getattr(session, "ready", False) else "waiting"
+        try:
+            status = getattr(getattr(session, "status", None), "name", "?")
+            epoch = getattr(session, "epoch", "?")
+            members = len(session.get_user_ids())
+        except BaseException as exc:  # davey (Rust) may panic; never kill the stats line
+            if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                raise
+            return state
+        return f"{state}(status={status}, epoch={epoch}, members={members})"
 
     def wants_opus(self) -> bool:
         return True
@@ -129,13 +143,19 @@ class VoiceCapture(voice_recv.AudioSink):
     def _undo_dave(self, user_id: int, opus: bytes) -> bytes | None:
         session = self._dave_session()
         if session is None or not getattr(session, "ready", False):
-            if opus.endswith(DAVE_MAGIC_MARKER):
-                # End-to-end encrypted, but no key to undo it (yet): drop it
-                # rather than feed noise to the transcription.
+            if not opus.endswith(DAVE_MAGIC_MARKER):
+                self.counters["unencrypted"] += 1
+                return opus
+            # End-to-end encrypted while the session does not say "ready":
+            # davey may still hold the sender's key (ready speaks of the
+            # whole session), so try; if it cannot, drop the frame rather
+            # than feed noise to the transcription.
+            frame = self._try_decrypt(session, user_id, opus)
+            if frame is None:
                 self.counters["dave_unready"] += 1
                 return None
-            self.counters["unencrypted"] += 1
-            return opus
+            self.counters["dave_decrypted"] += 1
+            return frame
 
         try:
             frame = session.decrypt(user_id, DAVE_AUDIO, opus)
@@ -168,6 +188,17 @@ class VoiceCapture(voice_recv.AudioSink):
 
         self.counters["dave_decrypted"] += 1
         return frame
+
+    @staticmethod
+    def _try_decrypt(session, user_id: int, opus: bytes) -> bytes | None:
+        if session is None:
+            return None
+        try:
+            return session.decrypt(user_id, DAVE_AUDIO, opus)
+        except BaseException as exc:  # see _undo_dave: davey may panic
+            if isinstance(exc, (KeyboardInterrupt, SystemExit)):
+                raise
+            return None
 
     def forget(self, user_id: int) -> None:
         self._decoders.pop(user_id, None)

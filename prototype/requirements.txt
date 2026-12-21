@@ -15,10 +15,13 @@ pyyaml>=6,<7
 numpy>=1.26,<3
 # Time zones for usage limits (usage.py); slim images and Windows have none.
 tzdata
-# The text of attached PDFs, Word and PowerPoint files (attachments.py).
+# The text of attached PDFs, Word, PowerPoint and Excel files (attachments.py).
 pypdf>=4,<7
 python-docx>=1.1,<2
 python-pptx>=1.0,<2
+openpyxl>=3.1,<4
+# Photos and screenshots made small for the model (also needed by python-pptx).
+Pillow>=10
 -e ../../MUCA-Server
 # The Slack channel (mulca_discord/slack/): Web API and Socket Mode, over aiohttp
 # (which discord.py already installs).

@@ -531,7 +531,8 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
             <Chat
               space={space}
               disabled={status !== "open"}
-              onCommand={(text) => void runSlash(text)} onSay={(text) => socket.current?.say(text)}
+              onCommand={(text) => void runSlash(text)} onSay={(text, files) => socket.current?.say(text, files)}
+              onRead={(file) => readDocument(token, file, true)}
               onAnswer={(proposalId, click) => ask({ type: "click", proposalId, ...click })}
             />
           </div>

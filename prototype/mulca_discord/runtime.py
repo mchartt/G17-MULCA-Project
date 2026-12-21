@@ -25,7 +25,7 @@ import discord
 
 from . import courses, messages
 from .names import unique_in_channel
-from .attachments import read_attachments
+from .attachments import calls_cadence, read_attachments
 from .coordinator.mirror_look import OWN_WEBHOOK_IDS
 from .links import BotRecord, Link, LinkStore, link_for_channel
 from .messages import Notices
@@ -1042,8 +1042,12 @@ class BotRuntime:
         # the web app; everything else goes on as before.
         coordinator = self.coordinator_chat
         offered_to_ask = False  # a follow-up the coordinator also asked Cadence about
-        if link is not None and coordinator is not None and not attachments:
-            if await coordinator.chat(channel, message.author.id, content, tagged=tagged):
+        # Read once, not again on a reconnect's resend. With files too (21/12):
+        # until then a message with one skipped Cadence and went to the lab's agent.
+        for_cadence = link is not None and coordinator is not None and calls_cadence(content, tagged=tagged)
+        attached = await read_attachments(attachments, pictures=for_cadence)
+        if link is not None and coordinator is not None:
+            if await coordinator.chat(channel, message.author.id, content, tagged=tagged, files=attached):
                 return
             offered_to_ask = coordinator.offered(content)
 
@@ -1056,9 +1060,6 @@ class BotRuntime:
             roster = spoken_names(
                 {message.author.id: message.author.display_name, **roster}
             )
-
-        # Read once, not again on a reconnect's resend.
-        attached = await read_attachments(attachments)
 
         async def send(muca_client) -> None:
             if link is not None:

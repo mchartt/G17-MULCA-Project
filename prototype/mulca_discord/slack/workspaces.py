@@ -122,6 +122,9 @@ class Workspaces:
     async def update(self, channel: str, ts: str, text: str, blocks: list[dict] | None = None) -> None:
         await (await self._for(channel)).update(channel, ts, text, blocks)
 
+    async def download(self, channel: str, url: str) -> bytes:
+        return await (await self._for(channel)).download(channel, url)
+
     async def ephemeral(self, channel: str, user: str, text: str) -> None:
         await (await self._for(channel)).ephemeral(channel, user, text)
 

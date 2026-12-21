@@ -35,6 +35,7 @@ import discord
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
 from ..addressing import FollowUps, for_cadence
+from ..attachments import AttachmentText, files_for_cadence
 from ..dispatch import quiet_links
 from ..invites import invite_in
 from ..links import Link
@@ -175,7 +176,9 @@ class CoordinatorBridge:
         # The card itself is redrawn by on_event (coordinator_proposal).
         await interaction.followup.send(answer_text(answer), ephemeral=True)
 
-    async def chat(self, channel: Any, author_id: int, text: str, *, tagged: bool = False) -> bool:
+    async def chat(
+        self, channel: Any, author_id: int, text: str, *, tagged: bool = False, files: list[AttachmentText] = (),
+    ) -> bool:
         """
         A chat message in a linked channel that is for Cadence, or might be
         (addressing.for_cadence, the same rule as the web app): Cadence
@@ -185,12 +188,18 @@ class CoordinatorBridge:
         follow-up is both: asked here in the background, and sent on, so the
         proactive judge still reads it (R10 on the server stops a second reply).
         While the answer is written Discord shows "Cadence is typing…".
+        `files`: what the member attached; Cadence reads them against the plan
+        (attachments.files_for_cadence says when).
         """
         found = self._manager.link_for_channel(getattr(channel, "id", 0) or 0)
         if found is None:
             return False
         bot, link = found
         place = f"discord:{link.text_channel_id}"
+        shared = files_for_cadence(text, files, tagged=tagged)
+        if shared is not None:
+            await self._answer(channel, author_id, text, shared["question"], False, place, args=shared)
+            return True
         routed = for_cadence(text, follow_ups=self._follow_ups, place=place,
                              member_names=bot.roster_text(link).values(), tagged=tagged, member=author_id)
         if routed is None:
@@ -224,12 +233,13 @@ class CoordinatorBridge:
 
     async def _answer(
         self, channel: Any, author_id: int, text: str, question: str, maybe: bool, place: str, *, chat: bool = False,
+        args: dict | None = None,
     ) -> None:
         request_id = uuid.uuid4().hex
         self._follow_ups.asked(place, author_id)  # only this member's next messages are follow-ups
         message = CoordinatorCommandMessage(
             event="coordinator_command", command="ask", member_id=author_id,
-            args={"question": question, "said": text, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
+            args=args or {"question": question, "said": text, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
             channel="discord", request_id=request_id,
         )
         if maybe:  # it may end in silence: no "typing"
@@ -249,7 +259,9 @@ class CoordinatorBridge:
             return
         if maybe and not answer.get("ok"):
             return
-        await self._say(channel, answer.get("text") or ("" if maybe else UNAVAILABLE), place)
+        # A file shared without calling Cadence may end in silence too (not about the project).
+        silent = maybe or (args or {}).get("unasked") is True and answer.get("ok")
+        await self._say(channel, answer.get("text") or ("" if silent else UNAVAILABLE), place)
 
     async def give_up(self, request_id: str) -> None:
         """A late answer that never came: Cadence says so (nothing for a maybe)."""

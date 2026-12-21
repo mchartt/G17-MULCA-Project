@@ -1,5 +1,6 @@
 // One WebSocket to the adapter, re-opened with a growing wait if it drops.
 import { ADAPTER_URL } from "./api";
+import type { ReadFile } from "./documents";
 import type { Answer, CardAction, CommandName, ServerEvent } from "./types";
 
 export type SocketStatus = "connecting" | "open" | "closed" | "unauthorized";
@@ -55,8 +56,8 @@ export class SpaceSocket {
     this.ws?.close();
   }
 
-  say(text: string): void {
-    this.ws?.send(JSON.stringify({ type: "message", text }));
+  say(text: string, files: ReadFile[] = []): void {
+    this.ws?.send(JSON.stringify({ type: "message", text, ...(files.length ? { files } : {}) }));
   }
 
   ask(frame: { type: "command"; command: CommandName; args?: object } | { type: "click"; proposalId: string; action: CardAction; option?: number }): Promise<Answer> {

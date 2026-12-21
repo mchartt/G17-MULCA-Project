@@ -65,7 +65,8 @@ DISCORD_SCOPES = "bot applications.commands"
 # The same scopes as the manifest in SLACK_SETUP.md. chat:write.customize: a
 # message from the web or Discord shows under its author's name and picture (30/11).
 SLACK_SCOPES = (
-    "chat:write,chat:write.customize,commands,channels:history,groups:history,channels:read,groups:read,users:read,app_mentions:read"
+    "chat:write,chat:write.customize,commands,channels:history,groups:history,channels:read,groups:read,users:read,app_mentions:read,"
+    "files:read"
 )
 STATE_SECONDS = 600  # the member has ten minutes on Slack's page
 

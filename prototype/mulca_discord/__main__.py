@@ -26,6 +26,30 @@ from .runtime import BotManager
 from .singleton import AlreadyRunning, acquire_singleton_lock
 
 
+class _DaveOnly(logging.Filter):
+    """Only discord.py's lines about Discord's voice E2EE (DAVE/MLS) handshake."""
+
+    WORDS = ("DAVE", "MLS", "transition", "binary frame")
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        return record.levelno > logging.DEBUG or any(word in str(record.msg) for word in self.WORDS)
+
+
+def show_dave_handshake() -> None:
+    """
+    discord.py logs the DAVE handshake (key package, welcome, commit,
+    transitions) only at DEBUG, among a flood of other gateway lines. Found
+    live on 21/12: the session stayed "waiting" for a whole call and nothing
+    said it why. These two loggers go to DEBUG with a filter that lets
+    through only those lines (and every INFO line or above, as before).
+    """
+
+    for name in ("discord.gateway", "discord.voice_state"):
+        dave_logger = logging.getLogger(name)
+        dave_logger.addFilter(_DaveOnly())
+        dave_logger.setLevel(logging.DEBUG)
+
+
 def main() -> None:
     load_dotenv()
     # Root stays at INFO always -- a DEBUG root would also unleash
@@ -46,6 +70,7 @@ def main() -> None:
     # Logs every RTCP sender report Discord sends (several a second in voice)
     # at INFO as "unexpected"; they're routine and bury the useful lines.
     logging.getLogger("discord.ext.voice_recv.reader").setLevel(logging.WARNING)
+    show_dave_handshake()
 
     try:
         # Held for the rest of the process's life -- see singleton.py for

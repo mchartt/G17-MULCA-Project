@@ -61,8 +61,9 @@ describe("the page", () => {
   });
 
   test("the cover shows the first lines, or the plain page when the server does not send them", () => {
-    show([{ ...doc("notes.docx", 0), opening: "Meeting notes\n\n Ada books the room " }, doc("old.pdf", 1)]);
+    show([{ ...doc("notes.docx", 0), opening: "Slide 1:\nMeeting notes\n\n Ada books the room " }, doc("old.pdf", 1)]);
     expect(within(cards()[0]).getByText("Ada books the room")).toBeInTheDocument();
+    expect(within(cards()[0]).queryByText("Slide 1:")).not.toBeInTheDocument();
     expect(cards()[1].querySelector(".page-icon--pdf")).toBeInTheDocument();
   });
 

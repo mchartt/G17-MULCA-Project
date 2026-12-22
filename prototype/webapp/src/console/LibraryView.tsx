@@ -37,13 +37,16 @@ export function shelf(documents: ProjectDocument[], { days, day }: DateFilter, n
     .sort((a, b) => b.added_at - a.added_at);
 }
 
+/** Lines the reader of Office files adds to the text ("Slide 1:", "Sheet Costs:"): not words of the document. */
+const READER_MARK = /^(Slide \d+|Sheet .+):$/;
+
 /**
  * The first lines of the document on a sheet of paper; an older server does
  * not send them, and the page with the letters of its type stands there.
  */
 function Cover({ name, opening }: { name: string; opening?: string }) {
   const { family } = fileKind(name);
-  const lines = (opening ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+  const lines = (opening ?? "").split("\n").map((line) => line.trim()).filter((line) => line && !READER_MARK.test(line));
   return (
     <div className={`book__cover book__cover--${family}`} aria-hidden="true">
       {lines.length === 0 ? <PageIcon name={name} /> : (

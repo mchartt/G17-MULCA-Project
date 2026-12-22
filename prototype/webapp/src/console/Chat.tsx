@@ -1,3 +1,4 @@
+import { Formula, InlineText } from "./Formula";
 import { parseAgentText, type Inline, type WebSource } from "../lib/agentText";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
@@ -304,17 +305,42 @@ export function Message({ space, author, text, channel, previews, mine, ts }: { 
 export function AgentReply({ text }: { text: string }) {
   const { blocks, sources, web } = parseAgentText(text);
   const words = (t: string) => (web ? cited(t, web.sources) : t);
-  const show = (parts: Inline[]) => parts.map((p, n) => (p.bold ? <strong key={n}>{words(p.text)}</strong> : <span key={n}>{words(p.text)}</span>));
+  const show = (parts: Inline[]) => <InlineText parts={parts} words={words} />;
   return (
     <div className="msg__text msg__text--agent">
       {web?.why && <p className="msg__why">{web.why}</p>}
-      {blocks.map((block, n) =>
-        block.kind === "list" ? (
-          <ul key={n} className="msg__list">{block.items.map((item, i) => <li key={i}>{show(item)}</li>)}</ul>
-        ) : (
-          <p key={n}>{show(block.parts)}</p>
-        ),
-      )}
+      {blocks.map((block, n) => {
+        switch (block.kind) {
+          case "list": {
+            const items = block.items.map((item, i) => <li key={i}>{show(item)}</li>);
+            return block.start === undefined
+              ? <ul key={n} className="msg__list">{items}</ul>
+              : <ol key={n} className="msg__list" start={block.start}>{items}</ol>;
+          }
+          case "table":
+            return (
+              // Focusable, so the keyboard can scroll a table wider than the bubble.
+              <div key={n} className="msg__table" role="region" aria-label="Table" tabIndex={0}>
+                <table>
+                  <thead><tr>{block.head.map((cell, i) => <th key={i} scope="col" data-numeric={block.numeric[i] || undefined}>{show(cell)}</th>)}</tr></thead>
+                  <tbody>
+                    {block.rows.map((row, r) => (
+                      <tr key={r}>{row.map((cell, i) => <td key={i} data-numeric={block.numeric[i] || undefined}>{show(cell)}</td>)}</tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            );
+          case "heading":
+            return <p key={n} className="msg__heading" role="heading" aria-level={4}>{show(block.parts)}</p>;
+          case "code":
+            return <pre key={n} className="msg__pre" tabIndex={0}><code>{block.text}</code></pre>;
+          case "math":
+            return <Formula key={n} latex={block.text} display />;
+          default:
+            return <p key={n}>{show(block.parts)}</p>;
+        }
+      })}
       {sources && (
         <p className="msg__sources">
           <span className="msg__sources-label">{sources.label}:</span> {sources.text}

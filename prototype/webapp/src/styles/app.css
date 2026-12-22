@@ -183,6 +183,21 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .msg__text--agent { white-space: normal; display: grid; gap: .35rem; }
 .msg__text--agent p { margin: 0; }
 .msg__list { margin: 0; padding-left: 1.1rem; display: grid; gap: .15rem; }
+.msg__heading { font-weight: 650; }
+.msg__heading:not(:first-child) { margin-top: .35rem; }
+.msg__code, .msg__pre { font-family: var(--font-mono, ui-monospace, monospace); font-size: .88em; }
+.msg__code { padding: .05em .35em; border-radius: 5px; background: color-mix(in srgb, currentColor 8%, transparent); }
+.msg__pre { margin: 0; padding: .6rem .75rem; border-radius: 10px; background: color-mix(in srgb, currentColor 6%, transparent); overflow-x: auto; }
+.msg__table { max-width: 100%; overflow-x: auto; border: 1px solid var(--line, currentColor); border-radius: 10px; }
+/* Plain figures: with tabular ones this typeface widens the full stop too ("77 . 5", "1 ."). */
+.msg__table table { border-collapse: collapse; width: 100%; font-size: .94em; font-variant-numeric: normal; }
+.msg li::marker { font-variant-numeric: normal; }
+.msg__table th, .msg__table td { padding: .42rem .7rem; text-align: left; vertical-align: top; overflow-wrap: normal; min-width: 4.5rem; }
+.msg__table th { font-weight: 600; font-size: var(--t-xs); color: var(--ink2); white-space: nowrap; }
+.msg__table tbody tr { border-top: 1px solid var(--line, currentColor); }
+.msg__table [data-numeric] { text-align: right; white-space: nowrap; }
+.formula--display { display: block; overflow-x: auto; overflow-y: hidden; padding: .3rem 0; }
+.formula--display .katex-display { margin: 0; text-align: left; }
 .msg__sources { font-size: var(--t-xs); color: var(--ink2); border-top: 1px solid var(--line, currentColor); padding-top: .3rem; margin-top: .1rem; }
 .msg__sources-label { font-weight: 600; }
 /* An answer Cadence found on the web: why it looked, small numbered marks, then its pages as links. */

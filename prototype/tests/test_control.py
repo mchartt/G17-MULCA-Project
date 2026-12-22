@@ -567,6 +567,9 @@ async def test_cadence_posts_no_session_greeting():
         async def chat(self, *args, **kwargs):
             return True
 
+        async def photo_asked(self, *args, **kwargs):
+            return None
+
     runtime = make_runtime()
     runtime.coordinator_chat = Coordinator()
     text = runtime.client.add_channel(111, members=[FakeMember(5, "Ada")])

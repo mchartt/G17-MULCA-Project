@@ -19,6 +19,8 @@ import time
 
 import discord
 
+from .rich_text import for_chat
+
 EDIT_THROTTLE_SECONDS = 0.75
 
 # Discord rejects longer messages; a reply that grows past this continues
@@ -33,10 +35,32 @@ SOURCE_LINE = re.compile(r"^(\[\d\] .+ — )(https?://\S+)$", re.MULTILINE)
 
 def quiet_links(text: str) -> str:
     """
-    For Discord: the links under Cadence's web answer in <>, so three sources
+    For Discord: tables and formulas as it can show them (rich_text.py), and the links under Cadence's web answer in <>, so three sources
     do not open three large previews over the group's conversation.
     """
-    return SOURCE_LINE.sub(r"\1<\2>", text)
+    return SOURCE_LINE.sub(r"\1<\2>", for_chat(text))
+
+
+def split_message(text: str, limit: int = DISCORD_MESSAGE_LIMIT) -> list[str]:
+    """`text` in chunks of at most `limit` characters, cut between lines."""
+
+    chunks: list[str] = []
+    current: str | None = None
+    for line in text.split("\n"):
+        if len(line) > limit:  # Only an absurdly long line is cut.
+            if current is not None:
+                chunks.append(current)
+            *pieces, line = [line[i : i + limit] for i in range(0, len(line), limit)]
+            chunks.extend(pieces)
+            current = None
+        if current is not None and len(current) + 1 + len(line) <= limit:
+            current += "\n" + line
+        else:
+            if current is not None:
+                chunks.append(current)
+            current = line
+    chunks.append(current or "")
+    return chunks
 
 
 class _Reply:

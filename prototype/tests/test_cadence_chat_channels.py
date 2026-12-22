@@ -227,7 +227,7 @@ def slack_message(text="", name="minutes.txt", **file):
 def slack_hub(slack, *answers):
     hub, asked = SlackHub(slack, "ws://unused"), []
 
-    async def ask(channel, user, build):
+    async def ask(channel, user, build, **_):
         asked.append(build("r1").args)
         return answers[len(asked) - 1]
 

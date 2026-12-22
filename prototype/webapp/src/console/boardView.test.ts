@@ -1,4 +1,4 @@
-import { fitView, keepInSight, MAX_ZOOM, MIN_ZOOM, READABLE_ZOOM, wheelFactor, zoomAt } from "./boardView";
+import { fitView, insideBoard, keepInSight, outOfSight, MAX_ZOOM, MIN_ZOOM, READABLE_ZOOM, wheelFactor, zoomAt } from "./boardView";
 
 const board = { width: 1000, height: 600 };
 
@@ -29,6 +29,21 @@ test("the notes cannot be dragged out of sight", () => {
   const notes = { left: 0, top: 0, right: 400, bottom: 200 };
   expect(keepInSight({ x: 5000, y: -5000, zoom: 1 }, notes, board)).toEqual({ x: 904, y: -104, zoom: 1 });
   expect(keepInSight({ x: 10, y: 10, zoom: 1 }, notes, board)).toEqual({ x: 10, y: 10, zoom: 1 });
+});
+
+test("a note goes anywhere the board shows, also left of and above where the canvas starts", () => {
+  const note = { width: 184, height: 112 };
+  const view = { x: 400, y: 200, zoom: 0.5 };
+  expect(insideBoard({ x: -700, y: -300 }, note, view, board)).toEqual({ x: -700, y: -300 });
+  const edge = insideBoard({ x: -9000, y: 9000 }, note, view, board);
+  expect(view.x + (edge.x + note.width / 2) * view.zoom).toBeCloseTo(0);
+  expect(view.y + (edge.y + note.height / 2) * view.zoom).toBeCloseTo(board.height);
+});
+
+test("the board knows when notes are out of sight", () => {
+  const notes = { left: 0, top: 0, right: 400, bottom: 200 };
+  expect(outOfSight(fitView(notes, board), notes, board)).toBe(false);
+  expect(outOfSight({ x: -10, y: 10, zoom: 1 }, notes, board)).toBe(true);
 });
 
 test("a notch of any mouse zooms the same; a trackpad pinch goes finely", () => {

@@ -3,7 +3,7 @@ export {
   faArrowLeft,
   faBorderAll,
   faDownLeftAndUpRightToCenter,
-  faExpand,
+  faCrosshairs,
   faArrowRight,
   faArrowUp,
   faArrowUpRightFromSquare,

@@ -80,6 +80,8 @@
 .jam__group { display: flex; border-radius: var(--r-card); background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow-card); }
 .jam__group button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-width: 2.5rem; height: 2.5rem; padding: 0 .75rem; border: 0; border-radius: var(--r-card); background: none; color: var(--ink); font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer; transition: background-color var(--dur-tap) var(--ease), color var(--dur-tap) var(--ease); }
 .jam__group button:hover:not(:disabled) { background: var(--act-s); color: var(--act); }
+/* Notes out of sight: the way back is lit. */
+.jam__group .jam__center--adrift { background: var(--act-s); color: var(--act); }
 .jam__group button:active:not(:disabled) { background: var(--inset); }
 .jam__group button:disabled { color: var(--off); cursor: default; }
 .jam__group button:focus-visible { outline: var(--focus); outline-offset: -2px; }
@@ -298,20 +300,17 @@
 .book__who > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .book__facts .avatar--tiny { border: 0; }
 .book__facts time { flex: none; color: var(--ink3); font-family: var(--font); }
-/* Saving and removing wait for the pointer or the keyboard, and stay in sight on touch screens. */
-/* The whole cover opens the file. */
-.book__front { position: relative; }
-.book__open { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+/* The whole card opens the file; saving and removing stand above it, always in sight. */
+.book__open { position: absolute; inset: 0; z-index: 1; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
 .book__open:focus-visible { outline: var(--focus); outline-offset: -3px; }
 .book__open:disabled { cursor: progress; }
 .book[aria-busy="true"] .book__sheet, .book[aria-busy="true"] .page-icon { opacity: .55; }
 .book__only { color: var(--ink3); margin-right: auto; }
-.book__tools { position: absolute; top: .55rem; right: .55rem; display: flex; gap: .35rem; transition: opacity 150ms var(--ease); }
+.book__tools { position: absolute; z-index: 2; top: .55rem; right: .55rem; display: flex; gap: .35rem; }
 .book__tools .icon-btn { width: 2rem; height: 2rem; border-radius: var(--r-field); background: var(--surface); color: var(--ink2); box-shadow: var(--shadow-soft), 0 0 0 1px var(--line-s); }
 .book__tools .icon-btn:hover { color: var(--act); }
 .book__tools .book__remove:hover { background: var(--er-bg); color: var(--er); }
-@media (hover: hover) and (min-width: 761px) { .book:not(:hover, :focus-within) .book__tools { opacity: 0; } }
-.book__confirm { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; padding: .7rem .9rem; border-top: 1px solid var(--line-s); font-size: var(--t-sm); }
+.book__confirm { position: relative; z-index: 2; background: var(--surface); display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; padding: .7rem .9rem; border-top: 1px solid var(--line-s); font-size: var(--t-sm); }
 .book__confirm span { flex: 1 1 auto; }
 .library__pager { justify-content: center; }
 .library__empty { display: grid; justify-items: center; gap: .5rem; padding: 3.5rem 1.5rem; text-align: center; }

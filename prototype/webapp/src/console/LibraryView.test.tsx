@@ -67,7 +67,7 @@ describe("the page", () => {
     expect(cards()[1].querySelector(".page-icon--pdf")).toBeInTheDocument();
   });
 
-  test("a card opens its file; an Office file is downloaded; without a file it is text only", async () => {
+  test("a card opens its file; an Office file is downloaded; without a file its text opens", async () => {
     const onFile = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("The file itself was not kept."));
     show([{ ...doc("brief.pdf", 0), file: "g1-a-1" }, { ...doc("notes.docx", 1), file: "g1-b-1" }, doc("Project description", 2)], { onFile });
     await userEvent.click(screen.getByRole("button", { name: "Open brief.pdf" }));
@@ -77,7 +77,10 @@ describe("the page", () => {
     await userEvent.click(screen.getByRole("button", { name: "Download brief.pdf" }));
     expect(onFile).toHaveBeenLastCalledWith(expect.anything(), "save");
     expect(within(cards()[2]).getByText("Text only")).toBeInTheDocument();
-    expect(within(cards()[2]).queryByRole("button", { name: /Open|Download/ })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Open Project description" }));
+    expect(onFile).toHaveBeenLastCalledWith(expect.objectContaining({ name: "Project description" }), "open");
+    await userEvent.click(screen.getByRole("button", { name: "Download Project description" }));
+    expect(onFile).toHaveBeenLastCalledWith(expect.objectContaining({ name: "Project description" }), "save");
   });
 
   test("an empty library says how to fill it, without filters", () => {

@@ -237,7 +237,7 @@ Each strategy is a YAML file in the server with a trigger description, cases whe
 
 === Rules in code, not in the prompt
 
-A prompt can ask a model to be discreet, but it cannot guarantee it. The rules that protect the group are therefore checked by the server, before and after the model writes a card (`proactive.py`): never in a private conversation, one draft at a time, a minimum gap since the last unsolicited card (2 messages and 60 seconds for a blocker, 4 messages and 2 minutes for owner and decision cards, 10 messages and 5 minutes for the others), a pause of 8 seconds in the chat before the card, never right after Cadence's own message, no card for something the plan already records, at most two unsolicited cards waiting for a click, none on a topic the group silenced with _Not now_, and nothing at all while the group has asked for quiet. @sec-rules explains them and Annex B lists all fifteen.
+A prompt can ask a model to be discreet, but it cannot guarantee it. The rules that protect the group are therefore checked by the server, before and after the model writes a card (`proactive.py`): never in a private conversation, one draft at a time, a minimum gap since the last unsolicited card (2 messages and 60 seconds for a blocker, 4 messages and 2 minutes for owner and decision cards, 10 messages and 5 minutes for the others), a pause of 8 seconds in the chat before the card, never right after Cadence's own message unless a member has just stated a need, no card for something the plan already records, at most two unsolicited cards waiting for a click, none on a topic the group silenced with _Not now_, and nothing at all while the group has asked for quiet. @sec-rules explains them and Annex B lists all fifteen.
 
 === Key prompts
 

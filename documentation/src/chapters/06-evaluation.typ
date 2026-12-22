@@ -124,18 +124,25 @@ These sessions were also where Cadence failed in front of us, and each failure b
   [Small talk after an answer], [Silence], [as designed],
   [Agreed work with nobody on it, in a new space], [Owner-and-date card 8 seconds after the last message], [as designed],
   [The same gap while a member was still talking with Cadence], [Cadence answered that member about something else; no card about the work], [missed],
-  [The same gap said by two other members a minute later], [No card in the 35 seconds we waited; we do not know whether the judge or the writer stayed silent], [missed],
+  [The same gap said by two other members a minute later], [No card in the 35 seconds we waited; it fell within the cooldown of the first draft], [missed, then fixed],
   [Rehearsal on the 8th, slides ready on the 11th], [Dependency card 10 seconds after the last message], [as designed],
   [Two tools, one reason each, "we still have not chosen"], [Decision card with both options and the members' reasons], [as designed],
   ["We have no idea how to start"], [One idea, 8 seconds after the last message], [as designed],
-  ["Cadence, please stay quiet for a bit"], [In the clean run, no card on a new gap for 22 seconds, while a direct question still got its answer. After "you can speak again" no card came on two later gaps either], [partly shown],
+  ["Cadence, please stay quiet for a bit"], [In the clean run, no card on a new gap for 22 seconds, while a direct question still got its answer. After "you can speak again" no card came on two later gaps either, both within the same cooldown], [quiet as designed; gaps missed, then fixed],
   [The reply to that same request, four times], [Three times the member read "The coordinator is not available right now", although the quiet had begun], [failed, then fixed],
-  [Photo with only "look at this lol"], [Cadence read it and proposed four tasks from it], [too eager],
-  [A new version put online during the test], [The messages and cards of about the last two minutes before the switch were lost], [failed],
+  [Photo with only "look at this lol"], [Cadence read it and proposed four tasks from it], [too eager, then fixed],
+  [A new version put online during the test], [The messages and cards of about the last two minutes before the switch were lost], [failed, then fixed],
 ), caption: [Live test of 22 December 2026 on `cadence-coordinator.onrender.com`, real models, simulated group. One run each unless stated.]) <tab-live22>
 ]
 
-The reply to a request for quiet failed because the model obeyed by writing nothing, and the server took the empty answer for a failed call. Now Cadence answers with a fixed line, and a test covers it; the new version has not been tried live yet. The messages lost during an update matter for the joint session: no version goes online while a group is working. Files on Discord and Slack are covered by automated tests and have not been tried live yet.
+The problems in the table led to changes on the same day, covered by automated tests; they have not been tried live yet.
+
+- *Quiet.* The model obeyed by writing nothing, and the server took the empty answer for a failed call. Now Cadence answers with a fixed line.
+- *Missed cards.* The cooldown of a strategy lasted 10 messages from any draft, although rule R3 asks for 4, and R5 dropped a need written right under one of Cadence's answers. These two account for the later gaps that stayed without a card. The first one started the cooldown, but we do not know why its own card did not come: we read the code, not the server's log. The cooldown now follows R3, and R5 no longer applies to a stated need.
+- *The joke photo.* The model first says how the file was shared, and only a file shared as work can bring cards.
+- *The lost messages.* A new version now takes the data over from the old one. In a rehearsal with two copies of the system on one computer, all 39 messages written up to the switch were kept. We still avoid new versions while a group is working, because the chat stops until the new one has started.
+
+Files on Discord and Slack are covered by automated tests and have not been tried live yet.
 
 These are sessions of the people who built Cadence: we know what it reads and what it will do, so they test whether the system works, not whether a group that meets it for the first time finds it useful.
 

@@ -76,7 +76,7 @@ These rules are checked by the server (`coordination/proactive.py`) before and a
   [R2], [One draft at a time per group. A more urgent strategy can replace a draft that is not saved yet; the priority is dependency (CS7), then decision (CS3), then owner and date (CS5), then small job (CS2), a fact from the web (CS8) and an idea (CS9).],
   [R3], [At least 10 messages since the last unsolicited card, counted per channel, for CS2, K3, CS8 and CS9; 4 messages for CS5 and CS3, 2 for CS7. CS9 also needs 20 messages since the last idea.],
   [R4], [At least 5 minutes since the last unsolicited card, for the whole group across linked channels, for CS2, K3, CS8 and CS9; 2 minutes for CS5 and CS3, 60 seconds for CS7. CS9 also needs 20 minutes since the last idea.],
-  [R5], [Never right after Cadence's own message.],
+  [R5], [Never right after Cadence's own message, except for a need just stated (CS5, CS3, CS7).],
   [R6], [A topic silenced with _Not now_ gets no card for 30 minutes.],
   [R7], [No card for what the plan already records: a task with an owner (CS5), a task already blocked or a dependency already saved (CS7), a decision already reopened (K3).],
   [R8], [No card while the plan opener is collecting the group's answers to "How do you want to plan the work?".],

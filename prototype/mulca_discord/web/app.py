@@ -40,8 +40,10 @@ from pydantic import BaseModel, Field, ValidationError
 
 from ..attachments import MAX_BYTES, MAX_CHARS, MAX_PICTURES, AttachmentText, extract_pictures, extract_text, to_keep
 from ..files import FILE_ID, as_served
+from ..handover import handed_over
 from .account_routes import add_account_routes, bearer
 from .connect_routes import add_connect_routes
+from .handover_routes import add_handover
 from .identity_routes import add_identity_routes
 from .hub import SpaceFull, WebHub
 
@@ -126,6 +128,7 @@ def create_web_app(
 
     add_account_routes(app, hub)
     add_connect_routes(app)  # "Add Cadence to Discord" / "Add to Slack" (connect_routes.py)
+    add_handover(app, hub)  # a new version asks for the data before it starts (handover_routes.py)
     add_identity_routes(app, hub)  # "Connect Discord" / "Connect Slack" on the profile (identity_routes.py)
 
     # CS6: groups with a deadline close get their progress assessment even when
@@ -297,6 +300,9 @@ def create_web_app(
     @app.websocket("/ws")
     async def socket(ws: WebSocket) -> None:
         await ws.accept()
+        if handed_over():  # the browser shows "Reconnecting…" and tries again until the new version answers
+            await ws.close(code=1012)
+            return
         try:
             first = await asyncio.wait_for(ws.receive_json(), AUTH_TIMEOUT_SECONDS)
         except (asyncio.TimeoutError, WebSocketDisconnect, ValueError):

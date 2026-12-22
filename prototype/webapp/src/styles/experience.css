@@ -381,14 +381,33 @@
   .settings__inline { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Cadence's short answers to an action: a toast over the page, bottom right, never a banner that pushes it down. */
-.console > .console__main { position: relative; }
-.toast { position: absolute; z-index: 40; right: 1.25rem; top: 4.25rem; width: min(26rem, calc(100% - 2.5rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: start; padding: .7rem .6rem .7rem 1rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line-s); border-left: 3px solid var(--act); border-radius: var(--r-card); box-shadow: var(--shadow-card), 0 8px 24px rgba(15, 23, 42, .12); }
-.toast__text { margin: 0; font-size: var(--t-sm); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Cadence's short answers to an action: one line in the bar of the page, between the title and the buttons.
+   Longer text grows down over the page, never pushing it. The icon and the border say what kind it is. */
+.console__news { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; }
+.toast {
+  --tone: var(--ag-fg); --edge: var(--ag-ln);
+  position: absolute; z-index: 40; top: 50%; left: 50%; translate: -50% -1.375rem;
+  box-sizing: border-box; width: max-content; max-width: min(30rem, 100%); min-height: 2.75rem;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .6rem; align-items: start;
+  padding: .375rem .375rem .375rem .75rem; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--edge); border-radius: 1.375rem; box-shadow: var(--shadow-float);
+  transition: opacity 160ms var(--ease-exit), transform 160ms var(--ease-exit);
+  animation: toast-in var(--dur-enter) var(--ease);
+}
+.toast--done { --tone: var(--ok); --edge: var(--ok-ln); }
+.toast--problem { --tone: var(--er); --edge: var(--er-ln); }
+.toast--leaving { opacity: 0; transform: translateY(-.35rem); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-.6rem) scale(.97); } }
+.toast__icon { display: grid; place-items: center; width: 1.25rem; height: 2rem; color: var(--tone); font-size: 1.05rem; }
+.toast__spin { box-sizing: border-box; width: 1.05rem; height: 1.05rem; border: 2px solid var(--ag-bg); border-top-color: var(--ag-solid); border-radius: 50%; animation: toast-spin 800ms linear infinite; }
+@keyframes toast-spin { to { rotate: 1turn; } }
+.toast__text { margin: 0; padding: .375rem 0; font-size: var(--t-sm); line-height: 1.25rem; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* The clamp hides the third line, not the bottom padding: the box ends where the second line ends. */
+.toast__text { max-height: 2.875rem; box-sizing: border-box; }
 .toast--open .toast__text { display: block; -webkit-line-clamp: none; max-height: 33vh; overflow-y: auto; }
 .toast__actions { display: flex; align-items: center; gap: .2rem; }
-.toast__actions .link-btn { font-size: var(--t-xs); white-space: nowrap; }
-.toast__close { width: 1.9rem; height: 1.9rem; }
+.toast__actions .link-btn { min-height: 2rem; font-size: var(--t-xs); white-space: nowrap; }
+.toast__close { width: 2rem; height: 2rem; border-radius: 50%; }
 
 /* Members beyond the first three: one row that opens the whole team in a popup. */
 .members__more { display: flex; align-items: center; gap: .5rem; width: 100%; margin-top: .45rem; padding: .3rem .4rem; border: 0; border-radius: var(--r-sm); background: none; color: var(--act); font: inherit; font-size: var(--t-sm); cursor: pointer; text-align: left; }
@@ -454,7 +473,13 @@
 .catchup__place { border-top: 1px solid var(--line-s); padding: .55rem 0; }
 .catchup__place summary { cursor: pointer; font-weight: 600; font-size: var(--t-sm); }
 .catchup__place .catchup__messages { margin-top: .5rem; max-height: 14rem; overflow-y: auto; }
-@media (max-width: 760px) { .toast { position: fixed; top: auto; bottom: calc(5.5rem + env(safe-area-inset-bottom)); right: 1rem; width: calc(100vw - 2rem); } }
+/* Little room in the bar (Quick access open, a small window): the full text opens under the bar, wide enough to read. */
+@media (min-width: 761px) { .console__news { container-type: inline-size; } }
+@container (max-width: 20rem) {
+  .toast--open { top: calc(100% + 1rem); translate: -50% 0; width: 26rem; max-width: 26rem; }
+}
+/* On a phone the bar has no room: over the message box, as wide as the screen. */
+@media (max-width: 760px) { .toast { position: fixed; top: auto; left: 1rem; right: 1rem; bottom: calc(5.5rem + env(safe-area-inset-bottom)); translate: none; width: fit-content; max-width: none; margin-inline: auto; } }
 .chat__log:focus-visible { outline: var(--focus); outline-offset: -3px; }
 .catchup__overview { margin: 0 0 .5rem; text-wrap: pretty; }
 .catchup__brief h4 { margin: .6rem 0 .25rem; font-size: var(--t-xs); color: var(--ink2); }

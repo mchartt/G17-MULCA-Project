@@ -18,6 +18,7 @@ export {
   faChevronLeft,
   faChevronRight,
   faCircleCheck,
+  faCircleExclamation,
   faCircleQuestion,
   faClipboardCheck,
   faClockRotateLeft,

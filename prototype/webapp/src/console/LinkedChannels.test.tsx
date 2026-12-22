@@ -25,6 +25,8 @@ test("the Connect dialog says which channels are already linked, per platform", 
 
   await userEvent.click(screen.getByRole("radio", { name: "Slack" }));
   expect(screen.queryByText(/is already connected/)).toBeNull();
+  expect(screen.getByText("No Slack channel is connected to this space yet.")).toBeInTheDocument();
+  expect(screen.getByText(/connects when you paste the link in it \(step 2\)/)).toBeInTheDocument();
   expect(screen.queryByRole("heading", { name: "To connect another channel" })).toBeNull();
 });
 

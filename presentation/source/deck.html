@@ -600,7 +600,7 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:28px;width:100%;b
     <div class="k d"><div class="num" style="font-size:54px">20 Nov</div><p>first live run on the web: the owner card came, but with no owner suggested</p></div>
     <div class="k"><div class="num" style="font-size:54px">24 Nov</div><p>decision card after the third message; the same exchange replayed got none</p></div>
     <div class="k"><div class="num" style="font-size:54px">1 Dec</div><p>web, Discord and Slack in sync; two sync bugs found, fixed on 14 Dec</p></div>
-    <div class="k y"><div class="num" style="font-size:54px">21 Dec</div><p>text, cards, sync and answers from the plan work; voice not yet transcribed</p></div>
+    <div class="k y"><div class="num" style="font-size:54px">21 Dec</div><p>text, cards and sync work; after five fixes, a blocker said aloud in a call becomes a card</p></div>
     <div class="k"><div class="num" style="font-size:54px">13 Jan</div><p>joint session at the i3lab with the other course groups</p></div>
   </div>
   <div class="quote">
@@ -652,14 +652,14 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:28px;width:100%;b
   <h1>Three questions, <em>three kinds of evidence.</em></h1>
   <div class="ev">
     <div class="card"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2" /><path d="M6.453 15h11.094" /><path d="M8.5 2h7" /></svg>Automated tests</div><div class="q">Does the code do what we designed?</div>
-      <div class="bign">1,523</div><div class="bl">unit and integration tests passed on 14 Dec; 1 failed, a lab voice test</div>
-      <div class="sm"><b>Server, channels, web app.</b> Nothing changes without a click; with the switch off the lab's server is unchanged. Browser suite 11 of 17: five tests predate a rule or wording change, one found two chat colours below WCAG contrast.</div></div>
+      <div class="bign">1,828</div><div class="bl">unit and integration tests passed on 22 Dec; none failed</div>
+      <div class="sm"><b>Server, channels, web app.</b> Nothing changes without a click; with the switch off the lab's server is unchanged. Browser suite: 28 of 28 full flows pass.</div></div>
     <div class="card"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" /><path d="M14 2v5a1 1 0 0 0 1 1h5" /><path d="M10 9H8" /><path d="M16 13H8" /><path d="M16 17H8" /></svg>Written corpora, real model</div><div class="q">Does it step in at the right time, and stay silent otherwise?</div>
       <div class="bign">22 / 22</div><div class="bl">dependency cards written when one was expected (dev set, 2 runs)</div>
       <div class="sm"><b>1 false card</b> in 26 runs where none was expected, after one prompt change. Invalid answers 42/70 → 0/48; latency ~10 s → ~4 s. Labels written before each run.</div></div>
     <div class="card"><div class="lbl"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg>Real conversations</div><div class="q">Does it work in a real group chat?</div>
       <div class="bign">≈ $0.003</div><div class="bl">model cost of one card draft, in the team's logged live run (estimate)</div>
-      <div class="sm"><b>Our own sessions</b> on the web, Discord and Slack: text, cards and sync work live; voice not yet. Next: the joint session on 13 January. Axe on 24 screens: no WCAG 2.1 A/AA violations.</div></div>
+      <div class="sm"><b>Our own sessions</b> on the web, Discord and Slack: text, cards and sync work live; voice tried with one speaker. Next: the joint session on 13 January. Axe on 24 screens: no WCAG 2.1 A/AA violations.</div></div>
   </div>
 </section>
 
@@ -676,7 +676,7 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:28px;width:100%;b
     </div>
     <div class="next">
       <div class="first"><b>A study with 4–6 real groups, over a whole project</b><span>Half with proactive cards switched off: tasks left without owner or date, cards turned down, whether members feel in charge (RQ1, RQ2).</span></div>
-      <div><b>Web search and documents</b><span>Facts from outside with their link; minutes and reports drafted from the plan.</span></div>
+      <div><b>Documents from the plan</b><span>Minutes and reports drafted from what the group confirmed.</span></div>
       <div><b>A shared calendar</b><span>One synced view of deadlines and meetings.</span></div>
       <div><b>Reading across channels</b><span>Catch-up already reads every channel; next, the judge too, with care for privacy.</span></div>
       <div><b>A stronger writer, same corpus</b><span>Does the last false dependency card go, and at what cost?</span></div>
@@ -695,7 +695,7 @@ table.cmp{border-collapse:separate;border-spacing:0;margin-top:28px;width:100%;b
       <div class="thx">Thank you. We are happy to take your questions.</div>
       <div class="by">Ctrl+Alt+Design, group 17</div>
     </div>
-    <div class="qr2"><div class="qw"><img src="assets/qr.svg" alt="QR code to the Cadence web app"></div><div class="cap">Try Cadence now</div><div class="url">cadence-group-coordinator.vercel.app</div></div>
+    <div class="qr2"><div class="qw"><img src="assets/qr.svg" alt="QR code to the Cadence web app"></div><div class="cap">Try Cadence now</div><div class="url">cadence-coordinator.onrender.com</div></div>
   </div>
 </section>
 

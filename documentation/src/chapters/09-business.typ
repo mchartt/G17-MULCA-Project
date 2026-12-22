@@ -4,7 +4,7 @@
 
 == The opportunity
 
-Group projects are a fixed part of university courses, and every one of them has the coordination problems of chapter 2. The tools students use to talk are already chosen: Discord and Slack servers for courses and student associations, WhatsApp groups, sometimes Teams. AI features for coordination are arriving in these tools, but in forms that a student group does not use: Teams Facilitator needs a Copilot licence and works only inside scheduled meetings @msfacilitator2026; Slackbot acts on triggers a user sets up inside Slack @slackbot2026; Planner, Notion and Asana draw dependencies that someone has to enter (chapter 3). Our friends' group used Discord and WhatsApp, none of these.
+Group projects are a fixed part of university courses, and every one of them has the coordination problems of chapter 2. The tools students use to talk are already chosen: Discord and Slack servers for courses and student associations, WhatsApp groups, sometimes Teams. AI features for coordination are arriving in these tools, but in forms that a student group does not use: Teams Facilitator needs a Copilot licence and works only inside scheduled meetings @msfacilitator2026; Slackbot acts on triggers a user sets up inside Slack @slackbot2026; Planner, Notion and Asana draw dependencies that someone has to enter (chapter 3).
 
 Cadence joins the group's existing Discord, Slack or web space, reads the chat, and changes the plan only when a member confirms. On Discord a server admin installs the bot once, with the message-content permission.
 
@@ -22,7 +22,9 @@ The model cost of one card is small. In the team's logged live run of 15 Novembe
 
 With these numbers we can estimate one group-week. A busy group writing 300 messages a week, with ten cards, costs about 300 × \$0.0005 + 10 × \$0.0035 ≈ *\$0.19 per week* in model calls. A seven-week project is then under \$1.50 per group. This is our estimate from logged prices and an assumed message volume, not a measured average; voice transcription and catch-up summaries would add to it.
 
-Hosting is the other cost: the demo runs on free tiers (Vercel, Render). The judge is about 80% of the model cost (\$0.15 of \$0.19 a week), because it reads every message; a course with 30 groups would spend about \$40 on model calls over a seven-week project, before hosting.
+Two choices of December change this estimate. The live site now runs the larger judge, `gpt-realtime-2.1`, whose list price per input token is about seven times that of the small one measured above: with it the same group-week would cost about \$1.10 instead of \$0.19 (our estimate, not measured). And a web search costs much more than a card: 17 searches of our evaluation cost about \$1.15, so about \$0.07 each. A course that pays for its own groups would start with the small judge and a weekly limit on searches.
+
+Hosting is the other cost: the demo runs on free tiers (Render for the server, GitHub Actions for the builds, Supabase for the copy of the data). With the small judge, the judge is about 80% of the model cost (\$0.15 of \$0.19 a week), because it reads every message; a course with 30 groups would spend about \$40 on model calls over a seven-week project, before hosting.
 
 == Revenue model
 

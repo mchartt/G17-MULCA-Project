@@ -41,23 +41,21 @@ def deployment():
     br = d.node(L + 6, ya + 8, LW - 12, "Browser", None, "browser", h=rowh - 8)
     da = d.node(L + 6, yb + 8, LW - 12, "Discord app", None, "brand-discord", h=rowh - 8)
     sa = d.node(L + 6, yc + 8, LW - 12, "Slack app", None, "brand-slack", h=rowh - 8)
-    site = d.node(M, ya + 8, MW, "Vercel", "public site", "world", h=rowh - 8)
+    gh = d.node(M - 24, yc + rowh + 14, MW + 24, "GitHub Actions", "tests, builds the image", "brand-github", h=34)
     api = d.node(M, yb + 8, MW, "Discord and Slack APIs", "bot events, buttons", "cloud", h=yc + rowh - yb - 8)
     gR = d.group(R, top - 14, RW, 3 * rowh + 2 * 12 + 30 + 52, "Render, Frankfurt", "brand-docker", "one container")
     sw = 74
     web = d.node(R + 6, ya + 8, sw, "Web app + adapter", None, h=rowh - 2)
     bots = d.node(R + 6, yb + 8, sw, "Discord client, Slack hub", None, h=yc + rowh - yb - 8)
     ms = d.node(R + 6 + sw + 8, ya + 8, RW - sw - 20, "MUCA-Server", "Cadence coordinator: judge, rules, writer, confirm gate", None, h=yc + rowh - ya - 8)
-    db = d.node(R + 6, yc + rowh + 14, RW - 12, "SQLite files", "plan, cards, memory; lost on restart", "database", h=34)
+    db = d.node(R + 6, yc + rowh + 14, RW - 12, "SQLite files", "plan, cards, memory", "database", h=34)
     az = d.node(A, ya + 8, AW, "Azure OpenAI", "France Central", "cloud", h=yc + rowh - ya - 8)
-    d.line([br.right(0.3), (site.x, br.y + br.h * 0.3)])
-    d.label((br.r + site.x) / 2, br.y + br.h * 0.3 - 3, "HTTPS", size=6.6)
-    # under the Vercel box: long, straight runs centred in the two gaps
-    yb = max(site.b, br.b) + 6
-    xg1, xg2 = (br.r + site.x) / 2, (site.r + web.x) / 2
-    wy = web.y + web.h * 0.7
-    d.line([br.right(0.8), (xg1, br.y + br.h * 0.8), (xg1, yb), (xg2, yb), (xg2, wy), (web.x, wy)])
-    d.label((xg1 + xg2) / 2, yb + 9, "WebSocket", size=6.6, bg=False)
+    sb = d.node(A, yc + rowh + 14, AW, "Supabase", "copy, files", "database", h=34)
+    # straight from the browser to the web app: nothing sits in between
+    d.line([(br.r, br.cy), (web.x, br.cy)])
+    d.label((br.r + web.x) / 2, br.cy - 3, "HTTPS and WebSocket", size=6.6)
+    d.line([gh.right(), (gR.x if gR else R, gh.cy)], dash="3 2")
+    d.line([db.right(), (sb.x, db.cy)])
     d.line([da.right(), (api.x, da.cy)])
     d.line([sa.right(), (api.x, sa.cy)])
     d.line([api.right(), (bots.x, api.cy)])
@@ -232,12 +230,12 @@ def sequence():
             ("m", 1, 2, "chat turn"),
             ("s", 2, "judge picks owner-and-date, or stays silent"),
             ("m", 2, 3, "offer"),
-            ("s", 3, "rules R1–R5, R8, R10"),
+            ("s", 3, "rules R1–R5, R8, R10, R13"),
             ("alt", "if a rule says no: no card, stop here"),
             ("m", 3, 4, "draft request"),
             ("s", 4, "strict JSON, server check, one retry"),
             ("r", 4, 3, "draft or nothing"),
-            ("s", 3, "rules R6, R7, R9 on the draft"),
+            ("s", 3, "rules R6, R7, R9, R14 on the draft"),
             ("m", 3, 6, "save card, pending for 48 h"),
             ("m", 3, 1, "card to every linked channel"),
             ("r", 1, 7, "dashed card: “Stepping in because…”"),

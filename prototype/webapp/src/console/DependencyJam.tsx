@@ -6,10 +6,11 @@
 // The board is for looking; the list below says the same in words, for the
 // keyboard and for screen readers.
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { faCheck, faCircleCheck, faLink, faMinus, faPlus, faUpRightAndDownLeftFromCenter } from "../lib/icons";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
+import { faBorderAll, faCheck, faCircleCheck, faDownLeftAndUpRightToCenter, faExpand, faLink, faMinus, faPlus, faUpRightAndDownLeftFromCenter } from "../lib/icons";
 import type { MemberId, Proposal } from "../lib/types";
 import { Capped } from "./Capped";
+import { fitView, keepInSight, MAX_ZOOM, MIN_ZOOM, READABLE_ZOOM, wheelFactor, zoomAt, type Box, type Point, type Size, type View } from "./boardView";
 import { layoutDependencies } from "./graph";
 import { finishedLongAgo, waitingOn, type Task } from "./plan";
 import { useNow } from "./useNow";
@@ -22,7 +23,6 @@ const PAD = 40;
 const PORT = 18; // diameter of the dots on the notes
 const STORE = "cadence.jam";
 
-type Point = { x: number; y: number };
 type Suggestion = { proposalId: string; from: string; to: string; question: string };
 
 const STATUS_NAMES: Record<string, string> = { todo: "To do", doing: "In progress", done: "Done", blocked: "Blocked" };
@@ -99,7 +99,7 @@ export function DependenciesPage({ tasks: allTasks, proposals, nameOf, onNew, on
   return (
     <section className="page jam-page" aria-label="Dependencies">
       <header className="page__head">
-        <p className="muted">When a task needs another one finished first, it waits on it. Drag a note to move it; drag its dot onto another note to link them; click an arrow to change it.</p>
+        <p className="muted">Drag a note to move it, or its dot onto the note that waits on it. Click an arrow to change the link.</p>
         <div className="page__actions">
           {withIds.length > 1 && <button className="btn btn--soft btn--small" onClick={() => onLink(null)}><FontAwesomeIcon icon={faLink} /> Link tasks</button>}
           {finished.length > 0 && (
@@ -179,7 +179,12 @@ export function DependenciesPage({ tasks: allTasks, proposals, nameOf, onNew, on
 function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { tasks: Task[]; ideas: Suggestion[]; nameOf: (id?: MemberId | null) => string | undefined; onLink: (taskId: string) => void; onConnect?: (from: string, to: string) => void; onDisconnect?: (from: string, to: string) => void }) {
   const auto = useMemo(() => startPositions(tasks, ideas), [tasks, ideas]);
   const [moved, setMoved] = useState<Record<string, Point>>(savedPositions);
-  const [view, setView] = useState({ x: 0, y: 0, zoom: 1 });
+  const [view, setView] = useState<View>({ x: 0, y: 0, zoom: 1 });
+  const [glides, setGlides] = useState(false);
+  const [large, setLarge] = useState(false);
+  const touched = useRef(false); // a member moved the view or a note
+  const fingers = useRef(new Map<number, Point>());
+  const frame = useRef<HTMLDivElement>(null);
   const drag = useRef<{ kind: "note" | "pan" | "wire" | "cut"; id?: string; waits?: string; start: Point; origin: Point; moved: boolean } | null>(null);
   // A link being drawn: from the dot of a note to the pointer (canvas coordinates).
   // `cut` is the waiting note whose existing link is being pulled off by its end dot.
@@ -191,17 +196,117 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
 
   const edges = tasks.flatMap((t) => (t.depends_on ?? []).filter((d) => auto[d] || moved[d]).map((d) => ({ from: d, to: t.task_id!, done: tasks.find((x) => x.task_id === d)?.status === "done" })));
 
-  const fit = useCallback(() => {
-    const el = board.current;
-    if (!el) return;
+  const notes = useMemo((): Box => {
     const all = tasks.map((t) => pos(t.task_id!));
-    const width = Math.max(...all.map((p) => p.x)) + NOTE_W + PAD;
-    const height = Math.max(...all.map((p) => p.y)) + NOTE_H + PAD;
-    const zoom = Math.max(0.4, Math.min(1, el.clientWidth / width, el.clientHeight / height));
-    setView({ x: 0, y: 0, zoom });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [tasks, moved, auto]);
-  useEffect(() => fit(), [tasks.length]); // eslint-disable-line react-hooks/exhaustive-deps
+    return {
+      left: Math.min(...all.map((p) => p.x)), top: Math.min(...all.map((p) => p.y)),
+      right: Math.max(...all.map((p) => p.x)) + NOTE_W, bottom: Math.max(...all.map((p) => p.y)) + NOTE_H,
+    };
+  }, [tasks, moved, auto]); // eslint-disable-line react-hooks/exhaustive-deps
+  const boardSize = (): Size => ({ width: board.current?.clientWidth ?? 0, height: board.current?.clientHeight ?? 0 });
+
+  /** Look from somewhere else. `glide`: a button was pressed, so the board travels there instead of jumping. */
+  const look = (next: (v: View) => View, glide = false) => {
+    setGlides(glide);
+    setView((v) => keepInSight(next(v), notes, boardSize()));
+  };
+  const fit = (smallest?: number, glide = false) => {
+    const size = boardSize();
+    if (!size.width) return;
+    touched.current = false;
+    look(() => fitView(notes, size, smallest), glide);
+  };
+  // Until a member has moved something, every change of the plan is brought into view; after that the view is theirs.
+  useEffect(() => { if (!touched.current && !drag.current) fit(READABLE_ZOOM); }, [notes]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Listeners that live as long as the board call the newest functions through this.
+  const latest = useRef({ look, fit, large });
+  latest.current = { look, fit, large };
+
+  // The board changed size: until a member has moved the view, everything stays in the middle.
+  useEffect(() => {
+    if (!board.current || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => (touched.current ? latest.current.look((v) => v) : latest.current.fit(READABLE_ZOOM)));
+    observer.observe(board.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Ctrl + wheel, or a pinch on a trackpad, zooms the board and never the page. React listens to the
+  // wheel passively, where preventDefault does nothing: the page used to zoom together with the board.
+  useEffect(() => {
+    const el = frame.current;
+    if (!el) return;
+    const at = (e: { clientX: number; clientY: number }): Point => {
+      const box = board.current!.getBoundingClientRect();
+      return { x: e.clientX - box.left, y: e.clientY - box.top };
+    };
+    const wheel = (e: WheelEvent) => {
+      const zooms = e.ctrlKey || e.metaKey;
+      if (!zooms && !latest.current.large) return; // a plain wheel scrolls the page, as everywhere
+      e.preventDefault();
+      if (drag.current) return;
+      touched.current = true;
+      if (zooms) latest.current.look((v) => zoomAt(v, at(e), wheelFactor(e.deltaY, e.deltaMode)));
+      else latest.current.look((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }));
+    };
+    // Safari on a Mac has its own events for a pinch.
+    let scale = 1;
+    const gesture = (e: Event) => {
+      e.preventDefault();
+      const g = e as Event & { scale: number; clientX: number; clientY: number };
+      const factor = e.type === "gesturestart" ? 1 : g.scale / scale;
+      scale = e.type === "gesturestart" ? 1 : g.scale;
+      touched.current = true;
+      if (!fingers.current.size) latest.current.look((v) => zoomAt(v, at(g), factor));
+    };
+    el.addEventListener("wheel", wheel, { passive: false });
+    el.addEventListener("gesturestart", gesture, { passive: false });
+    el.addEventListener("gesturechange", gesture, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", wheel);
+      el.removeEventListener("gesturestart", gesture);
+      el.removeEventListener("gesturechange", gesture);
+    };
+  }, []);
+
+  // Large: the board over the whole window, in the browser's top layer; its popups still open above it.
+  useLayoutEffect(() => {
+    if (!large) return;
+    const el = frame.current;
+    el?.showPopover?.();
+    const key = (e: KeyboardEvent) => { if (e.key === "Escape" && !document.querySelector("dialog[open]")) setLarge(false); };
+    document.addEventListener("keydown", key);
+    return () => document.removeEventListener("keydown", key);
+  }, [large]);
+
+  /** Two fingers on a touch screen: their distance zooms, their middle drags. */
+  const pinch = (): { middle: Point; apart: number } => {
+    const [a, b] = [...fingers.current.values()] as [Point, Point];
+    return { middle: { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }, apart: Math.max(1, Math.hypot(a.x - b.x, a.y - b.y)) };
+  };
+  const inBoard = (p: Point): Point => {
+    const box = board.current!.getBoundingClientRect();
+    return { x: p.x - box.left, y: p.y - box.top };
+  };
+  const fingerDown = (e: ReactPointerEvent) => {
+    if (e.pointerType !== "touch") return;
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (fingers.current.size < 2) return;
+    e.stopPropagation(); // the second finger zooms: whatever the first one was dragging stays where it is
+    if (drag.current?.kind === "note" && drag.current.moved) keepPositions(moved);
+    drag.current = null;
+    setWire(null);
+  };
+  const fingerMove = (e: ReactPointerEvent) => {
+    if (!fingers.current.has(e.pointerId)) return;
+    if (fingers.current.size !== 2) return void fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const before = pinch();
+    fingers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    const after = pinch();
+    touched.current = true;
+    look((v) => zoomAt({ ...v, x: v.x + after.middle.x - before.middle.x, y: v.y + after.middle.y - before.middle.y }, inBoard(after.middle), after.apart / before.apart));
+  };
+  const fingerUp = (e: ReactPointerEvent) => void fingers.current.delete(e.pointerId);
 
   /** The pointer in canvas coordinates (the canvas is panned and zoomed). */
   const onCanvas = (e: { clientX: number; clientY: number }): Point => {
@@ -237,8 +342,14 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
       setWire({ from: d.id!, to: onCanvas(e), over: over && over !== d.id ? over : null, cut: d.waits });
       return;
     }
-    if (d.kind === "pan") setView((v) => ({ ...v, x: d.origin.x + dx, y: d.origin.y + dy }));
-    else if (d.id) setMoved((m) => ({ ...m, [d.id!]: { x: Math.max(0, d.origin.x + dx / view.zoom), y: Math.max(0, d.origin.y + dy / view.zoom) } }));
+    if (d.kind === "pan") {
+      touched.current = true;
+      look((v) => ({ ...v, x: d.origin.x + dx, y: d.origin.y + dy }));
+    }
+    else if (d.id) {
+      touched.current = true;
+      setMoved((m) => ({ ...m, [d.id!]: { x: Math.max(0, d.origin.x + dx / view.zoom), y: Math.max(0, d.origin.y + dy / view.zoom) } }));
+    }
   };
   const up = (e?: ReactPointerEvent) => {
     const d = drag.current;
@@ -260,13 +371,29 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
     if (d?.kind === "note" && d.moved) keepPositions(moved);
     if (d?.kind === "note" && !d.moved && d.id) onLink(d.id);
   };
-  const zoomBy = (factor: number) => setView((v) => ({ ...v, zoom: Math.max(0.4, Math.min(1.6, v.zoom * factor)) }));
+  /** The buttons zoom around the middle of the board. */
+  const zoomBy = (factor: number) => {
+    touched.current = true;
+    const { width, height } = boardSize();
+    look((v) => zoomAt(v, { x: width / 2, y: height / 2 }, factor), true);
+  };
+  /** A note reached with the keyboard comes into the board. */
+  const reveal = (id: string) => {
+    const { width, height } = boardSize();
+    const p = pos(id);
+    if (!width) return;
+    look((v) => {
+      const inside = (offset: number, at: number, size: number, room: number) =>
+        Math.min(Math.max(offset, 24 - at * v.zoom), room - 72 - (at + size) * v.zoom);
+      return { ...v, x: inside(v.x, p.x, NOTE_W, width), y: inside(v.y, p.y, NOTE_H, height) };
+    }, true);
+  };
   const tidy = () => {
     const kept = savedPositions();
     for (const t of tasks) delete kept[t.task_id!];
     keepPositions(kept);
     setMoved(kept);
-    setTimeout(fit, 0);
+    setTimeout(() => latest.current.fit(READABLE_ZOOM, true), 0);
   };
 
   /**
@@ -292,6 +419,7 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
     const ye = down ? y2 - R : y2 + R;
     return { d: `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${ye - bend}, ${x2} ${ye}`, end: { x: x2, y: y2 } };
   };
+  const percent = `${Math.round(view.zoom * 100)}%`;
   const curve = (a: Point, b: Point) => route(a, b).d;
   const size = tasks.reduce((s, t) => {
     const p = pos(t.task_id!);
@@ -299,24 +427,21 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
   }, { w: 600, h: 300 });
 
   return (
-    <div className="jam" aria-label="Dependency board">
-      <div className="jam__tools" role="toolbar" aria-label="Board">
-        <button className="btn btn--soft btn--round" aria-label="Zoom out" onClick={() => zoomBy(0.85)}><FontAwesomeIcon icon={faMinus} /></button>
-        <span className="small jam__zoom" aria-live="polite">{Math.round(view.zoom * 100)}%</span>
-        <button className="btn btn--soft btn--round" aria-label="Zoom in" onClick={() => zoomBy(1.15)}><FontAwesomeIcon icon={faPlus} /></button>
-        <button className="btn btn--soft btn--small" onClick={fit}><FontAwesomeIcon icon={faUpRightAndDownLeftFromCenter} /> Fit</button>
-        <button className="btn btn--soft btn--small" onClick={tidy}>Tidy up</button>
-      </div>
+    <div ref={frame} className={`jam${large ? " jam--large" : ""}`} popover={large ? "manual" : undefined} role="group" aria-label="Dependency board">
       <div
         ref={board}
         className="jam__board"
+        style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${22 * view.zoom * (view.zoom < 0.6 ? 2 : 1)}px ${22 * view.zoom * (view.zoom < 0.6 ? 2 : 1)}px` }}
+        onPointerDownCapture={fingerDown}
+        onPointerMoveCapture={fingerMove}
+        onPointerUpCapture={fingerUp}
+        onPointerCancelCapture={fingerUp}
         onPointerDown={(e) => down(e, "pan")}
         onPointerMove={move}
         onPointerUp={(e) => up(e)}
         onPointerCancel={() => up()}
-        onWheel={(e) => { if (e.ctrlKey || e.metaKey) { e.preventDefault(); zoomBy(e.deltaY < 0 ? 1.08 : 0.92); } }}
       >
-        <div className="jam__canvas" style={{ width: size.w, height: size.h, transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}>
+        <div className={`jam__canvas${glides ? " jam__canvas--glides" : ""}`} style={{ width: size.w, height: size.h, transform: `translate(${view.x}px, ${view.y}px) scale(${view.zoom})` }}>
           <svg className="jam__wires" width={size.w} height={size.h} aria-hidden="true">
             <defs>
               <marker id="jam-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" className="jam__head" /></marker>
@@ -351,6 +476,7 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
                 className={`note note--${status}${wire?.over === t.task_id ? " note--target" : ""}`}
                 style={{ left: p.x, top: p.y, width: NOTE_W, height: NOTE_H, ["--tilt" as string]: `${((i % 5) - 2) * 0.6}deg` }}
                 onPointerDown={(e) => down(e, "note", t.task_id!)}
+                onFocus={(e) => { if (!drag.current && e.currentTarget.matches(":focus-visible")) reveal(t.task_id!); }}
                 title={t.title}
               >
                 <span className="note__title">{t.title}</span>
@@ -394,6 +520,20 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
             );
           })}
         </div>
+      </div>
+      <div className="jam__tools" role="toolbar" aria-label="Board">
+        <span className="jam__group">
+          <button type="button" aria-label="Zoom out" title="Zoom out (Ctrl + wheel)" disabled={view.zoom <= MIN_ZOOM} onClick={() => zoomBy(1 / 1.25)}><FontAwesomeIcon icon={faMinus} /></button>
+          <button type="button" className="jam__zoom" aria-label={`Zoom ${percent}, back to 100%`} title="Back to 100%" onClick={() => zoomBy(1 / view.zoom)}>{percent}</button>
+          <button type="button" aria-label="Zoom in" title="Zoom in (Ctrl + wheel)" disabled={view.zoom >= MAX_ZOOM} onClick={() => zoomBy(1.25)}><FontAwesomeIcon icon={faPlus} /></button>
+        </span>
+        <span className="jam__group">
+          <button type="button" aria-label="Fit" title="See every note" onClick={() => fit(undefined, true)}><FontAwesomeIcon icon={faExpand} /><span className="jam__word">Fit</span></button>
+          <button type="button" aria-label="Tidy up" title="Put the notes back in order" onClick={tidy}><FontAwesomeIcon icon={faBorderAll} /><span className="jam__word">Tidy up</span></button>
+        </span>
+        <span className="jam__group">
+          <button type="button" aria-label={large ? "Close full view" : "Full view"} title={large ? "Close full view (Esc)" : "Use the whole window"} onClick={() => setLarge(!large)}><FontAwesomeIcon icon={large ? faDownLeftAndUpRightToCenter : faUpRightAndDownLeftFromCenter} /></button>
+        </span>
       </div>
     </div>
   );

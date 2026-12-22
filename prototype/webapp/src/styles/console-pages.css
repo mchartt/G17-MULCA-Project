@@ -64,16 +64,36 @@
 .jam-idea p { font-size: var(--t-sm); overflow-wrap: anywhere; }
 .jam-idea__mark { display: inline-grid; place-items: center; width: 1.6rem; height: 1.6rem; border-radius: 7px; background: var(--ag-solid); color: #fff; font-size: var(--t-cap); font-weight: 700; }
 @media (max-width: 640px) { .jam-idea { grid-template-columns: auto minmax(0, 1fr); } .jam-idea .btn { grid-column: 2; justify-self: start; } }
-.jam { position: relative; border-radius: var(--r-dialog); border: 1px solid var(--line-s); overflow: hidden; background: var(--surface); }
-.jam__tools { display: flex; gap: .35rem; align-items: center; justify-content: flex-end; padding: .45rem .6rem; border-bottom: 1px solid var(--line-s); background: var(--surface); }
-.jam__tools .btn--round { width: 2rem; height: 2rem; }
-.jam__zoom { min-width: 2.8rem; text-align: center; font-variant-numeric: tabular-nums; color: var(--ink2); }
+/* One height, whatever is on the board or below it: it changes only with the window. It is set here, on
+   the item of the page's grid: set on the board inside, a long list below squeezed the whole jam. */
+.jam { position: relative; box-sizing: border-box; height: min(40rem, 100dvh - 13rem); min-height: 22rem; border-radius: var(--r-dialog); border: 1px solid var(--line-s); overflow: hidden; background: var(--surface); }
 .jam__board {
-  height: clamp(22rem, 58vh, 40rem); overflow: hidden; cursor: grab; touch-action: none; user-select: none;
-  background-color: #FBFBFD; background-image: radial-gradient(circle, #D3D8E2 1px, transparent 1.2px); background-size: 22px 22px;
+  height: 100%; overflow: hidden; overflow: clip; cursor: grab; touch-action: none; user-select: none;
+  background-color: #FBFBFD; background-image: radial-gradient(circle, #D3D8E2 1px, transparent 1.2px);
+}
+.jam--large { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; border-radius: 0; }
+/* The buttons stand on the left: on the right the "Task added" message covered New task for a few seconds. */
+.jam-page .page__actions { order: -1; }
+.jam-page .page__head > p { flex: 0 1 auto; font-size: var(--t-sm); }
+/* The controls float over the board, in three groups: zoom, order, size. */
+.jam__tools { position: absolute; right: .9rem; bottom: .9rem; display: flex; gap: .5rem; }
+.jam__group { display: flex; border-radius: var(--r-card); background: var(--surface); box-shadow: 0 0 0 1px var(--line), var(--shadow-card); }
+.jam__group button { display: inline-flex; align-items: center; justify-content: center; gap: .45rem; min-width: 2.5rem; height: 2.5rem; padding: 0 .75rem; border: 0; border-radius: var(--r-card); background: none; color: var(--ink); font: inherit; font-size: var(--t-xs); font-weight: 600; cursor: pointer; transition: background-color var(--dur-tap) var(--ease), color var(--dur-tap) var(--ease); }
+.jam__group button:hover:not(:disabled) { background: var(--act-s); color: var(--act); }
+.jam__group button:active:not(:disabled) { background: var(--inset); }
+.jam__group button:disabled { color: var(--off); cursor: default; }
+.jam__group button:focus-visible { outline: var(--focus); outline-offset: -2px; }
+.jam__group .jam__zoom { min-width: 3.4rem; padding: 0; font-variant-numeric: tabular-nums; color: var(--ink2); }
+@media (max-width: 760px) {
+  .jam:not(.jam--large) { height: 60dvh; }
+  .jam__tools { left: .6rem; right: .6rem; bottom: .6rem; justify-content: space-between; }
+  .jam__group button { min-width: 2.75rem; height: 2.75rem; padding: 0; }
+  .jam__word { display: none; }
 }
 .jam__board:active { cursor: grabbing; }
 .jam__canvas { position: relative; transform-origin: 0 0; }
+.jam__canvas--glides { transition: transform var(--dur-enter) var(--ease); }
+@media (prefers-reduced-motion: reduce) { .jam__canvas--glides { transition: none; } }
 .jam__wires { position: absolute; inset: 0; overflow: visible; pointer-events: none; }
 .jam__wire { fill: none; stroke: var(--ink3); stroke-width: 2; }
 .jam__wire--done { stroke: var(--ok); opacity: .6; }

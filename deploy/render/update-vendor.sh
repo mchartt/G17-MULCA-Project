@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Refreshes the copy of muca-server that Render builds with.
+# Refreshes the copy of muca-server that Render runs.
 #
-# Render builds ONE repository and deploys the branch gitlab-dev. That branch
+# Cadence online is ONE image, built from the branch gitlab-dev. That branch
 # holds this project plus a copy of muca-server in vendor/muca-server, which
 # the Dockerfile installs. When the server changes, the copy must follow.
 #

@@ -34,6 +34,7 @@ import discord
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
 from ..addressing import FollowUps, for_cadence
+from ..answers import ANSWER_TIMEOUT_SECONDS, BackgroundAnswers, LateAnswers, WaitingRequests, ask_args
 from ..attachments import AttachmentText, files_for_cadence
 from ..dispatch import quiet_links, split_message
 from ..files import FileStore
@@ -46,7 +47,7 @@ from .cards import CardButton, card_view, proposal_embed, why_text
 from .easy_start import GUILD_WELCOME, VOICE_OFFER, VoiceOffer, greeting_channel, voice_channels
 from .mirror_look import OWN_WEBHOOK_IDS, WEBHOOK_NAME, author_name, avatar_url
 from .place import discord_place, place_command
-from .texts import mirror_text
+from .texts import NO_ANSWER, answer_text, mirror_text
 
 if TYPE_CHECKING:
     from ..runtime import BotManager, BotRuntime
@@ -57,27 +58,16 @@ LINKED_NEXT = "In a voice call, `/coordinator voice` lets me listen and keep the
 
 logger = logging.getLogger(__name__)
 
-# The kickoff waits for the model: give it time, then say so.
-ANSWER_TIMEOUT_SECONDS = 60
 NOT_LINKED = "Cadence works only in a server's text channel: run this in your group's channel."
-NO_ANSWER = (
-    "The coordinator is still working. If it succeeds, the card appears in "
-    "this channel: no need to try again."
-)
 UNAVAILABLE = "The coordinator is not available right now. The chat still works; try again in a minute."
 # A message to Cadence whose answer is late: said once, posted when it comes.
 ASK_SLOW = "Cadence is taking longer than usual: its answer will appear here."
-LATE_ANSWER_LIMIT = 50
-# A late answer that has not come after this long: Cadence says it could not
-# answer (every message to Cadence ends in an answer or an error).
-LATE_ANSWER_SECONDS = 180
 
 
 class CoordinatorBridge:
     def __init__(self, manager: "BotManager") -> None:
         self._manager = manager
-        # request id -> future woken by the server's answer
-        self._waiting: dict[str, asyncio.Future] = {}
+        self._waiting = WaitingRequests()
         # (conversation id, proposal id) -> the Discord message showing the card
         # there (this run only). Per channel: two Discord channels linked to the
         # same web space each show their own copy of a group's card.
@@ -90,10 +80,10 @@ class CoordinatorBridge:
         # answers that came late: request id -> (channel, maybe).
         self._follow_ups = FollowUps()
         self._photos = RecentPhotos()
-        self._answers: set[asyncio.Task] = set()
+        self._answers = BackgroundAnswers()
         # Follow-ups also sent to Cadence's ask, until runtime.py marks their user_text.
         self._offered: set[str] = set()
-        self._late: dict[str, tuple[Any, bool]] = {}
+        self._late: LateAnswers[tuple[Any, bool]] = LateAnswers()
         # Copies of messages from the group's other channels are posted through
         # one "Cadence" webhook per Discord channel, under the author's name
         # (mirror_look.py). Channel id -> webhook; channels where the bot may
@@ -218,9 +208,7 @@ class CoordinatorBridge:
             # Asked in the background; the caller marks its user_text with
             # offered(text), so the server's R10 holds whichever arrives first.
             self._offered.add(text)
-            task = asyncio.create_task(self._answer(channel, author_id, text, question, maybe, place, chat=True))
-            self._answers.add(task)
-            task.add_done_callback(self._answers.discard)
+            self._answers.start(self._answer(channel, author_id, text, question, maybe, place, chat=True))
             await asyncio.sleep(0)
             return False
         await self._answer(channel, author_id, text, question, maybe, place)
@@ -260,10 +248,7 @@ class CoordinatorBridge:
 
     async def wait_for_answers(self) -> None:
         """Wait for the follow-ups being answered in the background (tests, shutdown)."""
-        # Only the unfinished ones: awaiting finished tasks never yields, so the
-        # done-callbacks that empty the set would never run (a busy loop).
-        while pending := [t for t in self._answers if not t.done()]:
-            await asyncio.gather(*pending, return_exceptions=True)
+        await self._answers.wait()
 
     async def _answer(
         self, channel: Any, author_id: int, text: str, question: str, maybe: bool, place: str, *, chat: bool = False,
@@ -273,7 +258,7 @@ class CoordinatorBridge:
         self._follow_ups.asked(place, author_id)  # only this member's next messages are follow-ups
         message = CoordinatorCommandMessage(
             event="coordinator_command", command="ask", member_id=author_id,
-            args=args or {"question": question, "said": text, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
+            args=args or ask_args(question, text, maybe=maybe, chat=chat),
             channel="discord", request_id=request_id,
         )
         if maybe:  # it may end in silence: no "typing"
@@ -282,14 +267,11 @@ class CoordinatorBridge:
             async with channel.typing():
                 answer = await self._send_to(channel.id, request_id, message, errors_as_notice=True)
         if answer is None:  # timed out: still being answered
-            self._late[request_id] = (channel, maybe)
-            while len(self._late) > LATE_ANSWER_LIMIT:
-                self._late.pop(next(iter(self._late)))
+            self._late.keep(request_id, (channel, maybe), self.give_up)
+            while oldest := self._late.over_limit():
+                del self._late[oldest]
             if not maybe:
                 await self._say(channel, ASK_SLOW, place)
-            asyncio.get_running_loop().call_later(
-                LATE_ANSWER_SECONDS, lambda: asyncio.ensure_future(self.give_up(request_id))
-            )
             return
         if maybe and not answer.get("ok"):
             return
@@ -436,29 +418,27 @@ class CoordinatorBridge:
         bot, link = found
         self._register_buttons(bot.client)
 
-        future = asyncio.get_running_loop().create_future()
-        self._waiting[request_id] = future
-
         async def action(client) -> None:
             # The server checks clicks against this roster: send it first.
             await client.send_participants(bot.roster_text(link), modality="text")
             await client.send_coordinator(message)
 
         try:
-            await bot.registry.run(
-                scope_for(bot, link),
-                action,
-                reply_channel=bot.client.get_channel(link.text_channel_id),
-                retry_once=False,  # a command must never run twice
+            return await self._waiting.ask(
+                request_id,
+                lambda: bot.registry.run(
+                    scope_for(bot, link),
+                    action,
+                    reply_channel=bot.client.get_channel(link.text_channel_id),
+                    retry_once=False,  # a command must never run twice
+                ),
+                timeout or ANSWER_TIMEOUT_SECONDS,
             )
-            return await asyncio.wait_for(future, timeout or ANSWER_TIMEOUT_SECONDS)
         except asyncio.TimeoutError:
             return None
         except Exception:
             logger.exception("Coordinator %s failed for %s", message.event, link.conversation_id)
             return {"event": "coordinator_notice", "ok": False, "text": UNAVAILABLE} if errors_as_notice else None
-        finally:
-            self._waiting.pop(request_id, None)
 
     async def warm_up(self, bot) -> int:
         """
@@ -522,11 +502,11 @@ class CoordinatorBridge:
             return
         if event == "coordinator_state" and self.files is not None:
             self.files.keep_linked(data.get("state", {}))
-        future = self._waiting.get(data.get("requestId", ""))
-        if future is not None and not future.done():
-            future.set_result(data)
-        elif event == "coordinator_notice" and data.get("requestId", "") in self._late:
-            channel, maybe = self._late.pop(data["requestId"])
+        if self._waiting.answer(data.get("requestId", ""), data):
+            return
+        late = self._late.take(data)
+        if late is not None:
+            channel, maybe = late
             if data.get("ok") or not maybe:
                 await self._say(channel, str(data.get("text", "")), f"discord:{getattr(channel, 'id', '')}")
         # A coordinator_state nobody waits for is for the web app: nothing to show here.
@@ -634,12 +614,3 @@ def scope_for(bot: "BotRuntime", link: "Link") -> Scope:
         channel_name=bot._channel_name_for(link),
         course=bot.course_for(link.guild_id),
     )
-
-
-def answer_text(answer: dict | None) -> str:
-    """What to tell the member: the server's notice, or that it did not answer."""
-    if answer is None:
-        return NO_ANSWER
-    if answer.get("event") == "coordinator_notice":
-        return answer.get("text") or ("Done." if answer.get("ok") else "Not done.")
-    return "Done."

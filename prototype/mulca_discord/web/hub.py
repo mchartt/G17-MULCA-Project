@@ -33,8 +33,15 @@ from typing import Any, Protocol
 
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
-from ..addressing import MAX_QUESTION_CHARS as MAX_ADDRESSED_CHARS
-from ..addressing import FollowUps, addressed, call
+from ..addressing import FollowUps, addressed, for_cadence
+from ..answers import (
+    ANSWER_TIMEOUT_SECONDS,
+    LATE_ANSWER_SECONDS,
+    BackgroundAnswers,
+    LateAnswers,
+    WaitingRequests,
+    ask_args,
+)
 from ..attachments import AttachmentText, files_for_cadence, is_picture
 from ..courses import DEFAULT_COURSE
 from ..files import FileStore, file_ids
@@ -49,7 +56,6 @@ from .store import HISTORY_LIMIT, Group, Member, WebStore
 logger = logging.getLogger(__name__)
 
 AGENT_NAME = "Cadence"
-ANSWER_TIMEOUT_SECONDS = 60
 MAX_MESSAGE_CHARS = 4000
 # How the web app calls the agent ("@coordinator", or its product name
 # "@Cadence"). MUCA-Server's respond_when_addressed strategy and persona know
@@ -64,7 +70,6 @@ SERVER_NAME_MENTION = "@MULCA"
 # messages are offered to it as "maybe" (and only to it): it answers a
 # follow-up and stays silent when the members talk among themselves. Only
 # routing: no state change.
-MAX_QUESTION_CHARS = MAX_ADDRESSED_CHARS
 
 # CS6 wake-up (wake_due_groups): the server's progress timer runs only in an
 # open session, and a group nobody opened since this adapter started has none.
@@ -79,9 +84,8 @@ NO_ANSWER = "The coordinator is still working. If it succeeds, the card appears 
 # A message to Cadence whose answer is late: the "thinking" banner stays on and
 # the answer is still posted when it comes (20/11: a late answer was dropped
 # with its request). If none comes within LATE_ANSWER_SECONDS more, Cadence
-# says it could not answer: every direct message ends in an answer or an error.
-LATE_ANSWER_SECONDS = 180
-LATE_ANSWER_LIMIT = 50
+# says it could not answer: every direct message ends in an answer or an error
+# (answers.py).
 
 
 class Socket(Protocol):
@@ -164,18 +168,18 @@ class WebHub:
         self._sockets: dict[int, set[Socket]] = {}
         self._locks: dict[int, asyncio.Lock] = {}
         self._channels: dict[int, WebChannel] = {}
-        self._waiting: dict[str, asyncio.Future] = {}
+        self._waiting = WaitingRequests()
         self.follow_ups = FollowUps()
         # Messages to Cadence whose answer came after ANSWER_TIMEOUT_SECONDS:
         # request id -> (group id, maybe). Posted when the answer arrives.
-        self._late: dict[str, tuple[int, bool]] = {}
+        self._late: LateAnswers[tuple[int, bool]] = LateAnswers()
         # Messages to Cadence being answered, per group: the "thinking" line.
         self._thinking: dict[int, int] = {}
         # Web searches running, per group: the "searching the web" line. By
         # request id, "" for one nobody asked for.
         self._searching: dict[int, set[str]] = {}
         # Answers being written (post_message); the server answers them in order.
-        self._answers: set[asyncio.Task] = set()
+        self._answers = BackgroundAnswers()
 
     # ------------------------------------------------------------------
     # Groups and members
@@ -361,20 +365,14 @@ class WebHub:
         # Answers run in the background (the socket reads the member's next
         # message at once, so "Cadence, mi senti?" typed under the banner is
         # shown, not held for up to 60 s); the server answers them in order.
-        offered = False  # also sent to Cadence's ask as a possible follow-up
-        called = call(text)
-        if called and called[1]:
-            self._answer_later(member, called[0], said=text)
-            return
-        if called:
-            # Names Cadence without the shape of a call ("Cadence ieri ha risposto
-            # male", "secondo me Cadence è inutile"): maybe talking about it.
-            # Offered whole as "maybe" (it may stay silent). Like a sure call, not
-            # sent on as user_text: the name would let the lab's
-            # respond_when_addressed answer it a second time (7.6).
-            self._answer_later(member, text[:MAX_QUESTION_CHARS], maybe=True, said=text)
-            return
-        if self.follow_ups.is_follow_up(str(member.group_id), text, self.roster(member.group_id).values(), member.id):
+        routed = for_cadence(text, follow_ups=self.follow_ups, place=str(member.group_id),
+                             member_names=self.roster(member.group_id).values(), member=member.id)
+        offered = routed is not None and routed[2]  # a follow-up: asked AND sent on as chat
+        if routed is not None:
+            question, maybe, also_chat = routed
+            self._answer_later(member, question, maybe=maybe, said=text, chat=also_chat)
+            if not also_chat:
+                return
             # Maybe for Cadence: offered to it (it may stay silent), and ALSO sent on
             # as user_text below. Without it the plan opener never heard its answers
             # and CS3/CS7 never saw these lines (a pending card opens this window).
@@ -383,8 +381,6 @@ class WebHub:
             # offered (offered_to_ask), so the server knows whichever of the
             # two arrives first (the ask runs in the background: on 21/11 the
             # message still got a second answer, and once two cards).
-            self._answer_later(member, text[:MAX_QUESTION_CHARS], maybe=True, said=text, chat=True)
-            offered = True
 
         async def action(client) -> None:
             await client.send_participants(self.roster(member.group_id), modality="text")
@@ -404,18 +400,13 @@ class WebHub:
 
     async def wait_for_answers(self) -> None:
         """Wait until every answer started by post_message is posted (tests, shutdown)."""
-        # Only the unfinished ones: awaiting finished tasks never yields, so the
-        # done-callbacks that empty the set would never run (a busy loop).
-        while pending := [t for t in self._answers if not t.done()]:
-            await asyncio.gather(*pending, return_exceptions=True)
+        await self._answers.wait()
 
     def _answer_later(
         self, member: Member, question: str, *, maybe: bool = False, said: str = "", chat: bool = False,
         args: dict | None = None,
     ) -> None:
-        task = asyncio.create_task(self._answer_safely(member, question, maybe=maybe, said=said, chat=chat, args=args))
-        self._answers.add(task)
-        task.add_done_callback(self._answers.discard)
+        self._answers.start(self._answer_safely(member, question, maybe=maybe, said=said, chat=chat, args=args))
 
     async def _answer_safely(
         self, member: Member, question: str, *, maybe: bool, said: str, chat: bool = False, args: dict | None = None,
@@ -439,7 +430,7 @@ class WebHub:
         with no sign at all and the group thought Cadence was not answering
         (Matteo, 21/11); a thinking line that ends in silence is the lesser evil.
         """
-        args = args or {"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})}
+        args = args or ask_args(question, said or question, maybe=maybe, chat=chat)
         request_id = uuid.uuid4().hex
         group_id = member.group_id
         # Whom the answer is for: only their next messages count as follow-ups.
@@ -457,12 +448,9 @@ class WebHub:
             late = bool(answer.get("late"))
             if late:
                 # Still being answered: posted when it comes (_on_coordinator_event).
-                self._late[request_id] = (group_id, maybe)
-                while len(self._late) > LATE_ANSWER_LIMIT:
-                    await self._give_up(next(iter(self._late)))
-                asyncio.get_running_loop().call_later(
-                    LATE_ANSWER_SECONDS, lambda: asyncio.ensure_future(self._give_up(request_id))
-                )
+                self._late.keep(request_id, (group_id, maybe), self._give_up)
+                while oldest := self._late.over_limit():
+                    await self._give_up(oldest)  # said, and the banner stops counting it
                 return
             if maybe and answer.get("ok") is False:
                 return  # never shown for a message not sent to Cadence
@@ -622,24 +610,20 @@ class WebHub:
         )
 
     async def _ask(self, member: Member, request_id: str, message) -> dict:
-        future = asyncio.get_running_loop().create_future()
-        self._waiting[request_id] = future
-
         async def action(client) -> None:
             # The server checks members against this roster: send it first.
             await client.send_participants(self.roster(member.group_id), modality="text")
             await client.send_coordinator(message)
 
         try:
-            await self._run(member.group_id, action)
-            return await asyncio.wait_for(future, ANSWER_TIMEOUT_SECONDS)
+            return await self._waiting.ask(
+                request_id, lambda: self._run(member.group_id, action), ANSWER_TIMEOUT_SECONDS
+            )
         except asyncio.TimeoutError:
             return {"type": "notice", "ok": False, "text": NO_ANSWER, "late": True}
         except (ConnectionError, OSError, MucaConnectionLost):
             logger.exception("Coordinator %s failed for group %s", message.event, member.group_id)
             return {"type": "notice", "ok": False, "text": UNAVAILABLE}
-        finally:
-            self._waiting.pop(request_id, None)
 
     async def _run(self, group_id: int, action) -> ScopeSession:
         group = self.store.group(group_id)
@@ -683,11 +667,11 @@ class WebHub:
         elif event == "coordinator_activity":
             await self._search_line(group.id, str(data.get("requestId", "")), data.get("state") == "searching")
             return  # not the answer the request waits for
-        future = self._waiting.get(data.get("requestId", ""))
-        if future is not None and not future.done():
-            future.set_result(_answer(data))
-        elif event == "coordinator_notice" and data.get("requestId", "") in self._late:
-            _, maybe = self._late.pop(data["requestId"])
+        if self._waiting.answer(data.get("requestId", ""), _answer(data)):
+            return
+        late = self._late.take(data)
+        if late is not None:
+            _, maybe = late
             if data.get("ok") or not maybe:
                 await self._say(group.id, str(data.get("text", "")))
             await self._think(group.id, -1)

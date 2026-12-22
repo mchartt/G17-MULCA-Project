@@ -223,9 +223,8 @@ def for_cadence(
     member: object = None,
 ) -> tuple[str, bool, bool] | None:
     """
-    The one routing rule of Discord and Slack (the web hub follows the same
-    steps inline): (what to ask Cadence, maybe, also as chat) when the message
-    is for Cadence or might be, else None.
+    The one routing rule of the web, Discord and Slack: (what to ask Cadence,
+    maybe, also as chat) when the message is for Cadence or might be, else None.
 
         tagged (an @mention of the bot) or a clear call  -> (question, False, False)
         the name anywhere else                           -> (whole message, True, False)

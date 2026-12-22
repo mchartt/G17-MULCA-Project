@@ -32,6 +32,7 @@ from collections.abc import Iterable
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
 from ..addressing import FollowUps, for_cadence
+from ..answers import ANSWER_TIMEOUT_SECONDS, BackgroundAnswers, LateAnswers, WaitingRequests, ask_args
 from ..attachments import calls_cadence, files_for_cadence, read_attachments
 from ..files import FileStore
 from ..invites import invite_in
@@ -39,7 +40,7 @@ from ..coordinator.card_content import why_text
 from ..coordinator.cards import split_action
 from ..coordinator.mirror_look import author_name, avatar_url
 from ..coordinator.place import place_command
-from ..coordinator.texts import catchup_text, mirror_text
+from ..coordinator.texts import answer_text, catchup_text, mirror_text
 from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
 from ..photos import LOOK_WAIT_SECONDS, RecentPhotos, asked_to_look
@@ -53,12 +54,10 @@ logger = logging.getLogger(__name__)
 
 AGENT_NAME = "Cadence"
 PREFIX = "slack:"
-ANSWER_TIMEOUT_SECONDS = 60
 MENTION = "@coordinator"
 USER_MENTION = re.compile(r"<@([A-Z0-9]+)>")
 CHANNEL_ONLY = "The coordinator works in a channel, not in a direct message. Invite it to your group's channel."
 UNAVAILABLE = "The coordinator is not available right now. Try again in a minute."
-NO_ANSWER = "The coordinator is still working. If it succeeds, the card appears in this channel: no need to try again."
 WELCOME = (
     "*Hi, I'm Cadence, your group's project coordinator.*\n"
     "1. Paste your web space's invite link here (or `/coordinator link <code>`): plan, tasks and cards become shared.\n"
@@ -72,8 +71,6 @@ NO_FILE_ACCESS = (
 # Slack has no "typing" for bots: this line stands for it, then becomes the answer.
 THINKING = "_Cadence is thinking…_"
 SEARCHING = "_Cadence is searching the web…_"
-# A late answer that has not come after this long: the thinking line says so.
-LATE_ANSWER_SECONDS = 180
 
 
 class SlackReply:
@@ -150,7 +147,7 @@ class SlackHub:
         # The originals of the files shared here, for the web space's Library (files.py).
         self.files = files
         self._channels: dict[str, SlackChannel] = {}
-        self._waiting: dict[str, asyncio.Future] = {}
+        self._waiting = WaitingRequests()
         # (channel, proposal id) -> timestamp of the Slack message showing the
         # card there. Per channel: two Slack channels linked to the same web
         # space each show their own copy of a group's card.
@@ -162,19 +159,16 @@ class SlackHub:
         # (channel, the "thinking" message's timestamp or "", maybe).
         self._follow_ups = FollowUps()
         self._photos = RecentPhotos()
-        self._late: dict[str, tuple[str, str, bool]] = {}
+        self._late: LateAnswers[tuple[str, str, bool]] = LateAnswers()
         # The "thinking" line of each request being answered: (channel, timestamp).
         self._lines: dict[str, tuple[str, str]] = {}
-        self._answers: set[asyncio.Task] = set()
+        self._answers = BackgroundAnswers()
         # Channels already told that Cadence has no access to files there (once per run).
         self._told_no_files: set[str] = set()
 
     async def wait_for_answers(self) -> None:
         """Wait for the follow-ups being answered in the background (tests, shutdown)."""
-        # Only the unfinished ones: awaiting finished tasks never yields, so the
-        # done-callbacks that empty the set would never run (a busy loop).
-        while pending := [t for t in self._answers if not t.done()]:
-            await asyncio.gather(*pending, return_exceptions=True)
+        await self._answers.wait()
 
     # ------------------------------------------------------------------
     # Going out
@@ -226,9 +220,7 @@ class SlackHub:
                 return
             # A follow-up: asked in the background; the user_text below says so
             # (offered_to_ask), so the server's R10 holds whichever arrives first.
-            task = asyncio.create_task(self._answer_in_channel(channel, user, question, maybe, said=readable, chat=True))
-            self._answers.add(task)
-            task.add_done_callback(self._answers.discard)
+            self._answers.start(self._answer_in_channel(channel, user, question, maybe, said=readable, chat=True))
             await asyncio.sleep(0)
 
         async def action(client) -> None:
@@ -326,18 +318,15 @@ class SlackHub:
                     self._lines.pop(next(iter(self._lines)))
             return CoordinatorCommandMessage(
                 event="coordinator_command", command="ask", member_id=ids.member_id(user),
-                args=args or {"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
+                args=args or ask_args(question, said or question, maybe=maybe, chat=chat),
                 channel="slack", request_id=request_id,
             )
 
         answer = await self._ask(channel, user, build)
         if answer is None:  # late: the "thinking" line stays until it comes
-            self._late[sent[0]] = (channel, thinking, maybe or unasked)
-            while len(self._late) > 50:
-                self._late.pop(next(iter(self._late)))
-            asyncio.get_running_loop().call_later(
-                LATE_ANSWER_SECONDS, lambda: asyncio.ensure_future(self.give_up(sent[0]))
-            )
+            self._late.keep(sent[0], (channel, thinking, maybe or unasked), self.give_up)
+            while oldest := self._late.over_limit():
+                del self._late[oldest]
             return
         await self._say(channel, thinking, answer, maybe or unasked)
 
@@ -384,7 +373,7 @@ class SlackHub:
             return to_mrkdwn(catchup_text(answer))
         if answer and answer.get("event") == "coordinator_state":
             return state_text(answer.get("state", {}))
-        return _answer_text(answer)
+        return to_mrkdwn(answer_text(answer))
 
     async def on_action(self, channel: str, user: str, action_id: str, message_ts: str = "") -> str:
         """A card button: returns the private answer for the member who clicked."""
@@ -407,7 +396,7 @@ class SlackHub:
             channel="slack",
             request_id=request_id,
         ))
-        return _answer_text(answer)
+        return to_mrkdwn(answer_text(answer))
 
     async def _why(self, channel: str, user: str, proposal_id: str) -> str:
         """The strategy and the messages behind the card; asked to the server after a restart."""
@@ -423,15 +412,13 @@ class SlackHub:
             ))
             proposal = (answer or {}).get("proposal")
             if proposal is None:
-                return _answer_text(answer)
+                return to_mrkdwn(answer_text(answer))
             self._proposals[proposal_id] = proposal
         return to_mrkdwn(why_text(proposal))
 
     async def _ask(self, channel: str, user: str, build, *, timeout: float | None = None) -> dict | None:
         """Send one coordinator message and wait for the answer with its request id."""
         request_id = uuid.uuid4().hex
-        future = asyncio.get_running_loop().create_future()
-        self._waiting[request_id] = future
         message = build(request_id)
 
         async def action(client) -> None:
@@ -440,15 +427,14 @@ class SlackHub:
             await client.send_coordinator(message)
 
         try:
-            await self._run(channel, action)
-            return await asyncio.wait_for(future, timeout or ANSWER_TIMEOUT_SECONDS)
+            return await self._waiting.ask(
+                request_id, lambda: self._run(channel, action), timeout or ANSWER_TIMEOUT_SECONDS
+            )
         except asyncio.TimeoutError:
             return None
         except Exception:
             logger.exception("Coordinator %s failed for Slack channel %s", message.event, channel)
             return {"event": "coordinator_notice", "ok": False, "text": UNAVAILABLE}
-        finally:
-            self._waiting.pop(request_id, None)
 
     async def _run(self, channel: str, action) -> ScopeSession:
         target = self._channels.setdefault(channel, SlackChannel(self._api, channel, self._follow_ups.answered))
@@ -503,11 +489,11 @@ class SlackHub:
             return
         if event == "coordinator_state" and self.files is not None:
             self.files.keep_linked(data.get("state", {}))
-        future = self._waiting.get(data.get("requestId", ""))
-        if future is not None and not future.done():
-            future.set_result(data)
-        elif event == "coordinator_notice" and data.get("requestId", "") in self._late:
-            where, thinking, maybe = self._late.pop(data["requestId"])
+        if self._waiting.answer(data.get("requestId", ""), data):
+            return
+        late = self._late.take(data)
+        if late is not None:
+            where, thinking, maybe = late
             try:
                 await self._say(where, thinking, data, maybe)
             except Exception:
@@ -571,12 +557,3 @@ class SlackHub:
 
 def _participants(roster: dict[str, str]) -> dict[int, str]:
     return {ids.member_id(user): name for user, name in roster.items()}
-
-
-def _answer_text(answer: dict | None) -> str:
-    """What to tell the member: the server's notice, or that it did not answer."""
-    if answer is None:
-        return NO_ANSWER
-    if answer.get("event") == "coordinator_notice":
-        return to_mrkdwn(answer.get("text") or ("Done." if answer.get("ok") else "Not done."))
-    return "Done."

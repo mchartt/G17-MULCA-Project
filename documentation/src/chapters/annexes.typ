@@ -68,7 +68,7 @@ The judge model reads these trigger descriptions, including the cases where it m
 #pagebreak(weak: true)
 == Annex B. Rules checked in code
 
-These rules are checked by the server (`coordination/proactive.py`) before and after the model writes a card. The model cannot override them. The numbers are the constants in the code at commit `1fb514a` (22 December 2026).
+These rules are checked by the server (`coordination/proactive.py`) before and after the model writes a card. The model cannot override them. The numbers are the constants in the code after the fixes of 22 December 2026 (MUCA-Server commit `950caa1`).
 
 #ttable(columns: (0.45fr, 3fr),
   th[Rule], th[What it does],
@@ -89,7 +89,7 @@ These rules are checked by the server (`coordination/proactive.py`) before and a
   [R15], [With two unsolicited cards still waiting for a click, no other is posted, except about a stated blocker.],
 )
 
-R3 and R4 count only cards that were actually posted, so a draft that fails does not silence the group, and their markers are saved in the group's database, so a restart does not reset them. Cards expire after 48 hours.
+A need of CS5, CS3 or CS7 that R2, R3 or R4 stops is put off: it is drafted again on the chat as it is once the time of R4 has passed, and let go after 10 minutes or when a member asks for quiet. R3 and R4 count only cards that were actually posted, so a draft that fails does not silence the group, and their markers are saved in the group's database, so a restart does not reset them. Cards expire after 48 hours.
 
 == Annex C. Where the images come from
 

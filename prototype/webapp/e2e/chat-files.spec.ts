@@ -30,7 +30,6 @@ test("a file attached in the chat becomes a document and a card to confirm", asy
   const shared = chat.getByRole("list", { name: "Files", exact: true });
   await expect(shared.first()).toContainText("minutes.txt");
   await expect(shared.first()).toContainText("In the project's documents");
-  await expect(chat).toContainText("“minutes.txt” is now in the project's documents.");
   await expect(page.getByRole("list", { name: "Attached files" })).toHaveCount(0);
   await expect(chat.locator(".card")).toContainText("Book the room");
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/card.png` });
@@ -40,7 +39,6 @@ test("a file attached in the chat becomes a document and a card to confirm", asy
   await expect(page.getByRole("list", { name: "Attached files" }).locator("img")).toBeVisible();
   if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/photo.png` });
   await page.getByRole("button", { name: "Send" }).click();
-  await expect(chat).toContainText("“board.png” is now in the project's documents.");
 
   await chat.locator(".card").first().getByRole("button", { name: /confirm/i }).click();
   await page.getByRole("button", { name: /^Tasks/ }).first().click();

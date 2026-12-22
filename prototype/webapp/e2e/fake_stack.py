@@ -269,7 +269,7 @@ class FakePolicy(AnswerEverything):
 from muca_server.cognition.coordination import opener as _opener  # noqa: E402
 from muca_server.cognition.coordination import router as _router  # noqa: E402
 
-_router.SETTLE_SECONDS = 1.0  # the pause a card leaves to the group (R14), 25 s in the product
+_router.SETTLE_SECONDS = 1.0  # the pause a card leaves to the group (R14), 8 s in the product
 _opener.MIN_OPEN_SECONDS, _opener.QUIET_SECONDS, _opener.MAX_OPEN_SECONDS = 3.0, 1.5, 60.0
 
 MUCA_PORT = int(os.environ.get("FAKE_MUCA_PORT", "8091"))

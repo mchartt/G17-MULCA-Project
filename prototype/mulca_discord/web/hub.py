@@ -329,6 +329,14 @@ class WebHub:
         for proposal in self.store.open_proposals(group.id):
             await socket.send_json({"type": "proposal", "proposal": proposal})
 
+    async def close_sockets(self) -> None:
+        """Close every browser's socket; each one tries again by itself (1012: the service restarts)."""
+        for socket in [s for group in self._sockets.values() for s in list(group)]:
+            try:
+                await asyncio.wait_for(socket.close(code=1012), 2)
+            except Exception:  # already gone
+                pass
+
     def disconnect(self, socket: Socket, member: Member) -> None:
         self._sockets.get(member.group_id, set()).discard(socket)
 

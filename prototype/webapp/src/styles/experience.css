@@ -521,3 +521,4 @@
 .linked-now p { margin: 0; }
 .linked-now__title { font-weight: 600; } /* the text stays dark: green on green is under 4.5:1 */
 .linked-now__title svg { color: var(--ok); }
+.linked-none { margin: 0; padding: .8rem 1rem; border-radius: var(--r-field); border: 1px dashed var(--line-s); }

@@ -122,3 +122,24 @@ test("the library shows six documents a page and filters them by date", async ({
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await shot("library-phone");
 });
+
+test("a document kept only as text opens and is saved as a text file", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/login");
+  await signUp(page, "Bea");
+  await page.getByRole("button", { name: "New project" }).click();
+  await page.locator("#c-project").fill("Group words");
+  await page.locator("#c-description").fill("How we get to school: a survey for civic education. Perché è utile: 40 answers. We also need to book the projector room.");
+  await page.getByRole("button", { name: "Create the space" }).click();
+  await page.getByRole("list", { name: "Pages" }).getByRole("button", { name: "Library" }).click();
+  const card = page.getByRole("list", { name: "Documents" }).getByRole("listitem");
+  await expect(card).toContainText("Text only");
+  if (process.env.SHOT_DIR) await page.screenshot({ path: `${process.env.SHOT_DIR}/library-text.png` });
+  // Anywhere on the card, its name too.
+  const name = (await card.getByText("Project description").first().boundingBox())!;
+  const [tab] = await Promise.all([page.waitForEvent("popup"), page.mouse.click(name.x + 5, name.y + 5)]);
+  await expect(tab.locator("body")).toContainText("Perché è utile: 40 answers. We also need to book the projector room.");
+  await tab.close();
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download Project description" }).click()]);
+  expect(saved.suggestedFilename()).toBe("Project description.txt");
+});

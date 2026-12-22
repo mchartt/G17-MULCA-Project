@@ -6,14 +6,15 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRef, useState } from "react";
 import { bookshelf } from "../lib/bookshelf";
-import { DOCUMENT_TYPES, fileKind, opensInTab } from "../lib/documents";
-import { faCalendarDays, faChevronLeft, faChevronRight, faDownload, faPlus, faTrashCan, faXmark } from "../lib/icons";
+import { fileKind, opensInTab } from "../lib/documents";
+import { faCalendarDays, faChevronLeft, faChevronRight, faDownload, faTrashCan, faXmark } from "../lib/icons";
 import type { Person, ProjectDocument } from "../lib/types";
 import { clock, dayKey, dayLabel, fullDate } from "../lib/when";
+import { AddDocuments } from "./AddDocuments";
 import { initials } from "./Chat";
 import { FileName, PageIcon } from "./Files";
 import { dotFor } from "./space";
-import { useDocumentActions } from "./useDocumentActions";
+import { useDocumentRemoval } from "./useDocumentRemoval";
 
 export const PER_PAGE = 6;
 
@@ -74,9 +75,8 @@ type Props = {
 };
 
 export function LibraryPage({ documents, members, onAdd, onRemove, onFile }: Props) {
-  const picker = useRef<HTMLInputElement>(null);
   const calendar = useRef<HTMLInputElement>(null);
-  const { busy, error, confirming, setConfirming, add, remove } = useDocumentActions(onAdd, onRemove);
+  const { busy, error, confirming, setConfirming, remove } = useDocumentRemoval(onRemove);
   const [filter, setFilter] = useState<DateFilter>({ days: 0, day: "" });
   const [page, setPage] = useState(0);
   const [fetching, setFetching] = useState<string | null>(null);
@@ -112,10 +112,7 @@ export function LibraryPage({ documents, members, onAdd, onRemove, onFile }: Pro
     <section className="page library" aria-label="Library">
       <header className="page__head">
         <p className="muted">Every document of the group, in one place. Cadence reads them when it answers.</p>
-        <button type="button" className="btn btn--primary btn--small" disabled={busy !== null} onClick={() => picker.current?.click()}>
-          <FontAwesomeIcon icon={faPlus} /> Add a document
-        </button>
-        <input ref={picker} data-testid="library-files" className="sr-only" type="file" multiple accept={DOCUMENT_TYPES} tabIndex={-1} aria-hidden="true" onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
+        <AddDocuments onAdd={onAdd} look="primary" />
       </header>
 
       {documents.length > 0 && (
@@ -134,7 +131,6 @@ export function LibraryPage({ documents, members, onAdd, onRemove, onFile }: Pro
         </div>
       )}
 
-      {busy && <p className="muted small" role="status">{busy}</p>}
       {(error || trouble) && <p className="form__error" role="alert">{error || trouble}</p>}
 
       {documents.length === 0 ? (
@@ -162,7 +158,7 @@ export function LibraryPage({ documents, members, onAdd, onRemove, onFile }: Pro
                 <div className="book__confirm">
                   <span>Remove it for everyone?</span>
                   <button type="button" autoFocus className="btn btn--soft btn--small" onClick={() => setConfirming(null)}>Keep</button>
-                  <button type="button" className="btn btn--danger btn--small" disabled={busy !== null} onClick={() => void remove(d.document_id)}>Remove</button>
+                  <button type="button" className="btn btn--danger btn--small" disabled={busy} onClick={() => void remove(d.document_id)}>Remove</button>
                 </div>
               ) : (
                 <div className="book__about">

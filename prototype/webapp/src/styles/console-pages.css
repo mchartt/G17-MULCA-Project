@@ -312,3 +312,56 @@
 /* No pointer to hover with, or little room: the button sits beside the date, off the sheet. */
 @media (hover: none), (max-width: 760px) { .book__tools { top: auto; right: 0; bottom: 0; flex-direction: column; gap: 0; } .book__tools .icon-btn { width: 2.75rem; height: 2.3rem; background: none; box-shadow: none; color: var(--ink3); } }
 @media (prefers-reduced-motion: reduce) { .book, .book__sheet, .book__tools, .book__cover > .page-icon { transition: none; } .book:hover :is(.book__sheet, .page-icon) { transform: none; } }
+
+/* Add documents: the button, and the popup where every file says how it went. */
+.adddocs { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+.adddocs__aside { display: inline-flex; align-items: center; gap: .5rem; color: var(--ink2); font-size: var(--t-xs); }
+.page__head .adddocs__aside { order: -1; }
+.dialog:has(> .adddocs__drop) { width: min(33rem, 92vw); }
+.dialog > .adddocs__lead { margin: -.35rem 0 1.1rem; }
+.adddocs__drop {
+  display: grid; justify-items: center; gap: 1.1rem; width: 100%; padding: 2rem 1.25rem 1.75rem;
+  border: 1.5px dashed var(--line-x); border-radius: var(--r-card); background: var(--canvas);
+  color: var(--ink); font: inherit; text-align: center; cursor: pointer;
+  transition: background-color var(--dur-state) var(--ease), border-color var(--dur-state) var(--ease);
+}
+.adddocs__drop:hover, .adddocs__drop--over { border-color: var(--act); background: var(--act-s); }
+.adddocs__drop:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.adddocs__drop--over { border-style: solid; }
+.adddocs__fan { display: flex; align-items: flex-end; }
+.adddocs__fan .page-icon { width: 2.9rem; height: 3.55rem; transition: transform var(--dur-enter) var(--ease); }
+.adddocs__fan .page-icon path:first-child { fill: var(--surface); fill-opacity: 1; }
+.adddocs__fan .page-icon:nth-child(1) { transform: translate(.7rem, .15rem) rotate(-9deg); }
+.adddocs__fan .page-icon:nth-child(2) { position: relative; z-index: 1; transform: translateY(-.3rem); }
+.adddocs__fan .page-icon:nth-child(3) { transform: translate(-.7rem, .15rem) rotate(9deg); }
+:is(.adddocs__drop:hover, .adddocs__drop--over) .page-icon:nth-child(1) { transform: translate(.2rem, .1rem) rotate(-13deg); }
+:is(.adddocs__drop:hover, .adddocs__drop--over) .page-icon:nth-child(2) { transform: translateY(-.6rem); }
+:is(.adddocs__drop:hover, .adddocs__drop--over) .page-icon:nth-child(3) { transform: translate(-.2rem, .1rem) rotate(13deg); }
+.adddocs__words { display: grid; gap: .25rem; }
+.adddocs__call { font-weight: 600; }
+.adddocs__call u { color: var(--act); text-underline-offset: .2em; }
+.adddocs__touch { display: none; color: var(--act); }
+.adddocs__types { text-wrap: balance; color: var(--ink2); font-size: var(--t-xs); }
+.adddocs__drop--slim { grid-template-columns: auto minmax(0, 1fr); justify-items: start; align-items: center; gap: .9rem; padding: .7rem 1rem; text-align: left; }
+.adddocs__drop--slim .page-icon { width: 1.75rem; height: 2.15rem; }
+.adddocs__drop--slim .adddocs__call { font-size: var(--t-sm); }
+.adddocs__drop--slim .adddocs__types { font-size: var(--t-cap); }
+.adddocs__list { list-style: none; margin: .9rem 0 0; padding: 0; max-height: min(17rem, 40vh); overflow-y: auto; overscroll-behavior: contain; }
+.adddocs__list:focus-visible { outline: var(--focus); outline-offset: 2px; border-radius: var(--r-field); }
+.adddocs__file { display: flex; align-items: center; gap: .8rem; min-height: 3.75rem; padding: .5rem .25rem; box-sizing: border-box; animation: waiting-in var(--dur-enter) var(--ease); }
+.adddocs__file + .adddocs__file { border-top: 1px solid var(--line-s); }
+.adddocs__file .page-icon { width: 1.95rem; height: 2.4rem; }
+.adddocs__file--waiting .page-icon { opacity: .5; }
+.adddocs__about { display: grid; flex: 1 1 auto; min-width: 0; font-size: var(--t-sm); line-height: 1.4; }
+.adddocs__meta { color: var(--ink2); font-size: var(--t-cap); }
+.adddocs__file--failed .adddocs__meta { color: var(--er); }
+.adddocs__file > .btn { flex: none; }
+.adddocs__file > .icon-btn { flex: none; color: var(--ink3); }
+.adddocs__spin, .adddocs__done { flex: none; width: 1.35rem; height: 1.35rem; margin-right: .5rem; box-sizing: border-box; border-radius: 50%; }
+.adddocs__spin { border: 2px solid var(--inset); border-top-color: var(--act); animation: adddocs-spin 800ms linear infinite; }
+.adddocs__done { display: grid; place-items: center; background: var(--ok); color: var(--surface); font-size: .7rem; animation: pop-in var(--dur-enter) var(--ease); }
+@keyframes adddocs-spin { to { rotate: 1turn; } }
+.adddocs__foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-top: 1.1rem; }
+.adddocs__foot .btn { flex: none; margin-left: auto; }
+@media (hover: none), (max-width: 760px) { .adddocs__mouse { display: none; } .adddocs__touch { display: inline; } }
+@media (prefers-reduced-motion: reduce) { .adddocs__file, .adddocs__done { animation: none; } .adddocs__spin { animation-duration: 3s; } .adddocs__fan .page-icon { transition: none; } }

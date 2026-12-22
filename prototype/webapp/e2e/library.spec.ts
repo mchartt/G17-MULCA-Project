@@ -42,21 +42,56 @@ test("the library shows six documents a page and filters them by date", async ({
   await accessible();
   await shot("library-empty");
 
-  await page.getByTestId("library-files").setInputFiles(NAMES.map((name) => ({ name, mimeType: "text/plain", buffer: Buffer.from(FILES[name]!) })));
+  await page.getByRole("button", { name: "Add a document" }).click();
+  const popup = page.getByRole("dialog", { name: "Add documents" });
+  await expect(popup).toBeVisible();
+  await popup.evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((a) => a.finished)));
+  await accessible();
+  await shot("add-empty");
+  const phone = async (name: string) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await shot(name);
+    await page.setViewportSize({ width: 1440, height: 900 });
+  };
+  await phone("add-empty-phone");
+  // One type Cadence cannot read, refused at once; the server says no to another, once.
+  await page.getByTestId("add-documents").setInputFiles({ name: "Logo.sketch", mimeType: "text/plain", buffer: Buffer.from("x") });
+  await expect(popup.getByText("Cadence can't read this type of file.")).toBeVisible();
+  let refuse = true;
+  await page.route("**/api/extract*", async (route) => {
+    if (refuse && decodeURIComponent(route.request().headers()["x-file-name"]!) === "Risks.md") {
+      refuse = false;
+      await route.fulfill({ status: 422, json: { detail: "No text could be read in this file." } });
+    } else {
+      await new Promise((done) => setTimeout(done, 150));
+      await route.fallback();
+    }
+  });
+  await page.getByTestId("add-documents").setInputFiles(NAMES.map((name) => ({ name, mimeType: "text/plain", buffer: Buffer.from(FILES[name]!) })));
+  await expect(popup.getByText("Reading…")).toBeVisible();
+  await shot("add-reading");
+  await expect(popup.getByText("7 files added, 2 files not added")).toBeVisible();
+  await popup.getByRole("list").evaluate((list) => list.scrollTo(0, 0));
+  await accessible();
+  await shot("add-done");
+  await phone("add-done-phone");
+  await popup.getByRole("button", { name: "Try again: Risks.md" }).click();
+  await expect(popup.getByText("8 files added, 1 file not added")).toBeVisible();
+  await popup.getByRole("button", { name: "Done" }).click();
   await expect(page.getByText("8 documents")).toBeVisible();
   const cards = page.getByRole("list", { name: "Documents" }).getByRole("listitem");
   await expect(cards).toHaveCount(6);
   await expect(cards.first()).toContainText("Today");
   await accessible();
-  await expect(cards.first()).toContainText("I knew what to do next");
-  await cards.nth(1).hover();
+  await expect(cards.nth(1)).toContainText("I knew what to do next");
+  await cards.nth(2).hover();
   await shot("library");
 
   // The original again, in a tab of its own as plain text, and saved on the computer.
   const [tab] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: "Open Sources.txt" }).click()]);
   await expect(tab.locator("body")).toContainText("Hadwin and others");
   await tab.close();
-  await cards.nth(1).hover();
+  await cards.nth(2).hover();
   const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download Sources.txt" }).click()]);
   expect(saved.suggestedFilename()).toBe("Sources.txt");
 
@@ -77,7 +112,7 @@ test("the library shows six documents a page and filters them by date", async ({
 
   await page.getByRole("button", { name: "Remove Survey.csv" }).click();
   await shot("library-remove");
-  await cards.first().getByRole("button", { name: "Remove", exact: true }).click();
+  await page.getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByText("7 documents")).toBeVisible();
 
   // A phone: nothing hovers there, so the button to remove is always in sight.

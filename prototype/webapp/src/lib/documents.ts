@@ -42,7 +42,7 @@ export function splitFiles(text: string): { words: string; files: string[] } {
   return { words: lines.join("\n").trim(), files };
 }
 
-const MAX_BYTES = 10 * 1024 * 1024;
+export const MAX_BYTES = 10 * 1024 * 1024;
 
 export async function readDocument(token: string, file: File, pictures = false): Promise<ReadFile> {
   if (file.size > MAX_BYTES) throw new ApiError("The file is larger than 10 MB.");

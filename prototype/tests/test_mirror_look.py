@@ -49,13 +49,13 @@ def test_the_picture_is_an_initial_in_a_stable_colour_that_exists():
     assert {colour_index(n) for n in ("Ada", "Bruno", "Chiara", "Dario", "Eva", "Fabio", "Gaia")} != {0}
     url = avatar_url(FROM_WEB, "https://cadence.example/")
     assert url == f"https://cadence.example/brand/avatars/A-{colour_index('Ada Rossi')}.png"
-    assert avatar_url(CADENCE, "https://c.example") == "https://c.example/brand/cadence-icon-512.png"
+    assert avatar_url(CADENCE, "https://c.example") == "https://c.example/brand/cadence-bot.png"
     assert avatar_url(FROM_WEB, None) is None
     # Every picture a copy can point to is in the web app's public files.
     for letter in [chr(c) for c in range(65, 91)] + ["hash"]:
         for colour in range(AVATAR_COLOURS):
             assert (PUBLIC / "brand" / "avatars" / f"{letter}-{colour}.png").is_file()
-    assert (PUBLIC / "brand" / "cadence-icon-512.png").is_file()
+    assert (PUBLIC / "brand" / "cadence-bot.png").is_file()
 
 
 # -- Discord: the channel's Cadence webhook ------------------------------------

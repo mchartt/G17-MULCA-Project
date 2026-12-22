@@ -27,7 +27,6 @@ import dataclasses
 import logging
 import os
 import uuid
-from pathlib import Path
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any
 
@@ -39,6 +38,7 @@ from ..attachments import AttachmentText, files_for_cadence
 from ..dispatch import quiet_links
 from ..files import FileStore
 from ..invites import invite_in
+from ..brand import picture_bytes
 from ..links import Link
 from ..sessions import Scope, SessionRegistry
 from .cards import CardButton, card_view, proposal_embed, why_text
@@ -564,7 +564,7 @@ class CoordinatorBridge:
             hook = next(
                 (h for h in await target.webhooks() if h.name == WEBHOOK_NAME and h.token),
                 None,
-            ) or await target.create_webhook(name=WEBHOOK_NAME, avatar=_cadence_icon(), reason="Show the group's messages from the web and Slack")
+            ) or await target.create_webhook(name=WEBHOOK_NAME, avatar=picture_bytes(), reason="Show the group's messages from the web and Slack")
         except (discord.Forbidden, discord.HTTPException):
             # No "Manage Webhooks" here: the plain copy, and no retry for this run.
             logger.info("No webhook in channel %s: messages from other channels stay one-line copies", key)
@@ -613,12 +613,3 @@ def answer_text(answer: dict | None) -> str:
     if answer.get("event") == "coordinator_notice":
         return answer.get("text") or ("Done." if answer.get("ok") else "Not done.")
     return "Done."
-
-
-def _cadence_icon() -> bytes | None:
-    """Cadence's icon for the webhook's own picture, when the web app's files are here."""
-    icon = Path(__file__).resolve().parents[2] / "webapp" / "public" / "brand" / "cadence-icon-512.png"
-    try:
-        return icon.read_bytes()
-    except OSError:
-        return None

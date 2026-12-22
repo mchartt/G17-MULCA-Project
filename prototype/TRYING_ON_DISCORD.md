@@ -33,12 +33,14 @@
 > and add the redirect `<CADENCE_PUBLIC_URL>/api/me/accounts/discord/callback`
 > on the OAuth2 page.
 >
-> **Cadence's face, in one command:** `python -m mulca_discord.brand` shows
+> **Cadence's picture** is set by the bot itself when it starts.
+>
+> **Name and description, in one command:** `python -m mulca_discord.brand` shows
 > what it would change, `python -m mulca_discord.brand --apply` sets the bot's
 > name, picture and the application's description and icon (`mulca_discord/brand.py`).
 >
 > **Bot avatar (by hand, if you prefer):** Developer portal → your application → *General Information*
-> → App Icon: upload `webapp/public/brand/cadence-icon-512.png`; on the *Bot*
+> → App Icon: upload `webapp/public/brand/cadence-bot.png`; on the *Bot*
 > page set the username to **Cadence**.
 >
 > `/coordinator help` repeats this in Discord. The rest of this guide is the

@@ -18,8 +18,10 @@ from contextlib import suppress
 
 from dotenv import load_dotenv
 
+from .brand import keep_picture
 from .commands import install_commands
 from .coordinator import install_coordinator
+from .coordinator.commands import coordinator_enabled
 from .discord_client import build_discord_client, close_all_sessions
 from .links import LinkStore, configured_db_path
 from .runtime import BotManager
@@ -106,6 +108,8 @@ def main() -> None:
     tree = install_commands(manager)
     # Group Coordinator: does nothing unless MULCA_COORDINATOR_ENABLED is on.
     install_coordinator(manager, tree)
+    if coordinator_enabled():
+        client.mulca_runtime.after_ready.append(keep_picture)
 
     async def shutdown() -> None:
         await manager.stop_added_bots()

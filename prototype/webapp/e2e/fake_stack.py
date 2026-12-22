@@ -42,6 +42,23 @@ from types import SimpleNamespace  # noqa: E402
 from tests.test_coordinator_discord import CHARTER  # noqa: E402
 from tests.test_muca_client import AnswerEverything, Factory  # noqa: E402
 
+# SCRIPTED: an answer with everything the chat can lay out.
+FORMATTED = r"""The SUS score goes from 0 to 100; above 68 is better than average.
+
+1. Take 1 from each **odd** answer.
+2. Take each **even** answer from 5.
+3. Add the ten results and multiply by 2.5.
+
+$$S = 2.5\left(\sum_{i\,odd}(x_i - 1) + \sum_{i\,even}(5 - x_i)\right)$$
+
+| Person | Sum | Score |
+|---|---:|---:|
+| P1 | 31 | 77.5 |
+| P2 | 26 | 65 |
+| P3 | 34 | 85 |
+
+With $n = 3$ people the mean is 75.8: read it as a hint, not as proof."""
+
 # Scripted drafts, by the name of the JSON schema the writer asks for.
 DRAFTS = {
     "charter_draft": CHARTER,
@@ -161,7 +178,7 @@ def scripted(name: str, user: str) -> dict:
         question = user.split("<question>")[1].split("</question>")[0].strip()
         wanted, language = web_question(question)
         return {
-            "answer": "" if wanted else f"SCRIPTED answer to: {question}",
+            "answer": "" if wanted else FORMATTED if "SUS score" in question else f"SCRIPTED answer to: {question}",
             "task_ids": [], "milestone_ids": [], "decision_ids": [], "documents": [],
             "research": {"needed": bool(wanted), "question": wanted, "complex": False, "language": language},
         }
@@ -250,7 +267,9 @@ class FakePolicy(AnswerEverything):
 # The plan opener's window (opener.py: 60 s minimum, 5 s quiet, 10 min cap) is
 # shortened here only, so a browser test does not wait a minute. SCRIPTED timing.
 from muca_server.cognition.coordination import opener as _opener  # noqa: E402
+from muca_server.cognition.coordination import router as _router  # noqa: E402
 
+_router.SETTLE_SECONDS = 1.0  # the pause a card leaves to the group (R14), 25 s in the product
 _opener.MIN_OPEN_SECONDS, _opener.QUIET_SECONDS, _opener.MAX_OPEN_SECONDS = 3.0, 1.5, 60.0
 
 MUCA_PORT = int(os.environ.get("FAKE_MUCA_PORT", "8091"))

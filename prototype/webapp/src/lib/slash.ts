@@ -38,7 +38,8 @@ export type Slash =
   | { kind: "addtask"; title: string }
   | { kind: "say"; text: string };
 
-export const HELP = COMMANDS.map((c) => `${c.hint}: ${c.about}`).join("\n");
+/** The list opens by itself over the message box (`suggest`), so nothing repeats it. */
+const HELP = 'Type "/" to see the commands';
 
 /** null when the text is an ordinary message. */
 export function parseSlash(text: string): Slash | null {
@@ -48,12 +49,12 @@ export function parseSlash(text: string): Slash | null {
   if (name.toLowerCase() === "coordinator") [name = "", ...words] = words;
   const rest = line.slice(line.toLowerCase().indexOf(name.toLowerCase()) + name.length).trim();
   const command = COMMANDS.find((c) => c.name === name.toLowerCase());
-  if (!command) return { kind: "say", text: `Unknown command. Type "/" to see them.` };
+  if (!command) return { kind: "say", text: `Unknown command. ${HELP}` };
   if (command.name === "help") return { kind: "say", text: HELP };
-  if (command.name === "why" && !rest) return { kind: "say", text: "Ask a question: /why did we choose React?" };
-  if (command.name === "ask" && !rest) return { kind: "say", text: "Ask a question: /ask when is the demo?" };
+  if (command.name === "why" && !rest) return { kind: "say", text: "Try: /why did we choose React?" };
+  if (command.name === "ask" && !rest) return { kind: "say", text: "Try: /ask when is the demo?" };
   if (command.name === "language" && !["en", "it", "auto"].includes(rest.toLowerCase())) {
-    return { kind: "say", text: "Choose the language Cadence writes in: /language en, /language it, or /language auto (it follows the chat)." };
+    return { kind: "say", text: "Try: /language en, it or auto" };
   }
   if (command.name === "task" && words[0]?.toLowerCase() === "add" && words.length > 1) {
     return { kind: "addtask", title: words.slice(1).join(" ") };
@@ -61,7 +62,7 @@ export function parseSlash(text: string): Slash | null {
   if (command.name === "task") {
     const [task = "", status = ""] = words;
     if (words.length !== 2 || !/^\d+$/.test(task) || !STATUSES.includes(status.toLowerCase())) {
-      return { kind: "say", text: "Write the task's number in the plan and its new status: /task 2 done. To add one: /task add Write the report" };
+      return { kind: "say", text: "Try: /task 2 done, or /task add Title" };
     }
     return { kind: "task", task, status: status.toLowerCase() };
   }

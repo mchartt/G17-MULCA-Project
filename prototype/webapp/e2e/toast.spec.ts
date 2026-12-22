@@ -29,8 +29,8 @@ test("a notice says what kind it is and covers no button", async ({ page }) => {
     await expect(page.locator(".toast--done .toast__text")).toHaveText("Task added"); // the name is on the page already
     await still();
   };
-  // "/help" is answered with the list of commands: the longest text a notice shows.
-  const long = "/help";
+  // The scripted stack repeats the question in its answer: a long answer, which a notice cuts to one line.
+  const long = "/ask who books the room for the test on Friday, who brings the consent forms and who writes down what the three students say while they try the prototype?";
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/login");
@@ -59,6 +59,11 @@ test("a notice says what kind it is and covers no button", async ({ page }) => {
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await go("Chat");
+  await say("/help");
+  await expect(page.locator(".toast__text")).toHaveText('Type "/" to see the commands');
+  await still();
+  await shot("help");
+  await close();
   await say("/task 99 done");
   await expect(page.locator(".toast--problem")).toBeVisible();
   await still();

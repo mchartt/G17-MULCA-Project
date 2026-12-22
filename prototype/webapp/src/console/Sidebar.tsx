@@ -2,6 +2,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 import { faBars, faBookmark, faCheck, faComments, faCopy, faDiagramProject, faFlag, faGear, faLightbulb, faListCheck, faPlug, faRightFromBracket, faXmark } from "../lib/icons";
 import type { MemberId } from "../lib/types";
+import { channelTitle, PLACE_ICONS, PLACE_NAMES } from "./LinkedChannels";
 import { copyText, inviteLink } from "../lib/invite";
 import { LogoMark } from "../brand/Logo";
 import { initials } from "./Chat";
@@ -51,6 +52,7 @@ export function Sidebar({ space, view, onView, onLeave, onSettings, onMember, on
     </li>
   );
   const code = space.group?.inviteCode ?? "";
+  const linked = space.state?.channels ?? [];
 
   // The link opens the login page with the code filled in: one click for a teammate.
   async function copy() {
@@ -109,7 +111,19 @@ export function Sidebar({ space, view, onView, onLeave, onSettings, onMember, on
             <FontAwesomeIcon icon={copied ? faCheck : faCopy} /> <span className="invite__label">{copied ? "Copied" : "Copy link"}</span>
           </button>
         </div>
-        <button className="link-btn room__connect" onClick={onConnect}><FontAwesomeIcon icon={faPlug} /> Connect Slack or Discord</button>
+        {linked.length > 0 && (
+          <ul className="room__linked" aria-label="Linked channels">
+            {linked.map((c, n) => (
+              <li key={n} title={channelTitle(c)}>
+                <FontAwesomeIcon icon={PLACE_ICONS[c.channel]} aria-hidden="true" />
+                <span className="sr-only">{PLACE_NAMES[c.channel]}: </span>
+                <span className="room__channel">{c.name || PLACE_NAMES[c.channel]}</span>
+                <span className="room__on"><FontAwesomeIcon icon={faCheck} aria-hidden="true" /> Connected</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <button className="link-btn room__connect" onClick={onConnect}><FontAwesomeIcon icon={faPlug} /> {linked.length > 0 ? "Slack and Discord" : "Connect Slack or Discord"}</button>
       </div>
 
       <Dialog open={allMembers} title={`Members (${space.members.length})`} onClose={() => setAllMembers(false)}>

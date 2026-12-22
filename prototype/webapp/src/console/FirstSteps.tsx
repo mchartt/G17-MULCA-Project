@@ -1,7 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { copyText, inviteLink } from "../lib/invite";
-import { faCheck, faCopy, faFileLines, faLink, faUserPen } from "../lib/icons";
+import { faCheck, faCopy, faFileLines, faLink, faRocket, faUserPen } from "../lib/icons";
 import type { MemberId, ProjectState } from "../lib/types";
 
 /** The four setup steps, in Francesco's order (Figma, "Onboarding and setup"). */
@@ -20,6 +20,7 @@ type Props = {
   inviteCode: string;
   /** The charter card waiting in the chat, if Cadence has proposed one. */
   charterCard: string | null;
+  setup: Setup;
   onProfile: () => void;
   onBrief: () => void;
 };
@@ -34,7 +35,7 @@ export function firstSteps(state: ProjectState | null, me: MemberId | null): { p
   };
 }
 
-/** Skipped steps and the collapsed state, kept per space in this browser. */
+/** Skipped steps and whether the card is hidden, kept per space in this browser. */
 type Saved = { skipped: StepKey[]; hidden: boolean };
 const keyFor = (code: string) => `cadence:setup:${code}`;
 
@@ -47,39 +48,96 @@ function load(code: string): Saved {
   }
 }
 
-/**
- * Setting up a space, as four short steps above the chat: bring the team in,
- * add your profile, paste the brief, confirm the charter. It guides without
- * blocking (tutor, 18 Nov: a guided but short onboarding; you can always
- * just talk): every step can be skipped, the card folds to one line, and it
- * disappears once the charter is confirmed. Team and profile are optional;
- * the brief and the charter are what the coordinator needs to help.
- */
-export function FirstSteps({ state, me, memberCount, inviteCode, charterCard, onProfile, onBrief }: Props) {
-  const [saved, setSaved] = useState<Saved>(() => load(inviteCode));
-  const [picked, setPicked] = useState<StepKey | null>(null);
+/** What the card, and the icon that takes its place in the header, both need. */
+export type Setup = {
+  saved: Saved;
+  save: (next: Saved) => void;
+  /** Hidden or reopened by a press just now, not found that way on load: only then it moves, and takes the focus. */
+  moved: boolean;
+  toggle: () => void;
+};
 
+export function useSetup(code: string): Setup {
+  const [saved, setSaved] = useState<Saved>(() => load(code));
+  const [moved, setMoved] = useState(false);
   // The invite code arrives after the first render: read what this browser kept for it.
-  useEffect(() => setSaved(load(inviteCode)), [inviteCode]);
-
-  if (!state) return null; // not loaded yet: do not flash the card
-
+  useEffect(() => {
+    setSaved(load(code));
+    setMoved(false);
+  }, [code]);
   const save = (next: Saved) => {
     setSaved(next);
     try {
-      if (inviteCode) localStorage.setItem(keyFor(inviteCode), JSON.stringify(next));
+      if (code) localStorage.setItem(keyFor(code), JSON.stringify(next));
     } catch {
       /* private mode: the choice lasts until the page is reloaded */
     }
   };
+  const toggle = () => {
+    setMoved(true);
+    save({ ...saved, hidden: !saved.hidden });
+  };
+  return { saved, save, moved, toggle };
+}
 
+/** Which of the four steps are behind the group: done, or skipped. */
+function doneSteps({ state, me, memberCount, charterCard, setup }: Pick<Props, "state" | "me" | "memberCount" | "charterCard" | "setup">): Record<StepKey, boolean> {
   const steps = firstSteps(state, me);
-  const done: Record<StepKey, boolean> = {
-    team: memberCount > 1 || saved.skipped.includes("team"),
-    profile: steps.profile || saved.skipped.includes("profile"),
+  return {
+    team: memberCount > 1 || setup.saved.skipped.includes("team"),
+    profile: steps.profile || setup.saved.skipped.includes("profile"),
     brief: steps.charter || charterCard !== null,
     charter: steps.charter,
   };
+}
+
+/** The hidden card, as an icon beside the profile: one press brings it back. */
+export function SetupIcon({ onOpen, ...props }: Pick<Props, "state" | "me" | "memberCount" | "charterCard" | "setup"> & { onOpen: () => void }) {
+  if (!props.state || !props.setup.saved.hidden) return null;
+  const done = doneSteps(props);
+  if (done.charter) return null;
+  const count = STEPS.filter((s) => done[s.key]).length;
+  return (
+    <button
+      className={`icon-btn console__icon setup-icon${props.setup.moved ? " setup-icon--puff" : ""}`}
+      title={`Set up your space: ${count} of 4 done`}
+      autoFocus={props.setup.moved}
+      onClick={() => { props.setup.toggle(); onOpen(); }}
+    >
+      <FontAwesomeIcon icon={faRocket} /><span className="sr-only">Set up your space: {count} of 4 done</span>
+    </button>
+  );
+}
+
+const PUFF_MS = 420; // the same as .setup-fold in app.css
+
+/**
+ * Setting up a space, as four short steps above the chat: bring the team in,
+ * add your profile, paste the brief, confirm the charter. It guides without
+ * blocking (tutor, 18 Nov: a guided but short onboarding; you can always
+ * just talk): every step can be skipped, the card hides into an icon in the header, and it
+ * disappears once the charter is confirmed. Team and profile are optional;
+ * the brief and the charter are what the coordinator needs to help.
+ */
+export function FirstSteps({ state, me, memberCount, inviteCode, charterCard, setup, onProfile, onBrief }: Props) {
+  const { saved, save, moved, toggle } = setup;
+  const [picked, setPicked] = useState<StepKey | null>(null);
+  const [leaving, setLeaving] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  if (!state || saved.hidden) return null; // not loaded yet: do not flash the card
+
+  const hide = () => {
+    setLeaving(true);
+    const still = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    timer.current = setTimeout(() => {
+      setLeaving(false);
+      toggle();
+    }, still ? 0 : PUFF_MS);
+  };
+
+  const done = doneSteps({ state, me, memberCount, charterCard, setup });
   if (done.charter) return null; // set up: the chat is the whole screen again
 
   const next = STEPS.find((s) => !done[s.key])?.key ?? "charter";
@@ -90,33 +148,28 @@ export function FirstSteps({ state, me, memberCount, inviteCode, charterCard, on
   };
 
   return (
-    <section className="setup" aria-labelledby="setup-title">
-      <div className="setup__head">
-        <h3 id="setup-title">Set up your space</h3>
-        <ol className="setup__steps">
-          {STEPS.map((s, i) => (
-            <li key={s.key}>
-              <button
-                className={`setup__step${done[s.key] ? " setup__step--done" : ""}`}
-                aria-current={!saved.hidden && shown === s.key ? "step" : undefined}
-                onClick={() => {
-                  setPicked(s.key);
-                  if (saved.hidden) save({ ...saved, hidden: false });
-                }}
-              >
-                <span className="setup__dot" aria-hidden="true">{done[s.key] && <FontAwesomeIcon icon={faCheck} />}</span>
-                {s.label}
-                <span className="sr-only">{done[s.key] ? " (done)" : ` (step ${i + 1} of 4)`}</span>
-              </button>
-            </li>
-          ))}
-        </ol>
-        <button className="btn btn--link btn--small" aria-expanded={!saved.hidden} onClick={() => save({ ...saved, hidden: !saved.hidden })}>
-          {saved.hidden ? "Show" : "Hide"}
-        </button>
-      </div>
+    <div className={`setup-fold${leaving ? " setup-fold--out" : moved ? " setup-fold--in" : ""}`}>
+      <section className="setup" aria-labelledby="setup-title">
+        <div className="setup__head">
+          <h3 id="setup-title">Set up your space</h3>
+          <ol className="setup__steps">
+            {STEPS.map((s, i) => (
+              <li key={s.key}>
+                <button
+                  className={`setup__step${done[s.key] ? " setup__step--done" : ""}`}
+                  aria-current={shown === s.key ? "step" : undefined}
+                  onClick={() => setPicked(s.key)}
+                >
+                  <span className="setup__dot" aria-hidden="true">{done[s.key] && <FontAwesomeIcon icon={faCheck} />}</span>
+                  {s.label}
+                  <span className="sr-only">{done[s.key] ? " (done)" : ` (step ${i + 1} of 4)`}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+          <button className="btn btn--soft btn--small" title="Hide it: the icon beside your profile brings it back" autoFocus={moved} disabled={leaving} onClick={hide}>Hide</button>
+        </div>
 
-      {!saved.hidden && (
         <div className="setup__card">
           <p className="setup__count">Step {STEPS.findIndex((s) => s.key === shown) + 1} of 4</p>
           {shown === "team" && <TeamStep code={inviteCode} alone={memberCount <= 1} onSkip={() => skip("team")} />}
@@ -143,8 +196,8 @@ export function FirstSteps({ state, me, memberCount, inviteCode, charterCard, on
           )}
           {shown === "charter" && <CharterStep card={charterCard} onBrief={onBrief} />}
         </div>
-      )}
-    </section>
+      </section>
+    </div>
   );
 }
 

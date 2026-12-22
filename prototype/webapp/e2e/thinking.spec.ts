@@ -22,6 +22,8 @@ test("a sure call shows Cadence thinking to the group until its answer is in the
   await expect(line).toHaveAttribute("role", "status");
   await expect(line).toContainText(/thinking…|cooking…|Let me see…|looking at the plan…/);
 
+  // A bubble fades in for 500 ms: measured halfway, its colours are not the ones people read.
+  await ada.waitForFunction(() => [...document.querySelectorAll(".msg")].every((m) => getComputedStyle(m).opacity === "1"));
   const scan = await new AxeBuilder({ page: ada })
     .include(".chat")
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])

@@ -12,7 +12,8 @@ import type { Answer, CatchUp, Reflection } from "../lib/types";
 import { CatchUpDialog } from "./CatchUpDialog";
 import { Toast } from "./Toast";
 import { Chat } from "./Chat";
-import { FirstSteps } from "./FirstSteps";
+import { FirstSteps, SetupIcon, useSetup } from "./FirstSteps";
+import { SourcesContext, SourcesPanel, type OpenSources } from "./WebSources";
 import { ConnectDialog, DeleteDialog, Dialog, KickoffDialog, MemberDialog, ProfileDialog, ProjectSettingsDialog, type Profile } from "./Dialogs";
 import type { MemberId } from "../lib/types";
 import { PlanningDialog } from "./PlanDialogs";
@@ -85,6 +86,8 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
   const [memberId, setMemberId] = useState<MemberId | null>(null);
   // The guided tour: shown once per space in this browser, and again from the quick actions.
   const [touring, setTouring] = useState(false);
+  const [pages, setPages] = useState<OpenSources | null>(null);
+  const setup = useSetup(space.group?.inviteCode ?? "");
   // The task the "Link tasks" popup opens on (null: the member chooses).
   const [linkTask, setLinkTask] = useState<string | null>(null);
   // Short answers to commands (check-in "on track", task updates), shown above the chat.
@@ -431,8 +434,15 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     return answer.ok ? null : answer.type === "notice" ? answer.text : "Profile not saved.";
   };
 
+  // The pages behind an answer take the place of Quick access while they are open; only the chat has them.
+  useEffect(() => setPages(null), [view]);
+  const closePages = () => {
+    const opener = pages && document.getElementById(pages.id);
+    setPages(null);
+    requestAnimationFrame(() => opener?.focus()); // once the page behind a sheet is no longer inert
+  };
   // As a sheet, Quick access is modal in effect: focus moves into it, and the page behind it is inert.
-  const sheetOpen = quickOpen && sheet;
+  const sheetOpen = (quickOpen || pages !== null) && sheet;
   useEffect(() => {
     if (sheetOpen) document.querySelector<HTMLElement>("#quick .quick__close")?.focus();
   }, [sheetOpen]);
@@ -472,14 +482,23 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     },
   ];
 
+  const guide = {
+    state: space.state,
+    me: space.me?.id ?? null,
+    memberCount: space.members.length,
+    charterCard: Object.values(space.proposals).find((p) => p.kind === "charter" && p.status === "pending")?.proposal_id ?? null,
+    setup,
+  };
+
   return (
-    <div className={`console${quickOpen ? "" : " console--no-quick"}`}>
+    <div className={`console${quickOpen || pages ? "" : " console--no-quick"}`}>
       <a href="#composer-input" className="skip">Skip to the message box</a>
       <Sidebar inert={sheetOpen} space={space} view={view} onView={setView} onLeave={leave} onSettings={() => setDialog("settings")} onMember={(id) => { setMemberId(id); setDialog("member"); }} onConnect={() => setDialog("connect")} />
       <main className="console__main" inert={sheetOpen}>
         <header className="console__bar">
           <h2 className="console__title">{PAGE_TITLES[view]}</h2>
           <div className="console__tools">
+            <SetupIcon {...guide} onOpen={() => setView("chat")} />
             {/* Two quiet icon buttons, named for screen readers and on hover; Quick access keeps its word. */}
             <button className="icon-btn console__icon" title="Your profile" onClick={() => setDialog("profile")}>
               <FontAwesomeIcon icon={faUserPen} /><span className="sr-only">Your profile</span>
@@ -487,7 +506,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
             <button className="icon-btn console__icon" title="Tour: how this space works" onClick={() => { setView("chat"); setTouring(true); }}>
               <FontAwesomeIcon icon={faCircleQuestion} /><span className="sr-only">Tour</span>
             </button>
-            <button ref={quickButton} className="btn btn--soft btn--small" aria-expanded={quickOpen} aria-controls="quick" data-tour={quickOpen ? undefined : "rail"} onClick={() => setQuickOpen(!quickOpen)}>
+            <button ref={quickButton} className="btn btn--soft btn--small" aria-expanded={quickOpen && !pages} aria-controls="quick" data-tour={quickOpen && !pages ? undefined : "rail"} onClick={() => { setPages(null); setQuickOpen(!quickOpen || pages !== null); }}>
               <FontAwesomeIcon icon={faBolt} /> Quick access
             </button>
           </div>
@@ -501,13 +520,11 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
           )}
         </header>
         {view === "chat" && (
-          <>
+          <SourcesContext value={{ openId: pages?.id ?? null, toggle: (next) => (pages?.id === next.id ? closePages() : setPages(next)) }}>
+          <div className="talk">
             <FirstSteps
-              state={space.state}
-              me={space.me?.id ?? null}
-              memberCount={space.members.length}
+              {...guide}
               inviteCode={space.group?.inviteCode ?? ""}
-              charterCard={Object.values(space.proposals).find((p) => p.kind === "charter" && p.status === "pending")?.proposal_id ?? null}
               onProfile={() => setDialog("profile")}
               onBrief={() => setDialog("kickoff")}
             />
@@ -518,7 +535,8 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
               onRead={(file) => readDocument(token, file, true)}
               onAnswer={(proposalId, click) => ask({ type: "click", proposalId, ...click })}
             />
-          </>
+          </div>
+          </SourcesContext>
         )}
         {view === "tasks" && (
           <TasksPage
@@ -550,14 +568,20 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
         {notice && <Toast key={notice} text={notice} onClose={() => setNotice(null)} />}
         {view === "reflection" && <ReflectionPage state={space.state} today={todayIso()} nameOf={(id) => nameOf(id, space)} onLoad={loadReflection} />}
       </main>
-      {quickOpen && (
+      {pages && (
+        <>
+          <div className="quick__scrim" aria-hidden="true" onClick={closePages} />
+          <SourcesPanel pages={pages} onClose={closePages} />
+        </>
+      )}
+      {quickOpen && !pages && (
         <>
           <div className="quick__scrim" aria-hidden="true" onClick={closeQuick} />
           <QuickPanel groups={quick} onClose={closeQuick} />
         </>
       )}
       {touring && view === "chat" && <Tour onClose={() => { setTouring(false); document.getElementById("composer-input")?.focus(); }} />}
-      <ConnectDialog open={dialog === "connect"} code={room} onClose={() => setDialog(null)} onPersonalCode={personalCode} displayName={user?.displayName} />
+      <ConnectDialog open={dialog === "connect"} code={room} linked={space.state?.channels ?? []} onClose={() => setDialog(null)} onPersonalCode={personalCode} displayName={user?.displayName} />
       <ProjectSettingsDialog
         open={dialog === "settings"}
         name={space.group?.name ?? ""}

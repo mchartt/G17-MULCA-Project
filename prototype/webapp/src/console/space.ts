@@ -2,7 +2,7 @@
 // function (easy to test, easy to explain: event in, new state out).
 import type { ChatMessage, Group, HistoryCard, MemberId, Names, Person, ProjectState, Proposal, ServerEvent } from "../lib/types";
 
-export type TimelineItem = { kind: "message"; message: ChatMessage } | { kind: "proposal"; id: string };
+export type TimelineItem = { kind: "message"; message: ChatMessage } | { kind: "proposal"; id: string; ts?: number };
 
 export type Space = {
   agentName: string;
@@ -17,6 +17,8 @@ export type Space = {
   coordinator: "available" | "unavailable";
   /** Cadence is preparing an answer: the chat shows "Cadence is thinking…". */
   thinking: boolean;
+  /** Cadence is searching the web, for a member or because the group is stuck on a fact. */
+  searching: boolean;
 };
 
 export const emptySpace: Space = {
@@ -30,6 +32,7 @@ export const emptySpace: Space = {
   names: {},
   coordinator: "available",
   thinking: false,
+  searching: false,
 };
 
 export function reduce(space: Space, event: ServerEvent): Space {
@@ -44,6 +47,7 @@ export function reduce(space: Space, event: ServerEvent): Space {
         // A reconnect may have missed the "off": the server says where it stands
         // (a tab opened mid-answer shows it too; an older server sends nothing: off).
         thinking: event.thinking === true,
+        searching: event.searching === true,
         // History replaces the timeline. The server's cards go back between the
         // messages at the time they were posted, answered ones with their outcome
         // (before, a reload showed a chat of confirmed cards as plain text: demo
@@ -82,9 +86,11 @@ export function reduce(space: Space, event: ServerEvent): Space {
     case "state":
       return { ...space, state: event.state, names: { ...space.names, ...event.state.names }, coordinator: "available" };
     case "status":
-      return { ...space, coordinator: event.coordinator, thinking: false };
+      return { ...space, coordinator: event.coordinator, thinking: false, searching: false };
     case "typing":
       return { ...space, thinking: event.on };
+    case "searching":
+      return { ...space, searching: event.on };
     default:
       return space;
   }
@@ -93,12 +99,13 @@ export function reduce(space: Space, event: ServerEvent): Space {
 /** Messages and cards in one timeline, by time; on a tie the message comes first (a card answers it). */
 function mergeByTime(messages: ChatMessage[], cards: HistoryCard[]): TimelineItem[] {
   const out: TimelineItem[] = [];
+  const card = ({ ts, proposal }: HistoryCard): TimelineItem => ({ kind: "proposal", id: proposal.proposal_id, ts });
   let c = 0;
   for (const m of messages) {
-    while (c < cards.length && cards[c].ts < m.ts) out.push({ kind: "proposal", id: cards[c++].proposal.proposal_id });
+    while (c < cards.length && cards[c].ts < m.ts) out.push(card(cards[c++]));
     out.push({ kind: "message", message: m });
   }
-  while (c < cards.length) out.push({ kind: "proposal", id: cards[c++].proposal.proposal_id });
+  while (c < cards.length) out.push(card(cards[c++]));
   return out;
 }
 

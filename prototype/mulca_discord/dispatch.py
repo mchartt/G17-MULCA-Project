@@ -14,7 +14,10 @@ The two can stream at the same time, so each keeps its own message.
 
 from __future__ import annotations
 
+import re
 import time
+
+import discord
 
 EDIT_THROTTLE_SECONDS = 0.75
 
@@ -23,6 +26,17 @@ EDIT_THROTTLE_SECONDS = 0.75
 DISCORD_MESSAGE_LIMIT = 2000
 
 TRANSCRIPT_PREFIX = "\N{SPEAKER WITH THREE SOUND WAVES} "
+
+# A source line of a web answer (MUCA-Server, web_research.research_text): "[1] Title — https://...".
+SOURCE_LINE = re.compile(r"^(\[\d\] .+ — )(https?://\S+)$", re.MULTILINE)
+
+
+def quiet_links(text: str) -> str:
+    """
+    For Discord: the links under Cadence's web answer in <>, so three sources
+    do not open three large previews over the group's conversation.
+    """
+    return SOURCE_LINE.sub(r"\1<\2>", text)
 
 
 class _Reply:
@@ -48,6 +62,8 @@ class _Reply:
         while True:
             pending = self._buffer[self._committed:]
             content = self._prefix + pending if pending else ""
+            if isinstance(self._channel, discord.abc.Messageable):
+                content = quiet_links(content)  # Discord only: the web and Slack show links their own way
 
             if not content.strip():
                 # Nothing visible to show yet (Discord rejects empty sends).

@@ -55,7 +55,17 @@ test("planning, task status, check-in and why with source", async ({ browser }) 
   await check.getByRole("button", { name: "Drop it: not essential" }).click();
   await expect(check.getByRole("status")).toHaveText("Confirmed by Ada");
 
-  // A decision (CS3 on the fake stack), then "why?" cites it.
+  // A decision (CS3 on the fake stack), then "why?" cites it. It takes two
+  // members with a view: the server closes no decision on one question alone.
+  const code = (await ada.locator(".invite code").textContent())!.trim();
+  const bruno = await (await browser.newContext()).newPage();
+  await bruno.goto(`/?code=${code}`);
+  await signUp(bruno, "Bruno");
+  await bruno.getByRole("button", { name: "Join the space" }).click();
+  await expect(ada.locator(".members")).toContainText("Bruno");
+  await bruno.getByLabel("Message to the group").fill("SUS is quicker, it is one page");
+  await bruno.keyboard.press("Enter");
+  await expect(ada.locator(".chat__log")).toContainText("SUS is quicker");
   await ada.getByLabel("Message to the group").fill("Think-aloud or SUS?");
   await ada.keyboard.press("Enter");
   await ada.locator(".card", { hasText: "Close the decision" }).getByRole("button", { name: "Think-aloud" }).click();

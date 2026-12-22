@@ -7,6 +7,8 @@ export type Group = { id: number; name: string; inviteCode: string };
 export type ChatMessage = {
   id: number;
   author: Person | null; // null = written by the coordinator
+  /** Photos of this message by file name, only as it arrives: they are not kept. */
+  previews?: Record<string, string>;
   channel: "web" | "discord" | "discord_voice" | "slack" | "calendar";
   text: string;
   ts: number;
@@ -120,6 +122,9 @@ export type Proposal = {
   };
 };
 
+/** A Discord or Slack channel linked to this space; name and server are "" until its bot said them. */
+export type LinkedChannel = { channel: "discord" | "slack"; name: string; server: string; linked_at: number };
+
 export type ProjectState = {
   charter?: { goal: string; deliverables?: string[]; confirmed_by?: MemberId } | null;
   names?: Names;
@@ -143,6 +148,8 @@ export type ProjectState = {
     done_at?: number | null;
   }[];
   documents?: ProjectDocument[];
+  /** The Discord and Slack channels linked to this space (missing: an older server). */
+  channels?: LinkedChannel[];
   /** decided_by / decided_at: shown when the server sends them (the decision registry page). */
   decisions?: { decision_id?: string; question: string; choice: string; reason?: string; decided_by?: MemberId; decided_at?: number; reopened_at?: number | null }[];
 };
@@ -154,7 +161,7 @@ export type Answer = Notice | { type: "state"; ok: boolean; state: ProjectState 
 export type HistoryCard = { ts: number; proposal: Proposal };
 
 export type ServerEvent =
-  | { type: "hello"; agentName: string; group: Group; me: Person; members: Person[]; messages: ChatMessage[]; thinking?: boolean; cards?: HistoryCard[] }
+  | { type: "hello"; agentName: string; group: Group; me: Person; members: Person[]; messages: ChatMessage[]; thinking?: boolean; searching?: boolean; cards?: HistoryCard[] }
   | { type: "message"; message: ChatMessage }
   | { type: "members"; members: Person[] }
   /** The space was renamed (Project settings): every open tab shows the new name. */
@@ -164,6 +171,8 @@ export type ServerEvent =
   | { type: "status"; coordinator: "unavailable" }
   /** Cadence is working on an answer to a member who called it (the adapter clears it when the answer is posted). */
   | { type: "typing"; on: boolean }
+  /** Cadence is searching the web, asked or not. */
+  | { type: "searching"; on: boolean }
   | { type: "reply"; requestId: string; answer: Answer }
   | { type: "error"; text: string }
   | { type: "deleted" };

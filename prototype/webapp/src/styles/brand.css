@@ -468,6 +468,8 @@
 .console__icon { width: 2.25rem; height: 2.25rem; border-radius: var(--r-field); color: var(--ink2); }
 .console__icon:hover { background: var(--subtle); color: var(--ink); }
 .console__tools { align-items: center; gap: .25rem; }
+/* The narrowest phones keep the title and its tools on one row, the setup icon included. */
+@media (max-width: 24rem) { .console__tools { gap: 0; } .console__tools .btn--small { padding: 0 .5rem; } .console__tools .console__icon { width: 2rem; } }
 
 /* One way to say "nothing here yet": a sentence, why, and the action. */
 .page-empty { margin: 1rem 0; padding: 2rem 1.5rem; border: 1.5px dashed var(--line); border-radius: var(--r-card); background: var(--surface);

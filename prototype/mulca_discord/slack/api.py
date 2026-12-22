@@ -54,6 +54,10 @@ class SlackApi(Protocol):
         """The channels the bot is a member of (public and private), by id."""
         ...
 
+    async def place(self, channel: str) -> dict[str, str]:
+        """What the channel and its workspace are called ({} when Slack does not say)."""
+        ...
+
     async def download(self, channel: str, url: str) -> bytes:
         """A file shared in the channel (its url_private). Raises FileRefused if Slack does not give it."""
         ...
@@ -64,6 +68,7 @@ class SdkSlackApi:
         self._client = client  # slack_sdk.web.async_client.AsyncWebClient
         self.bot_user = ""
         self.team_id = ""  # the workspace this token belongs to (workspaces.py)
+        self.team_name = ""
         self._rosters: dict[str, tuple[float, dict[str, str]]] = {}
         self._names: dict[str, str | None] = {}  # user id -> name, None for a bot
 
@@ -72,6 +77,7 @@ class SdkSlackApi:
         me = await self._client.auth_test()
         self.bot_user = me["user_id"]
         self.team_id = me.get("team_id", "") or ""
+        self.team_name = me.get("team", "") or ""
 
     async def post(self, channel: str, text: str, blocks: list[dict] | None = None) -> str:
         response = await self._client.chat_postMessage(channel=channel, text=text, blocks=blocks, unfurl_links=False)
@@ -144,6 +150,11 @@ class SdkSlackApi:
             cursor = (response.get("response_metadata") or {}).get("next_cursor")
             if not cursor:
                 return found
+
+    async def place(self, channel: str) -> dict[str, str]:
+        """What the members see this channel called: {"name": "#general", "server": the workspace}."""
+        info = (await self._client.conversations_info(channel=channel)).get("channel") or {}
+        return {"name": f"#{info['name']}", "server": self.team_name} if info.get("name") else {}
 
     async def _name(self, user: str) -> str | None:
         if user not in self._names:

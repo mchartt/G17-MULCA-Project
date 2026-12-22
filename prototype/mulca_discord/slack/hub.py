@@ -36,6 +36,7 @@ from ..invites import invite_in
 from ..coordinator.card_content import why_text
 from ..coordinator.cards import split_action
 from ..coordinator.mirror_look import author_name, avatar_url
+from ..coordinator.place import place_command
 from ..coordinator.texts import catchup_text, mirror_text
 from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
@@ -67,6 +68,7 @@ NO_FILE_ACCESS = (
 )
 # Slack has no "typing" for bots: this line stands for it, then becomes the answer.
 THINKING = "_Cadence is thinking…_"
+SEARCHING = "_Cadence is searching the web…_"
 # A late answer that has not come after this long: the thinking line says so.
 LATE_ANSWER_SECONDS = 180
 
@@ -154,6 +156,8 @@ class SlackHub:
         # (channel, the "thinking" message's timestamp or "", maybe).
         self._follow_ups = FollowUps()
         self._late: dict[str, tuple[str, str, bool]] = {}
+        # The "thinking" line of each request being answered: (channel, timestamp).
+        self._lines: dict[str, tuple[str, str]] = {}
         self._answers: set[asyncio.Task] = set()
         # Channels already told that Cadence has no access to files there (once per run).
         self._told_no_files: set[str] = set()
@@ -289,6 +293,10 @@ class SlackHub:
 
         def build(request_id: str) -> CoordinatorCommandMessage:
             sent.append(request_id)
+            if thinking:
+                self._lines[request_id] = (channel, thinking)
+                while len(self._lines) > 50:
+                    self._lines.pop(next(iter(self._lines)))
             return CoordinatorCommandMessage(
                 event="coordinator_command", command="ask", member_id=ids.member_id(user),
                 args=args or {"question": question, "said": said or question, **({"maybe": True} if maybe else {}), **({"chat": True} if chat else {})},
@@ -335,6 +343,8 @@ class SlackHub:
             command, args = parse(text)
         except Usage as usage:
             return str(usage)
+        if command == "link":  # the web app lists the channel by its name
+            args = {**args, **await self._place(channel)}
         answer = await self._ask(channel, user, lambda request_id: CoordinatorCommandMessage(
             event="coordinator_command",
             command=command,
@@ -454,6 +464,13 @@ class SlackHub:
             if event == "coordinator_mirror":
                 await self._show_mirror(channel, data)
                 return
+            if event == "coordinator_activity":
+                # Only the line a member is waiting on: a look of Cadence's own
+                # may end in silence, and Slack cannot take a message back quietly.
+                line = self._lines.pop(data.get("requestId", ""), None) if data.get("state") == "searching" else None
+                if line is not None:
+                    await self._api.update(*line, SEARCHING)
+                return
         except Exception:  # Slack refused: the session must keep working
             logger.exception("Could not show %s in Slack channel %s", event, channel)
             return
@@ -485,7 +502,8 @@ class SlackHub:
         open *now* (LiveGroups). Without this, after a restart a Slack channel
         heard nothing until someone wrote in it: a card fired on Discord or on
         the web was confirmed there and never showed on Slack. Opening the
-        session sends only the roster: no message, no model call of ours.
+        session sends only the roster (no message, no model call of ours) and
+        the channel's name, which the web app shows among the linked channels.
         Returns the channels opened; one that fails is logged and skipped.
         """
         try:
@@ -496,16 +514,27 @@ class SlackHub:
         opened = []
         for channel in channels:
             try:
-                roster = await self._api.roster(channel)
+                members = _participants(await self._api.roster(channel))
+                place = await self._place(channel)
 
-                async def action(client, roster=roster) -> None:
-                    await client.send_participants(_participants(roster), modality="text")
+                async def action(client, members=members, place=place) -> None:
+                    await client.send_participants(members, modality="text")
+                    if members and place:  # a command needs a member to come from
+                        await client.send_coordinator(place_command("slack", next(iter(members)), place))
 
                 await self._run(channel, action)
                 opened.append(channel)
             except Exception:
                 logger.exception("Could not open the session of Slack channel %s", channel)
         return opened
+
+    async def _place(self, channel: str) -> dict[str, str]:
+        """The channel's and the workspace's names; {} if Slack does not say (only the web's list needs them)."""
+        try:
+            return await self._api.place(channel)
+        except Exception:
+            logger.info("Slack channel %s: its name could not be read", channel, exc_info=True)
+            return {}
 
     async def close(self) -> None:
         await self.registry.close_all()

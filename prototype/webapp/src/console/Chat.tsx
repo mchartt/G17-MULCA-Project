@@ -1,13 +1,16 @@
-import { parseAgentText, type Inline } from "../lib/agentText";
+import { parseAgentText, type Inline, type WebSource } from "../lib/agentText";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
-import { CHAT_TYPES, MAX_CHAT_FILES, type ReadFile } from "../lib/documents";
-import { faCompass, faFileLines, faPaperclip, faPaperPlane, faXmark } from "../lib/icons";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ClipboardEvent, type DragEvent, type FormEvent, type KeyboardEvent } from "react";
+import { CHAT_TYPES, MAX_CHAT_FILES, splitFiles, type ReadFile } from "../lib/documents";
+import { faCompass, faPaperclip, faPaperPlane } from "../lib/icons";
 import type { Answer, Click, Person } from "../lib/types";
+import { clock, dayKey, dayLabel, fullDate } from "../lib/when";
 import { mentionParts, parseSlash, suggest } from "../lib/slash";
+import { FileTile, SharedFiles } from "./Files";
 import { finishedLongAgo } from "./plan";
 import { ProposalCard } from "./ProposalCard";
 import { useNow } from "./useNow";
+import { WebSources } from "./WebSources";
 import { dotFor, nameOf, type Space } from "./space";
 
 // "discord_voice": a line said in the Discord voice call, transcribed by MUCA-Server.
@@ -29,8 +32,10 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
   const input = useRef<HTMLTextAreaElement>(null);
   // Files attached to the message being written: Cadence reads them against the plan.
   const picker = useRef<HTMLInputElement>(null);
-  const [files, setFiles] = useState<ReadFile[]>([]);
-  const [reading, setReading] = useState(0);
+  const [tray, setTray] = useState<{ id: number; name: string; size: number; read?: ReadFile }[]>([]);
+  const nextTile = useRef(0);
+  const files = tray.flatMap((t) => (t.read ? [t.read] : []));
+  const reading = tray.length - files.length;
   const [refused, setRefused] = useState("");
   const [dropping, setDropping] = useState(false);
   // Commands after "/", Cadence and the teammates after "@", offered while typing.
@@ -47,6 +52,7 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
     const id = p.payload?.task_id;
     return typeof id === "string" && finished.has(id);
   };
+  const shown = space.timeline.filter((t) => t.kind === "message" || (space.proposals[t.id] && !aboutOldDoneTask(space.proposals[t.id])));
   const ready = !disabled && !reading && (draft.trim() !== "" || files.length > 0);
   // The box is one line and grows with what is typed (up to its max-height in the CSS).
   useLayoutEffect(() => {
@@ -67,26 +73,25 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
     else if (parseSlash(draft)) onCommand(draft);
     else onSay(draft);
     setDraft("");
-    setFiles([]);
+    setTray([]);
     setRefused("");
   }
 
   async function attach(chosen: File[]) {
     if (!chosen.length || disabled) return;
     setRefused("");
-    const room = Math.max(0, MAX_CHAT_FILES - files.length - reading);
+    const room = Math.max(0, MAX_CHAT_FILES - tray.length);
     if (chosen.length > room) setRefused(`Up to ${MAX_CHAT_FILES} files in one message.`);
-    const taken = chosen.slice(0, room);
-    setReading((n) => n + taken.length);
+    const taken = chosen.slice(0, room).map((file) => ({ file, id: nextTile.current++ }));
+    setTray((now) => [...now, ...taken.map(({ file, id }) => ({ id, name: file.name, size: file.size }))]);
     await Promise.all(
-      taken.map(async (file) => {
+      taken.map(async ({ file, id }) => {
         try {
           const read = await onRead(file);
-          setFiles((now) => [...now, read]);
+          setTray((now) => now.map((t) => (t.id === id ? { ...t, read } : t)));
         } catch (error) {
           setRefused(`${file.name}: ${error instanceof Error ? error.message : "the file could not be read."}`);
-        } finally {
-          setReading((n) => n - 1);
+          setTray((now) => now.filter((t) => t.id !== id));
         }
       }),
     );
@@ -136,7 +141,20 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
   }
 
   return (
-    <section className="chat" aria-label="Group chat" data-tour="chat">
+    <section
+      className="chat"
+      aria-label="Group chat"
+      data-tour="chat"
+      onDragOver={(e) => { if (!disabled && e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
+      onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setDropping(false); }}
+      onDrop={onDrop}
+    >
+      {dropping && (
+        <div className="dropzone" aria-hidden="true">
+          <p><FontAwesomeIcon icon={faPaperclip} /> Drop to attach</p>
+          <span>PDF, Word, PowerPoint, Excel, text or images, up to {MAX_CHAT_FILES}</span>
+        </div>
+      )}
       <div className="chat__log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Messages" tabIndex={0}>
         {space.timeline.length === 0 && (
           <div className="chat__empty">
@@ -146,26 +164,30 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
             <p className="muted small">To ask Cadence directly, start with <code>@coordinator</code>. Type <code>/</code> to see the commands.</p>
           </div>
         )}
-        {space.timeline.map((item) =>
-          item.kind === "proposal" ? (
-            space.proposals[item.id] && !aboutOldDoneTask(space.proposals[item.id]) && (
-              <ProposalCard
-                key={`p-${item.id}`}
-                proposal={space.proposals[item.id]}
-                agentName={space.agentName}
-                language={space.state?.language ?? ""}
-                memberName={(id) => nameOf(id, space) ?? "a member"}
-                onAnswer={(click) => onAnswer(item.id, click)}
-              />
-            )
+        {shown.map((item, n) => {
+          const row = item.kind === "proposal" ? (
+            <ProposalCard
+              proposal={space.proposals[item.id]}
+              agentName={space.agentName}
+              language={space.state?.language ?? ""}
+              memberName={(id) => nameOf(id, space) ?? "a member"}
+              onAnswer={(click) => onAnswer(item.id, click)}
+            />
           ) : (
-            <Message key={item.message.id} space={space} author={item.message.author} text={item.message.text} channel={item.message.channel} mine={item.message.author?.id === space.me?.id} />
-          ),
-        )}
+            <Message space={space} author={item.message.author} text={item.message.text} channel={item.message.channel} ts={item.message.ts} previews={item.message.previews} mine={item.message.author?.id === space.me?.id} />
+          );
+          const day = startsDay(shown, n);
+          return (
+            <Fragment key={item.kind === "proposal" ? `p-${item.id}` : item.message.id}>
+              {day !== null && <p className="chat__day"><time dateTime={dayKey(day)}>{dayLabel(day, now)}</time></p>}
+              {row}
+            </Fragment>
+          );
+        })}
         <div ref={end} />
       </div>
       {/* Outside the log: announced once as a status, not again as a new log line. */}
-      {space.thinking && <Thinking name={space.agentName} />}
+      {(space.searching || space.thinking) && <Thinking key={space.searching ? "web" : "plan"} name={space.agentName} searching={space.searching} />}
       {hints.length > 0 && (
         <ul className="hints" aria-label="Suggestions">
           {hints.map((h) => (
@@ -178,35 +200,25 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
           ))}
         </ul>
       )}
-      {(files.length > 0 || reading > 0 || refused) && (
-        <div className="attached">
-          {files.length > 0 && (
-            <ul className="attached__files" aria-label="Attached files">
-              {files.map((file, n) => (
-                <li key={`${n}-${file.name}`}>
-                  {file.pictures?.length ? <img src={file.pictures[0]} alt="" /> : <FontAwesomeIcon icon={faFileLines} />}
-                  <span className="attached__name" title={file.name}>{file.name}</span>
-                  {file.truncated && <span className="muted">first part only</span>}
-                  <button type="button" className="icon-btn" aria-label={`Remove ${file.name}`} onClick={() => setFiles(files.filter((_, i) => i !== n))}><FontAwesomeIcon icon={faXmark} /></button>
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className={refused ? "attached__refused" : "muted"} role="status">
-            {refused || (reading > 0 ? "Reading the file…" : "Cadence will read it, keep what it says in the project's documents and propose changes as cards.")}
-          </p>
-        </div>
-      )}
       <form
-        className={`composer${dropping ? " composer--drop" : ""}`}
+        className="composer"
         onSubmit={send}
         data-tour="composer"
-        onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDropping(true); } }}
-        onDragLeave={() => setDropping(false)}
-        onDrop={onDrop}
       >
+        {(tray.length > 0 || refused) && (
+          <div className="tray">
+            {tray.length > 0 && (
+              <ul className="tray__files" aria-label="Attached files">
+                {tray.map((t) => <FileTile key={t.id} name={t.name} size={t.size} read={t.read} onRemove={() => setTray(tray.filter((o) => o.id !== t.id))} />)}
+              </ul>
+            )}
+            <p className={refused ? "tray__refused" : "tray__note"} role="status">
+              {refused || (reading > 0 ? "Reading the file…" : "Cadence reads it when you send it, and keeps only its text.")}
+            </p>
+          </div>
+        )}
         <input ref={picker} className="sr-only" type="file" multiple accept={CHAT_TYPES} tabIndex={-1} aria-hidden="true" data-testid="chat-files" onChange={(e) => { void attach([...(e.target.files ?? [])]); e.target.value = ""; }} />
-        <button type="button" className="icon-btn composer__attach" title="Attach files (PDF, Word, PowerPoint, Excel, text, images)" disabled={disabled || files.length + reading >= MAX_CHAT_FILES} onClick={() => picker.current?.click()}>
+        <button type="button" className="icon-btn composer__attach" title="Attach files (PDF, Word, PowerPoint, Excel, text, images)" disabled={disabled || tray.length >= MAX_CHAT_FILES} onClick={() => picker.current?.click()}>
           <FontAwesomeIcon icon={faPaperclip} /><span className="sr-only">Attach files</span>
         </button>
         <label htmlFor="composer-input" className="sr-only">Message to the group</label>
@@ -231,8 +243,8 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
 export const THINKING_LINES = ["{name} is thinking…", "{name} is cooking…", "Let me see…", "{name} is looking at the plan…"];
 
 /** Feedback while Cadence prepares an answer: three dots and a short line, in dark gray. */
-export function Thinking({ name }: { name: string }) {
-  const [line] = useState(() => THINKING_LINES[Math.floor(Math.random() * THINKING_LINES.length)]!.replace("{name}", name));
+export function Thinking({ name, searching = false }: { name: string; searching?: boolean }) {
+  const [line] = useState(() => searching ? `${name} is searching the web…` : THINKING_LINES[Math.floor(Math.random() * THINKING_LINES.length)]!.replace("{name}", name));
   return (
     <div className="thinking" role="status" data-testid="thinking">
       <span className="thinking__dots" aria-hidden="true"><span /><span /><span /></span>
@@ -241,19 +253,37 @@ export function Thinking({ name }: { name: string }) {
   );
 }
 
+/** When this message is the first of its day, its time (the date goes above it); else null. */
+function startsDay(timeline: Space["timeline"], n: number): number | null {
+  const at = (item: Space["timeline"][number]) => (item.kind === "message" ? item.message.ts : item.ts);
+  const ts = at(timeline[n]!);
+  if (!ts) return null; // a card that has just arrived: today, under what was said today
+  for (let i = n - 1; i >= 0; i--) {
+    const before = at(timeline[i]!);
+    if (before) return dayKey(before) === dayKey(ts) ? null : ts;
+  }
+  return ts;
+}
+
+/** The time a message was sent; the whole date on hover. */
+function Sent({ ts }: { ts?: number }) {
+  return ts ? <time className="msg__time" dateTime={new Date(ts * 1000).toISOString()} title={fullDate(ts)}>{clock(ts)}</time> : null;
+}
+
 /** One chat bubble; also used by the preview screens (src/preview/). */
-export function Message({ space, author, text, channel, mine }: { space: Space; author: Person | null; text: string; channel: string; mine: boolean }) {
+export function Message({ space, author, text, channel, previews, mine, ts }: { space: Space; author: Person | null; text: string; channel: string; previews?: Record<string, string>; mine: boolean; ts?: number }) {
   if (!author) {
     return (
       <div className="msg msg--agent">
         <span className="avatar avatar--agent" aria-hidden="true"><FontAwesomeIcon icon={faCompass} /></span>
         <div className="bubble">
-          <p className="msg__who"><span className="msg__agent-label">{space.agentName}</span><span className="tag">Coordinator</span></p>
+          <p className="msg__who"><span className="msg__agent-label">{space.agentName}</span><span className="tag">Coordinator</span><Sent ts={ts} /></p>
           {text ? <AgentReply text={text} /> : <p className="msg__text">…</p>}
         </div>
       </div>
     );
   }
+  const { words, files } = splitFiles(text);
   return (
     <div className={`msg${mine ? " msg--mine" : ""}`}>
       <span className="avatar" style={{ background: dotFor(author.id, space.members) }} aria-hidden="true">{initials(author.name)}</span>
@@ -261,8 +291,10 @@ export function Message({ space, author, text, channel, mine }: { space: Space; 
         <p className="msg__who">
           {mine ? "You" : author.name}
           {channel !== "web" && <span className="tag">{CHANNEL_NAMES[channel] ?? channel}</span>}
+          <Sent ts={ts} />
         </p>
-        <p className="msg__text">{withMentions(text, space.members.map((m) => m.name))}</p>
+        {(words || !files.length) && <p className="msg__text">{withMentions(words, space.members.map((m) => m.name))}</p>}
+        {files.length > 0 && <SharedFiles names={files} previews={previews} kept={(space.state?.documents ?? []).map((d) => d.name)} />}
       </div>
     </div>
   );
@@ -270,10 +302,12 @@ export function Message({ space, author, text, channel, mine }: { space: Space; 
 
 /** Cadence's reply: paragraphs, lists and bold read from plain text (never HTML), then its sources apart. */
 export function AgentReply({ text }: { text: string }) {
-  const { blocks, sources } = parseAgentText(text);
-  const show = (parts: Inline[]) => parts.map((p, n) => (p.bold ? <strong key={n}>{p.text}</strong> : <span key={n}>{p.text}</span>));
+  const { blocks, sources, web } = parseAgentText(text);
+  const words = (t: string) => (web ? cited(t, web.sources) : t);
+  const show = (parts: Inline[]) => parts.map((p, n) => (p.bold ? <strong key={n}>{words(p.text)}</strong> : <span key={n}>{words(p.text)}</span>));
   return (
     <div className="msg__text msg__text--agent">
+      {web?.why && <p className="msg__why">{web.why}</p>}
       {blocks.map((block, n) =>
         block.kind === "list" ? (
           <ul key={n} className="msg__list">{block.items.map((item, i) => <li key={i}>{show(item)}</li>)}</ul>
@@ -286,8 +320,23 @@ export function AgentReply({ text }: { text: string }) {
           <span className="msg__sources-label">{sources.label}:</span> {sources.text}
         </p>
       )}
+      {web && <WebSources label={web.label} sources={web.sources} />}
     </div>
   );
+}
+
+/** "[1]" in an answer found on the web, as a small link to that source. */
+function cited(text: string, sources: WebSource[]) {
+  return text.split(/\s*\[(\d)\]/g).map((piece, i) => {
+    if (i % 2 === 0) return piece;
+    const source = sources.find((s) => s.n === Number(piece));
+    if (!source) return ` [${piece}]`;
+    return (
+      <a key={i} className="cite" href={source.url} target="_blank" rel="noopener noreferrer" aria-label={`${piece}: ${source.title}`}>
+        {piece}
+      </a>
+    );
+  });
 }
 
 /** The message with @coordinator and every @Teammate shown as a tag, so the group sees who was addressed. */

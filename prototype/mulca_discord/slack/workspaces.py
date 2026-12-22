@@ -131,6 +131,9 @@ class Workspaces:
     async def roster(self, channel: str) -> dict[str, str]:
         return await (await self._for(channel)).roster(channel)
 
+    async def place(self, channel: str) -> dict[str, str]:
+        return await (await self._for(channel)).place(channel)
+
     async def channels(self) -> list[str]:
         found: list[str] = []
         for team, api in list(self._apis.items()):

@@ -117,6 +117,10 @@ class CoordinatorCommandMessage(CoordinatorIncomingMessage):
         # with Discord or Slack from their profile: args.account = that account's
         # member id, args.remove = true to disconnect (router._on_account).
         "account",
+        # "place" (additive, 21/12): the Discord or Slack client says what its
+        # channel is called (args.name, args.server), so the web app can list
+        # the linked channels. link carries the same two (router._name_channel).
+        "place",
     ]
     member_id: int = Field(alias="memberId")
     args: dict[str, Any] = Field(default_factory=dict)
@@ -162,6 +166,19 @@ class CoordinatorNoticeMessage(OutgoingMessage):
     catchup: dict[str, Any] | None = None
     # Only for the "reflection" command (additive): the week's facts and topics.
     reflection: dict[str, Any] | None = None
+
+
+class CoordinatorActivityMessage(OutgoingMessage):
+    """
+    What Cadence is doing now, for the "searching the web" line. "searching" is
+    always followed by one "idle". Additive: a client that ignores it loses
+    nothing but that line.
+    """
+
+    event: Literal["coordinator_activity"] = "coordinator_activity"
+    state: Literal["searching", "idle"]
+    # The command it belongs to, "" when Cadence looks something up by itself.
+    request_id: str = Field(default="", serialization_alias="requestId")
 
 
 class CoordinatorMirrorMessage(OutgoingMessage):

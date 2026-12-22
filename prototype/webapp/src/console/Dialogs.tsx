@@ -1,12 +1,13 @@
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
 import { DOCUMENT_TYPES } from "../lib/documents";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faFileLines, faPlug, faPlus, faTrashCan, faUserPen } from "../lib/icons";
-import type { MemberId, ProjectDocument } from "../lib/types";
+import { faCircleCheck, faFileLines, faPlug, faPlus, faTrashCan, faUserPen } from "../lib/icons";
+import type { LinkedChannel, MemberId, ProjectDocument } from "../lib/types";
 import { connectOptions, type ConnectOptions } from "../lib/api";
 import { savedAccount } from "../lib/account";
 import { LinkedAccountsPanel } from "../account/LinkedAccountsPanel";
 import { initials } from "./Chat";
+import { LinkedChannels, PLACE_NAMES, type Place } from "./LinkedChannels";
 import { profileFacts, type MemberProfile } from "./space";
 import { TagInput, withPending } from "./TagInput";
 
@@ -208,10 +209,7 @@ export function DeleteDialog({ open, spaceName, onClose, onDelete }: { open: boo
  * Voice is one click in Discord after that. Honest when this server has no
  * Discord or Slack app set up (connect_routes.py answers null).
  */
-type Place = "discord" | "slack";
-const PLACE_NAMES: Record<Place, string> = { discord: "Discord", slack: "Slack" };
-
-export function ConnectDialog({ open, code, onClose, onPersonalCode, displayName }: { open: boolean; code: string; onClose: () => void; onPersonalCode?: () => Promise<string>; displayName?: string }) {
+export function ConnectDialog({ open, code, linked = [], onClose, onPersonalCode, displayName }: { open: boolean; code: string; /** The channels already linked to this space. */ linked?: LinkedChannel[]; onClose: () => void; onPersonalCode?: () => Promise<string>; displayName?: string }) {
   const command = `/coordinator link ${code}`;
   // The easiest way: the space's invite link, pasted in the channel, links it (mulca_discord/invites.py).
   const inviteLink = `${location.origin}/join/${code}`;
@@ -251,6 +249,7 @@ export function ConnectDialog({ open, code, onClose, onPersonalCode, displayName
   };
   const name = PLACE_NAMES[place];
   const install = options?.[place] ?? null;
+  const here = linked.filter((c) => c.channel === place);
   return (
     <Dialog open={open} title="Connect Slack or Discord" onClose={onClose}>
       <div className="connect">
@@ -259,9 +258,12 @@ export function ConnectDialog({ open, code, onClose, onPersonalCode, displayName
           {(Object.keys(PLACE_NAMES) as Place[]).map((key) => (
             <button key={key} type="button" role="radio" aria-checked={place === key} className="seg__item" onClick={() => setPlace(key)}>
               {PLACE_NAMES[key]}
+              {linked.some((c) => c.channel === key) && <><FontAwesomeIcon icon={faCircleCheck} className="connect__on" aria-hidden="true" /><span className="sr-only"> (connected)</span></>}
             </button>
           ))}
         </div>
+        <LinkedChannels place={place} channels={here} />
+        {here.length > 0 && <h3 className="connect__another">To connect another channel</h3>}
         <ol className="connect__steps">
           <li>
             <strong>Add Cadence to {name}</strong>

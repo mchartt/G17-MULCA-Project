@@ -106,7 +106,7 @@ test("New task, from the Tasks page, opens a popup; the task goes out as the usu
   await userEvent.type(within(popup).getByLabelText("Description (optional)"), "Contract tests");
   await userEvent.click(within(popup).getByRole("button", { name: "Add task" }));
   expect(asked).toContainEqual({ type: "command", command: "task", args: { add: "Test the API", owner: "", due: "", description: "Contract tests" } });
-  expect(await screen.findByText("Task added: “Test the API”.")).toBeInTheDocument();
+  expect(await screen.findByText("Task added")).toBeInTheDocument();
   expect(screen.queryByRole("dialog", { name: "New task" })).toBeNull();
 });
 
@@ -199,7 +199,7 @@ test("the Decisions page is the plan and decision registry, empty until the grou
 test("the brief written while creating the space goes to Cadence once, as the usual kickoff", async () => {
   sessionStorage.setItem("cadence.brief:t-brief", "Deliver the prototype by 2 December.");
   render(<Console token="t-brief" onLeave={() => undefined} />);
-  expect(await screen.findByText(/Cadence read your brief/)).toBeInTheDocument();
+  expect(await screen.findByText("Proposal ready in the chat")).toBeInTheDocument();
   expect(asked).toContainEqual({ type: "command", command: "kickoff", args: { text: "Deliver the prototype by 2 December." } });
   expect(sessionStorage.getItem("cadence.brief:t-brief")).toBeNull();
 });

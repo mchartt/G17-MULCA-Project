@@ -90,9 +90,11 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
   const setup = useSetup(space.group?.inviteCode ?? "");
   // The task the "Link tasks" popup opens on (null: the member chooses).
   const [linkTask, setLinkTask] = useState<string | null>(null);
-  // Short answers to commands (check-in "on track", task updates), shown in the page's bar.
-  const [notice, setNotice] = useState<Notice | null>(null);
-  const notify = useCallback((text: string | null, kind: NoticeKind = "answer") => setNotice(text ? { text, kind } : null), []);
+  // Short answers to commands (check-in "on track", task updates), shown in the page's bar: a few words, the page shows the rest.
+  const [notice, setNotice] = useState<(Notice & { id: number }) | null>(null);
+  // Numbered, so a second "Task added" is a new notice with its own time, not the first one about to leave.
+  const notices = useRef(0);
+  const notify = useCallback((text: string | null, kind: NoticeKind = "answer") => setNotice(text ? { id: ++notices.current, text, kind } : null), []);
   const socket = useRef<SpaceSocket | null>(null);
   // The logged-in person (null: a guest of this space, as before accounts).
   const [user, setUser] = useState<User | null>(null);
@@ -124,11 +126,11 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     if (status !== "open") return;
     const brief = takePendingBrief(token);
     if (!brief) return;
-    notify("Cadence is reading your project brief…", "working");
+    notify("Reading your brief…", "working");
     void ask({ type: "command", command: "kickoff", args: { ...brief } }).then((answer) =>
       answer.ok
-        ? notify("Cadence read your brief. Its proposal is a card in the chat: read it with your group, then confirm it.", "done")
-        : notify(answer.type === "notice" ? answer.text : "Cadence could not read the brief. Paste it again from the setup card.", "problem"),
+        ? notify("Proposal ready in the chat", "done")
+        : notify(answer.type === "notice" ? answer.text : "Brief not read. Paste it again.", "problem"),
     );
   }, [status, token, ask, notify]);
 
@@ -167,7 +169,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
   // working. If Cadence refuses, the popup opens again with what was typed.
   const kickoff = async (text: string) => {
     setDialog(null);
-    notify("Cadence is reading the assignment…", "working");
+    notify("Reading the assignment…", "working");
     const answer = await ask({ type: "command", command: "kickoff", args: { text } });
     notify(null);
     if (answer.ok) return null;
@@ -187,7 +189,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
   /** The planning list: owners the group chose are kept, Cadence suggests the others. */
   const planningList = async (items: NewTask[]) => {
     setDialog(null);
-    notify("Cadence is reading the tasks…", "working");
+    notify("Reading the tasks…", "working");
     const answer = await ask({
       type: "command",
       command: "planning",
@@ -219,7 +221,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     const answer = await ask({ type: "command", command: "task", args: { task, depends_on: waitsOn } });
     if (!answer.ok) return answer.type === "notice" ? answer.text : "The links were not saved.";
     setDialog(null);
-    if (answer.type === "notice") notify(answer.text, answer.ok ? "done" : "problem");
+    notify("Links saved", "done");
     return null;
   };
 
@@ -252,7 +254,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     const error = await addTask(task);
     if (!error) {
       setDialog(null);
-      notify(`Task added: “${task.title}”.`, "done");
+      notify("Task added", "done");
     }
     return error;
   };
@@ -273,13 +275,13 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     const error = await editMilestone(edit);
     if (!error && "add" in edit) {
       setDialog(null);
-      notify(`Milestone added: “${edit.add}”.`, "done");
+      notify("Milestone added", "done");
     }
     return error;
   };
 
   const checkin = async () => {
-    notify("Cadence is comparing the plan with the dates…", "working");
+    notify("Checking the plan…", "working");
     const answer = await ask({ type: "command", command: "checkin" });
     notify(answer.type === "notice" ? answer.text : null, answer.ok ? "answer" : "problem");
   };
@@ -309,10 +311,10 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
   /** Find owners: Cadence proposes an owner for every open task with none, as one card. */
   const findOwners = async () => {
     setDialog(null);
-    notify("Cadence is looking at who could take each task…", "working");
+    notify("Looking for owners…", "working");
     const answer = await ask({ type: "command", command: "planning", args: { owners: true } });
     // Nothing was typed in this popup: a refusal is said above the chat, the popup stays closed.
-    notify(answer.type === "notice" ? answer.text : answer.ok ? null : "Cadence could not suggest owners.", answer.ok ? "answer" : "problem");
+    notify(answer.type === "notice" ? answer.text : answer.ok ? null : "No owners suggested", answer.ok ? "answer" : "problem");
     return null;
   };
 
@@ -328,9 +330,9 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
       link.click();
       link.remove();
       URL.revokeObjectURL(url);
-      notify("Calendar file saved. Open it, or import it in Outlook, Google or Apple Calendar: it has the milestones and your tasks.", "done");
+      notify("Calendar file saved", "done");
     } catch (error) {
-      notify(error instanceof Error ? error.message : "The calendar file could not be made.", "problem");
+      notify(error instanceof Error ? error.message : "Calendar file not made", "problem");
     }
   };
 
@@ -386,7 +388,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
   const editCharter = async (goal: string, deliverables: string[]) => {
     const answer = await ask({ type: "command", command: "charter", args: { goal, deliverables } });
     if (answer.ok) {
-      notify("Your change is a card in the chat: it is saved when a member confirms it.", "done");
+      notify("Confirm it in the chat", "done");
       return null;
     }
     return answer.type === "notice" ? answer.text : "The goal was not changed.";
@@ -400,16 +402,16 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     if (slash.kind === "task") return void taskStatus(slash.task, slash.status);
     if (slash.kind === "addtask") {
       const error = await addTask({ title: slash.title, owner: null, due: null });
-      return error ? notify(error, "problem") : notify(`Task added: “${slash.title}”.`, "done");
+      return error ? notify(error, "problem") : notify("Task added", "done");
     }
     switch (slash.name) {
       case "kickoff":
         if (!slash.rest) return setDialog("kickoff");
-        notify("Cadence is reading the assignment…", "working");
+        notify("Reading the assignment…", "working");
         return notify(await kickoff(slash.rest), "problem");
       case "planning":
         if (!slash.rest) return setDialog("planning");
-        notify("Cadence is planning the tasks…", "working");
+        notify("Planning the tasks…", "working");
         return notify(await planning(slash.rest.split(/[\n;]/).map((t) => t.trim()).filter(Boolean).join("\n")), "problem");
       case "checkin":
         return void checkin();
@@ -510,7 +512,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
           <h2 className="console__title">{PAGE_TITLES[view]}</h2>
           {/* In the empty part of the bar, between the title and the buttons: it covers neither them nor the page's own. */}
           <div className="console__news">
-            {notice && <Toast key={notice.text} {...notice} onClose={() => notify(null)} />}
+            {notice && <Toast key={notice.id} text={notice.text} kind={notice.kind} onClose={() => notify(null)} />}
           </div>
           <div className="console__tools">
             <SetupIcon {...guide} onOpen={() => setView("chat")} />

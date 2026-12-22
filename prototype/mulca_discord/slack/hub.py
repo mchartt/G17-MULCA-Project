@@ -32,6 +32,7 @@ from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMess
 
 from ..addressing import FollowUps, for_cadence
 from ..attachments import calls_cadence, files_for_cadence, read_attachments
+from ..files import FileStore
 from ..invites import invite_in
 from ..coordinator.card_content import why_text
 from ..coordinator.cards import split_action
@@ -135,6 +136,7 @@ class SlackHub:
         *,
         registry: SessionRegistry | None = None,
         course: str = DEFAULT_COURSE,
+        files: FileStore | None = None,
     ) -> None:
         self._api = api
         # Channels where Slack refused a custom name (no chat:write.customize): one-line copies there.
@@ -143,6 +145,8 @@ class SlackHub:
         # Instance attribute: this registry's events come here, not to Discord's bridge.
         self.registry.on_coordinator_event = self._on_coordinator_event
         self._course = course
+        # The originals of the files shared here, for the web space's Library (files.py).
+        self.files = files
         self._channels: dict[str, SlackChannel] = {}
         self._waiting: dict[str, asyncio.Future] = {}
         # (channel, proposal id) -> timestamp of the Slack message showing the
@@ -240,7 +244,7 @@ class SlackHub:
         (attachments.files_for_cadence says when). False = an ordinary message.
         """
         files = [SlackFile(self._api, channel, f) for f in shared]
-        attached = await read_attachments(files, pictures=calls_cadence(text, tagged=tagged))
+        attached = await read_attachments(files, pictures=calls_cadence(text, tagged=tagged), store=self.files, owner="slack")
         if any(f.refused for f in files):
             # Said in words: without the scope every file looks unreadable, and nobody would know why.
             logger.warning("Slack channel %s: a file could not be downloaded (is the files:read scope there?)", channel)
@@ -474,6 +478,8 @@ class SlackHub:
         except Exception:  # Slack refused: the session must keep working
             logger.exception("Could not show %s in Slack channel %s", event, channel)
             return
+        if event == "coordinator_state" and self.files is not None:
+            self.files.keep_linked(data.get("state", {}))
         future = self._waiting.get(data.get("requestId", ""))
         if future is not None and not future.done():
             future.set_result(data)

@@ -120,7 +120,7 @@ export function KickoffDialog({ open, onClose, onSend, onRead }: KickoffProps) {
           <div className="upload">
             <label className="btn btn--soft btn--small" htmlFor="kickoff-file">{reading ? "Reading the document…" : "Upload a document"}</label>
             <input id="kickoff-file" className="sr-only" type="file" accept={DOCUMENT_TYPES} onChange={(e) => void upload(e)} disabled={reading} />
-            <span className="muted small">{source ? `Read from ${source}. You can edit the text below.` : "PDF, Word, PowerPoint, Excel or text, up to 10 MB. The file is not kept."}</span>
+            <span className="muted small">{source ? `Read from ${source}. You can edit the text below.` : "PDF, Word, PowerPoint, Excel or text, up to 10 MB."}</span>
           </div>
         )}
         <label htmlFor="kickoff-text">Assignment</label>
@@ -326,8 +326,8 @@ const added = (unix: number) => new Date(unix * 1000).toLocaleDateString(undefin
 
 /**
  * Project settings > Documents: what Cadence reads when it answers (the
- * assignment, notes, the setup desk's description). A file is read once and
- * only its text is kept; removing it means Cadence no longer reads it.
+ * assignment, notes, the setup desk's description). Removing one
+ * deletes its file too, and Cadence no longer reads it.
  */
 function DocumentsSection({ documents, onAdd, onRemove }: { documents: ProjectDocument[]; onAdd: (file: File) => Promise<string | null>; onRemove: (id: string) => Promise<string | null> }) {
   const picker = useRef<HTMLInputElement>(null);
@@ -336,7 +336,7 @@ function DocumentsSection({ documents, onAdd, onRemove }: { documents: ProjectDo
   return (
     <section className="settings__section" aria-labelledby="settings-docs">
       <h3 id="settings-docs">Documents Cadence reads</h3>
-      <p className="muted small">Cadence reads their text when it answers your questions. Files are read once; only their text is kept, until you remove it.</p>
+      <p className="muted small">Cadence reads their text when it answers your questions. The group finds the files in the Library, until someone removes them.</p>
       {documents.length === 0 ? (
         <p className="muted small">No documents yet.</p>
       ) : (

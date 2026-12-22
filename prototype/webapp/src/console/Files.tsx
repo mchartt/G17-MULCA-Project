@@ -44,7 +44,7 @@ export function FileTile({ name, size, read, onRemove }: { name: string; size: n
 
 /**
  * The files of a message in the chat. A photo is there only while the chat is
- * open (it is not kept); a document says when its text is among the project's.
+ * open (later it is in the Library); a document says when its text is among the project's.
  */
 export function SharedFiles({ names, previews = {}, kept }: { names: string[]; previews?: Record<string, string>; kept: string[] }) {
   return (

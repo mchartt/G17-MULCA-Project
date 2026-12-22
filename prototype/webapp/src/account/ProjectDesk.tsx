@@ -24,7 +24,7 @@ const TILTS = [-2.6, 1.8, -1.2, 2.4, -1.9, 1.1];
 /**
  * The setup desk (/login/new), a page of its own: the project's name and what
  * it is about on the notepad, the documents Cadence reads once laid on the
- * mat (the assignment, notes; the files are not kept). The space is created
+ * mat (the assignment, notes; the files go to the Library). The space is created
  * first, because reading a document needs the space's token; then each file
  * is read, and the description and the documents go to the console, which
  * hands them to Cadence as the brief. Nothing is decided here: Cadence
@@ -82,7 +82,7 @@ export function ProjectDesk({ disabled, onEnter, onBack }: Props) {
       }
       const passed = savePendingBrief(token, composeBrief(description, read), {
         description: description.trim(),
-        documents: read.map((d) => ({ name: d.name, text: d.text })),
+        documents: read.map((d) => ({ name: d.name, text: d.text, file: d.file })),
       });
       clearDraftBrief();
       if (failed.length || !passed) {

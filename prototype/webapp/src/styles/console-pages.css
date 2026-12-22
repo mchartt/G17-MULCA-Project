@@ -278,10 +278,19 @@
 .book__who > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .book__facts .avatar--tiny { border: 0; }
 .book__facts time { flex: none; color: var(--ink3); font-family: var(--font); }
-/* Removing is rare: the button waits for the pointer or the keyboard, and stays in sight on touch screens. */
-.book__remove { position: absolute; top: .55rem; right: .55rem; width: 2rem; height: 2rem; border-radius: var(--r-field); background: var(--surface); color: var(--ink2); box-shadow: var(--shadow-soft), 0 0 0 1px var(--line-s); transition: opacity 150ms var(--ease); }
-.book__remove:hover { background: var(--er-bg); color: var(--er); }
-@media (hover: hover) and (min-width: 761px) { .book:not(:hover, :focus-within) .book__remove { opacity: 0; } }
+/* Saving and removing wait for the pointer or the keyboard, and stay in sight on touch screens. */
+/* The whole cover opens the file. */
+.book__front { position: relative; }
+.book__open { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.book__open:focus-visible { outline: var(--focus); outline-offset: -3px; }
+.book__open:disabled { cursor: progress; }
+.book[aria-busy="true"] .book__sheet, .book[aria-busy="true"] .page-icon { opacity: .55; }
+.book__only { color: var(--ink3); margin-right: auto; }
+.book__tools { position: absolute; top: .55rem; right: .55rem; display: flex; gap: .35rem; transition: opacity 150ms var(--ease); }
+.book__tools .icon-btn { width: 2rem; height: 2rem; border-radius: var(--r-field); background: var(--surface); color: var(--ink2); box-shadow: var(--shadow-soft), 0 0 0 1px var(--line-s); }
+.book__tools .icon-btn:hover { color: var(--act); }
+.book__tools .book__remove:hover { background: var(--er-bg); color: var(--er); }
+@media (hover: hover) and (min-width: 761px) { .book:not(:hover, :focus-within) .book__tools { opacity: 0; } }
 .book__confirm { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; padding: .7rem .9rem; border-top: 1px solid var(--line-s); font-size: var(--t-sm); }
 .book__confirm span { flex: 1 1 auto; }
 .library__pager { justify-content: center; }
@@ -301,5 +310,5 @@
   .book__facts { flex-direction: column; align-items: flex-start; gap: .3rem; }
 }
 /* No pointer to hover with, or little room: the button sits beside the date, off the sheet. */
-@media (hover: none), (max-width: 760px) { .book__remove { top: auto; right: 0; bottom: 0; width: 2.75rem; height: 2.75rem; background: none; box-shadow: none; color: var(--ink3); } }
-@media (prefers-reduced-motion: reduce) { .book, .book__sheet, .book__remove, .book__cover > .page-icon { transition: none; } .book:hover :is(.book__sheet, .page-icon) { transform: none; } }
+@media (hover: none), (max-width: 760px) { .book__tools { top: auto; right: 0; bottom: 0; flex-direction: column; gap: 0; } .book__tools .icon-btn { width: 2.75rem; height: 2.3rem; background: none; box-shadow: none; color: var(--ink3); } }
+@media (prefers-reduced-motion: reduce) { .book, .book__sheet, .book__tools, .book__cover > .page-icon { transition: none; } .book:hover :is(.book__sheet, .page-icon) { transform: none; } }

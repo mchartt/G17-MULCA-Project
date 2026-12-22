@@ -30,6 +30,7 @@ import os
 
 from dotenv import load_dotenv
 
+from ..files import FileStore
 from .api import SdkSlackApi
 from .hub import SlackHub
 from .installs import InstallStore
@@ -91,7 +92,7 @@ async def run() -> None:
     if os.environ.get("SLACK_BOT_TOKEN"):
         await api.add_token(os.environ["SLACK_BOT_TOKEN"])
     await api.reload()
-    hub = SlackHub(api, os.environ.get("MUCA_SERVER_URL", "ws://localhost:8000/"))
+    hub = SlackHub(api, os.environ.get("MUCA_SERVER_URL", "ws://localhost:8000/"), files=FileStore.from_env())
     # Socket Mode needs only the app-level token; each call uses its workspace's token.
     socket = SocketModeClient(app_token=os.environ["SLACK_APP_TOKEN"], web_client=AsyncWebClient())
 

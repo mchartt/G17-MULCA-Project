@@ -1,12 +1,13 @@
 // The Library (left rail, 22/12): every document of the project, newest first,
-// six at a time, narrowed by the day it was added. Only the text of a file is
-// kept, so a card shows what the file was, who added it and when: there is
-// nothing to download.
+// six at a time, narrowed by the day it was added. A card opens the original
+// file, or saves it on the computer; a document that came without one (the
+// project's description, or anything shared before files were kept) has only
+// its text, and its card says so.
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRef, useState } from "react";
 import { bookshelf } from "../lib/bookshelf";
-import { DOCUMENT_TYPES, fileKind } from "../lib/documents";
-import { faCalendarDays, faChevronLeft, faChevronRight, faPlus, faTrashCan, faXmark } from "../lib/icons";
+import { DOCUMENT_TYPES, fileKind, opensInTab } from "../lib/documents";
+import { faCalendarDays, faChevronLeft, faChevronRight, faDownload, faPlus, faTrashCan, faXmark } from "../lib/icons";
 import type { Person, ProjectDocument } from "../lib/types";
 import { clock, dayKey, dayLabel, fullDate } from "../lib/when";
 import { initials } from "./Chat";
@@ -68,14 +69,18 @@ type Props = {
   members: Person[];
   onAdd: (file: File) => Promise<string | null>;
   onRemove: (id: string) => Promise<string | null>;
+  /** Open the original in a new tab or save it; it rejects with what to tell the member. */
+  onFile: (document: ProjectDocument, how: "open" | "save") => Promise<void>;
 };
 
-export function LibraryPage({ documents, members, onAdd, onRemove }: Props) {
+export function LibraryPage({ documents, members, onAdd, onRemove, onFile }: Props) {
   const picker = useRef<HTMLInputElement>(null);
   const calendar = useRef<HTMLInputElement>(null);
   const { busy, error, confirming, setConfirming, add, remove } = useDocumentActions(onAdd, onRemove);
   const [filter, setFilter] = useState<DateFilter>({ days: 0, day: "" });
   const [page, setPage] = useState(0);
+  const [fetching, setFetching] = useState<string | null>(null);
+  const [trouble, setTrouble] = useState<string | null>(null);
   const now = Date.now();
   const found = shelf(documents, filter, now);
   const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
@@ -91,6 +96,17 @@ export function LibraryPage({ documents, members, onAdd, onRemove }: Props) {
     setPage(to);
     setConfirming(null);
   };
+
+  async function give(d: ProjectDocument, how: "open" | "save") {
+    setTrouble(null);
+    setFetching(d.document_id);
+    try {
+      await onFile(d, how);
+    } catch (problem) {
+      setTrouble(`${d.name}: ${problem instanceof Error ? problem.message : "The file could not be opened."}`);
+    }
+    setFetching(null);
+  }
 
   return (
     <section className="page library" aria-label="Library">
@@ -119,7 +135,7 @@ export function LibraryPage({ documents, members, onAdd, onRemove }: Props) {
       )}
 
       {busy && <p className="muted small" role="status">{busy}</p>}
-      {error && <p className="form__error" role="alert">{error}</p>}
+      {(error || trouble) && <p className="form__error" role="alert">{error || trouble}</p>}
 
       {documents.length === 0 ? (
         <div className="library__empty">
@@ -136,8 +152,12 @@ export function LibraryPage({ documents, members, onAdd, onRemove }: Props) {
       ) : (
         <ul className="library__grid" aria-label="Documents">
           {shown.map((d) => (
-            <li key={d.document_id} className="book">
-              <Cover name={d.name} opening={d.opening} />
+            <li key={d.document_id} className="book" aria-busy={fetching === d.document_id}>
+              {/* The button lies over the cover: the words on the sheet are a picture of the file, not its name. */}
+              <div className="book__front">
+                <Cover name={d.name} opening={d.opening} />
+                {d.file && <button type="button" className="book__open" aria-label={`${opensInTab(d.name) ? "Open" : "Download"} ${d.name}`} title={opensInTab(d.name) ? "Open in a new tab" : "Download"} disabled={fetching !== null} onClick={() => void give(d, "open")} />}
+              </div>
               {confirming === d.document_id ? (
                 <div className="book__confirm">
                   <span>Remove it for everyone?</span>
@@ -152,9 +172,13 @@ export function LibraryPage({ documents, members, onAdd, onRemove }: Props) {
                   </span>
                   <span className="book__facts">
                     <AddedBy id={d.added_by} members={members} />
+                    {!d.file && <span className="book__only" title="Shared without a file, or before files were kept">Text only</span>}
                     <time dateTime={new Date(d.added_at * 1000).toISOString()} title={fullDate(d.added_at)}>{dayLabel(d.added_at, now)}{dayKey(d.added_at) === dayKey(now / 1000) && `, ${clock(d.added_at)}`}</time>
                   </span>
-                  <button type="button" className="icon-btn book__remove" aria-label={`Remove ${d.name}`} title="Remove" onClick={() => setConfirming(d.document_id)}><FontAwesomeIcon icon={faTrashCan} /></button>
+                  <span className="book__tools">
+                    {d.file && opensInTab(d.name) && <button type="button" className="icon-btn" aria-label={`Download ${d.name}`} title="Download" disabled={fetching !== null} onClick={() => void give(d, "save")}><FontAwesomeIcon icon={faDownload} /></button>}
+                    <button type="button" className="icon-btn book__remove" aria-label={`Remove ${d.name}`} title="Remove" onClick={() => setConfirming(d.document_id)}><FontAwesomeIcon icon={faTrashCan} /></button>
+                  </span>
                 </div>
               )}
             </li>

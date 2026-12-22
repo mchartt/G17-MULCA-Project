@@ -38,14 +38,14 @@ What it does not promise: a change made after the last save and before a
 hard kill is lost (at most CADENCE_SNAPSHOT_SECONDS). Two containers writing
 the same blob would overwrite each other; Render free runs one.
 
-Only the standard library, so the image needs nothing new.
+The signature of the S3 requests is in mulca_discord/s3.py, shared with the
+files of the Library (mulca_discord/files.py), which live next to this file in
+the same bucket and are never part of it. Only the standard library, so the
+image needs nothing new.
 """
 
 from __future__ import annotations
 
-import datetime
-import hashlib
-import hmac
 import io
 import logging
 import os
@@ -58,8 +58,10 @@ import threading
 import urllib.error
 import urllib.request
 from pathlib import Path
-from typing import NamedTuple
-from urllib.parse import quote, urlsplit
+from urllib.parse import urlsplit
+
+# Next to this file in the image (/app), in prototype/ in the repository.
+from mulca_discord.s3 import S3Key, s3_headers
 
 logger = logging.getLogger("snapshot")
 
@@ -73,53 +75,6 @@ AZURE_API_VERSION = "2021-08-06"
 
 class SnapshotError(RuntimeError):
     """A snapshot that exists could not be read, or a save was refused."""
-
-
-class S3Key(NamedTuple):
-    """An S3 access key: every request is signed with it (AWS Signature Version 4)."""
-
-    key_id: str
-    secret: str
-    region: str
-
-
-def s3_headers(key: S3Key, method: str, url: str, body: bytes, *, now: datetime.datetime | None = None) -> dict[str, str]:
-    """
-    The headers that sign one S3 request (AWS Signature Version 4, service
-    "s3"). Written here with the standard library so the image needs no SDK.
-    Only the host, the date and the body's hash are signed: any other header
-    the caller adds travels unsigned, which S3 allows.
-    """
-    now = now or datetime.datetime.now(datetime.timezone.utc)
-    stamp = now.strftime("%Y%m%dT%H%M%SZ")
-    day = stamp[:8]
-    parts = urlsplit(url)
-    body_hash = hashlib.sha256(body).hexdigest()
-    signed = "host;x-amz-content-sha256;x-amz-date"
-    canonical = "\n".join([
-        method,
-        quote(parts.path or "/", safe="/-_.~"),
-        "",  # no query string
-        f"host:{parts.netloc}",
-        f"x-amz-content-sha256:{body_hash}",
-        f"x-amz-date:{stamp}",
-        "",
-        signed,
-        body_hash,
-    ])
-    scope = f"{day}/{key.region}/s3/aws4_request"
-    to_sign = "\n".join(["AWS4-HMAC-SHA256", stamp, scope, hashlib.sha256(canonical.encode()).hexdigest()])
-
-    def mac(secret: bytes, text: str) -> bytes:
-        return hmac.new(secret, text.encode(), hashlib.sha256).digest()
-
-    signing_key = mac(mac(mac(mac(("AWS4" + key.secret).encode(), day), key.region), "s3"), "aws4_request")
-    signature = hmac.new(signing_key, to_sign.encode(), hashlib.sha256).hexdigest()
-    return {
-        "x-amz-date": stamp,
-        "x-amz-content-sha256": body_hash,
-        "Authorization": f"AWS4-HMAC-SHA256 Credential={key.key_id}/{scope}, SignedHeaders={signed}, Signature={signature}",
-    }
 
 
 def where(url: str) -> str:

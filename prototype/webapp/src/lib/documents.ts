@@ -1,5 +1,6 @@
 // The text of a document a member uploads (PDF, Word, PowerPoint, Excel, text), read
-// by the web adapter (POST /api/extract). The file is not kept anywhere.
+// by the web adapter (POST /api/extract). The file waits there, and is kept only if it
+// becomes one of the project's documents (GET /api/documents/<id>/file).
 import { ADAPTER_URL, ApiError } from "./api";
 
 export const DOCUMENT_TYPES = ".pdf,.docx,.pptx,.xlsx,.csv,.txt,.md";
@@ -8,7 +9,7 @@ export const CHAT_TYPES = `${DOCUMENT_TYPES},.png,.jpg,.jpeg,.webp,.gif`;
 /** Files in one chat message: the adapter refuses more (web/app.py). */
 export const MAX_CHAT_FILES = 3;
 /** A file read by the adapter, ready to go with a message. */
-export type ReadFile = { name: string; text: string; truncated: boolean; pictures?: string[] };
+export type ReadFile = { name: string; text: string; truncated: boolean; pictures?: string[]; /** The adapter's id of the original. */ file?: string };
 
 /** What a file is, from its name: the family that gives its icon the colour, the letters on it, and words. */
 export type FileKind = { family: "pdf" | "word" | "slides" | "sheet" | "image" | "text"; letters: string; label: string };
@@ -67,4 +68,48 @@ export async function readDocument(token: string, file: File, pictures = false):
     /* no explanation from the server */
   }
   throw new ApiError(typeof detail === "string" && detail ? detail : "The file could not be read.");
+}
+
+/** The original of a document, as the adapter gives it back to a member of its group. */
+export async function originalFile(token: string, documentId: string): Promise<Blob> {
+  let res: Response;
+  try {
+    res = await fetch(`${ADAPTER_URL}/api/documents/${encodeURIComponent(documentId)}/file`, { headers: { Authorization: `Bearer ${token}` } });
+  } catch {
+    throw new ApiError("Cadence can't be reached. Check your connection, then try again.");
+  }
+  if (res.ok) return res.blob();
+  const detail = await res.json().then((body) => body.detail, () => "");
+  throw new ApiError(typeof detail === "string" && detail ? detail : "The file could not be opened.");
+}
+
+/** What a browser shows by itself, in a tab of its own; the other files are downloaded. */
+const SHOWN = /^(application\/pdf|image\/jpeg|text\/plain)\b/;
+export const opensInTab = (name: string) => ["pdf", "image", "text"].includes(fileKind(name).family) || /\.(csv|tsv)$/i.test(name);
+
+/**
+ * Opens the original in a new tab, or saves it on the computer. The tab is
+ * opened before the file arrives: a browser blocks one opened later.
+ */
+export async function giveFile(token: string, document_: { document_id: string; name: string }, how: "open" | "save"): Promise<void> {
+  const tab = how === "open" && opensInTab(document_.name) ? window.open("", "_blank") : null;
+  let file: Blob;
+  try {
+    file = await originalFile(token, document_.document_id);
+  } catch (error) {
+    tab?.close();
+    throw error;
+  }
+  const url = URL.createObjectURL(file);
+  if (tab && SHOWN.test(file.type)) {
+    tab.location.href = url;
+  } else {
+    tab?.close();
+    const link = document.createElement("a");
+    link.href = url;
+    // A photo is kept as a JPEG, whatever it was.
+    link.download = file.type === "image/jpeg" ? document_.name.replace(/(\.[^.]*)?$/, ".jpg") : document_.name;
+    link.click();
+  }
+  setTimeout(() => URL.revokeObjectURL(url), 10 * 60_000);
 }

@@ -23,6 +23,7 @@ from typing import TYPE_CHECKING
 import discord
 from discord import app_commands
 
+from ..files import FileStore
 from ..slack.commands import Usage, waits_on as parse_waits_on
 from .bridge import CoordinatorBridge, answer_text
 from .cards import CardButton
@@ -58,6 +59,7 @@ def install_coordinator(
     if not coordinator_enabled(env):
         return None
     bridge = CoordinatorBridge(manager)
+    bridge.files = FileStore.from_env()
     bridge.attach()
     CardButton.bridge = bridge
     # Messages for Cadence in linked channels are answered by the coordinator

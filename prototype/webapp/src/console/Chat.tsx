@@ -19,7 +19,7 @@ const CHANNEL_NAMES: Record<string, string> = { web: "Web", discord: "Discord", 
 type Props = {
   space: Space;
   onSay: (text: string, files?: ReadFile[]) => void;
-  /** Read a file the member attaches (its text only; the file is not kept). */
+  /** Read a file the member attaches (the file is kept only if it becomes a document). */
   onRead: (file: File) => Promise<ReadFile>;
   /** A line that starts with "/": run it, never send it to the group. */
   onCommand: (text: string) => void;
@@ -213,7 +213,7 @@ export function Chat({ space, onSay, onRead, onCommand, onAnswer, disabled }: Pr
               </ul>
             )}
             <p className={refused ? "tray__refused" : "tray__note"} role="status">
-              {refused || (reading > 0 ? "Reading the file…" : "Cadence reads it when you send it, and keeps only its text.")}
+              {refused || (reading > 0 ? "Reading the file…" : "Cadence reads it when you send it. If it is about the project, the group finds it in the Library.")}
             </p>
           </div>
         )}

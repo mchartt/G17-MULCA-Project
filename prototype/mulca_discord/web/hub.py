@@ -37,6 +37,7 @@ from ..addressing import MAX_QUESTION_CHARS as MAX_ADDRESSED_CHARS
 from ..addressing import FollowUps, addressed, call
 from ..attachments import AttachmentText, files_for_cadence, is_picture
 from ..courses import DEFAULT_COURSE
+from ..files import FileStore, file_ids
 from ..muca_client import MucaConnectionLost
 from ..sessions import Scope, ScopeSession, SessionRegistry
 from .accounts import Accounts, User
@@ -139,6 +140,7 @@ class WebHub:
         course: str = DEFAULT_COURSE,
         admin_token: str = "",
         max_members: int = 8,
+        files: FileStore | None = None,
     ) -> None:
         self.store = store
         # A group of students, not a community: a space stops accepting new
@@ -154,6 +156,9 @@ class WebHub:
         self.accounts = Accounts(store.connection)
         # Discord / Slack accounts a person connected on their profile (linked_accounts.py).
         self.linked = LinkedAccounts(store.connection)
+        # The originals of the project's documents (files.py); None: only their text is kept.
+        self.files = files
+        self._filing: dict[int, asyncio.Task] = {}
         # M5: the calendar feed reads the last state saved here.
         self.calendar = CalendarFeeds(store)
         self._sockets: dict[int, set[Socket]] = {}
@@ -342,7 +347,7 @@ class WebHub:
             # Cadence reads the files against the plan, and always answers: here they are
             # attached for it. The chat keeps the message and the files' names.
             stored = self.store.add_message(member.group_id, member.id, shared["said"])
-            # A photo is shown to who is in the chat now; it is not kept, so later only its name is.
+            # A photo is shown to who is in the chat now; later the chat has its name, and the Library the photo.
             previews = {" ".join(f.name.split()): f.pictures[0] for f in files if f.pictures and is_picture(f.name)}
             shown = {**self.message_json(stored), **({"previews": previews} if previews else {})}
             await self.broadcast(member.group_id, {"type": "message", "message": shown})
@@ -567,6 +572,10 @@ class WebHub:
         await self.registry.close(group.conversation_id, wait=5)
         if not await delete_conversation(self.registry.url, self._admin_token, group.conversation_id):
             return False
+        if self.files is not None:
+            if (filing := self._filing.pop(group.id, None)) is not None:
+                await asyncio.wait([filing])
+            await self.files.remove(file_ids(self.calendar.state(group.id)))
         await self.broadcast(group.id, {"type": "deleted"})
         for socket in list(self._sockets.pop(group.id, ())):
             close = getattr(socket, "close", None)
@@ -665,7 +674,9 @@ class WebHub:
             # and for three minutes every line under it was offered to Cadence.
         elif event == "coordinator_state":
             # The panel of every member follows the state, whoever asked for it.
+            before = self.calendar.state(group.id)
             self.calendar.save_state(group.id, data.get("state", {}))
+            self._file_documents(group.id, before, data.get("state", {}))
             await self.broadcast(group.id, {"type": "state", "state": data.get("state", {})})
         elif event == "coordinator_mirror":
             await self._show_mirror(group.id, data)
@@ -680,6 +691,33 @@ class WebHub:
             if data.get("ok") or not maybe:
                 await self._say(group.id, str(data.get("text", "")))
             await self._think(group.id, -1)
+
+    def _file_documents(self, group_id: int, before: dict, after: dict) -> None:
+        """
+        Store the files of the documents that arrived, delete those of the
+        documents that left (removed, or replaced by a newer version). In the
+        background and one state at a time, so the panel never waits for the store.
+        """
+        if self.files is None:
+            return
+        gone = [i for i in file_ids(before) if i not in file_ids(after)]
+        previous = self._filing.get(group_id)
+
+        async def work() -> None:
+            if previous is not None:
+                await asyncio.wait([previous])
+            await self.files.keep(after)
+            await self.files.remove(gone)
+
+        self._filing[group_id] = asyncio.create_task(work())
+
+    async def original(self, member: Member, document_id: str) -> tuple[str, bytes] | None:
+        """(name, bytes) of a document of the member's own project; None when there is no file to give."""
+        for document in self.calendar.state(member.group_id).get("documents") or []:
+            if document.get("document_id") == document_id and self.files is not None and document.get("file"):
+                data = await self.files.read(str(document["file"]))
+                return (str(document.get("name") or "document"), data) if data is not None else None
+        return None
 
     async def _show_mirror(self, group_id: int, data: dict) -> None:
         """A message written on Discord or Slack: kept in the history, shown to everyone."""

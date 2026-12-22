@@ -23,6 +23,7 @@ export {
   faCompass,
   faGlobe,
   faCopy,
+  faDownload,
   faEye,
   faFileLines,
   faFlag,

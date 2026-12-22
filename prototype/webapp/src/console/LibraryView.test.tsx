@@ -23,7 +23,7 @@ describe("the page", () => {
   afterEach(() => vi.restoreAllMocks());
 
   const show = (documents: ProjectDocument[], more = {}) =>
-    render(<LibraryPage documents={documents} members={[{ id: 1, name: "Ada" }]} onAdd={vi.fn().mockResolvedValue(null)} onRemove={vi.fn().mockResolvedValue(null)} {...more} />);
+    render(<LibraryPage documents={documents} members={[{ id: 1, name: "Ada" }]} onAdd={vi.fn().mockResolvedValue(null)} onRemove={vi.fn().mockResolvedValue(null)} onFile={vi.fn().mockResolvedValue(undefined)} {...more} />);
   const cards = () => within(screen.getByRole("list", { name: "Documents" })).getAllByRole("listitem");
 
   test("six documents a page; a filter goes back to the first page", async () => {
@@ -64,6 +64,19 @@ describe("the page", () => {
     show([{ ...doc("notes.docx", 0), opening: "Meeting notes\n\n Ada books the room " }, doc("old.pdf", 1)]);
     expect(within(cards()[0]).getByText("Ada books the room")).toBeInTheDocument();
     expect(cards()[1].querySelector(".page-icon--pdf")).toBeInTheDocument();
+  });
+
+  test("a card opens its file; an Office file is downloaded; without a file it is text only", async () => {
+    const onFile = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error("The file itself was not kept."));
+    show([{ ...doc("brief.pdf", 0), file: "g1-a-1" }, { ...doc("notes.docx", 1), file: "g1-b-1" }, doc("Project description", 2)], { onFile });
+    await userEvent.click(screen.getByRole("button", { name: "Open brief.pdf" }));
+    expect(onFile).toHaveBeenLastCalledWith(expect.objectContaining({ document_id: "brief.pdf" }), "open");
+    await userEvent.click(screen.getByRole("button", { name: "Download notes.docx" }));
+    expect(screen.getByRole("alert")).toHaveTextContent("notes.docx: The file itself was not kept.");
+    await userEvent.click(screen.getByRole("button", { name: "Download brief.pdf" }));
+    expect(onFile).toHaveBeenLastCalledWith(expect.anything(), "save");
+    expect(within(cards()[2]).getByText("Text only")).toBeInTheDocument();
+    expect(within(cards()[2]).queryByRole("button", { name: /Open|Download/ })).not.toBeInTheDocument();
   });
 
   test("an empty library says how to fill it, without filters", () => {

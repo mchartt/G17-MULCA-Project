@@ -24,10 +24,11 @@ test("the library shows six documents a page and filters them by date", async ({
     const scan = await new AxeBuilder({ page }).include(".library").withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"]).analyze();
     expect(scan.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   };
-  // The reading of real Office files has its own tests: here every file answers with its name and a line of text.
+  // The reading of real Office files has its own tests: here every file goes up as plain text under its own name.
   await page.route("**/api/extract*", async (route) => {
-    const name = decodeURIComponent(route.request().headers()["x-file-name"]);
-    await route.fulfill({ json: { name, text: FILES[name], truncated: false } });
+    const headers = route.request().headers();
+    const read = await route.fetch({ headers: { ...headers, "x-file-name": "any.txt" } });
+    await route.fulfill({ json: { ...(await read.json()), name: decodeURIComponent(headers["x-file-name"]) } });
   });
 
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -41,7 +42,7 @@ test("the library shows six documents a page and filters them by date", async ({
   await accessible();
   await shot("library-empty");
 
-  await page.getByTestId("library-files").setInputFiles(NAMES.map((name) => ({ name, mimeType: "text/plain", buffer: Buffer.from(name) })));
+  await page.getByTestId("library-files").setInputFiles(NAMES.map((name) => ({ name, mimeType: "text/plain", buffer: Buffer.from(FILES[name]!) })));
   await expect(page.getByText("8 documents")).toBeVisible();
   const cards = page.getByRole("list", { name: "Documents" }).getByRole("listitem");
   await expect(cards).toHaveCount(6);
@@ -50,6 +51,14 @@ test("the library shows six documents a page and filters them by date", async ({
   await expect(cards.first()).toContainText("I knew what to do next");
   await cards.nth(1).hover();
   await shot("library");
+
+  // The original again, in a tab of its own as plain text, and saved on the computer.
+  const [tab] = await Promise.all([page.waitForEvent("popup"), page.getByRole("button", { name: "Open Sources.txt" }).click()]);
+  await expect(tab.locator("body")).toContainText("Hadwin and others");
+  await tab.close();
+  await cards.nth(1).hover();
+  const [saved] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download Sources.txt" }).click()]);
+  expect(saved.suggestedFilename()).toBe("Sources.txt");
 
   await page.getByRole("button", { name: "Next page" }).click();
   await expect(cards).toHaveCount(2);

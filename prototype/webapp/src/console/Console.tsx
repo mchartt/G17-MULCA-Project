@@ -5,7 +5,7 @@ import { me, type User } from "../lib/account";
 import { faBolt, faCalendarCheck, faCircleQuestion, faClipboardCheck, faClockRotateLeft, faFileLines, faPlus, faUserPen, faUsers } from "../lib/icons";
 import { ADAPTER_URL, calendarFile, deleteSpace, renameSpace, saveToken } from "../lib/api";
 import { takePendingBrief } from "../lib/brief";
-import { readDocument } from "../lib/documents";
+import { giveFile, readDocument } from "../lib/documents";
 import { parseSlash } from "../lib/slash";
 import { SpaceSocket, type SocketStatus } from "../lib/socket";
 import type { Answer, CatchUp, Reflection } from "../lib/types";
@@ -335,11 +335,11 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     }
   };
 
-  /** Project settings > Documents: a file is read once here, its text kept by Cadence as project context. */
+  /** Project settings > Documents: a file is read here and becomes project context; the Library keeps it. */
   const addDocument = async (file: File) => {
     try {
       const read = await readDocument(token, file);
-      const answer = await ask({ type: "command", command: "document", args: { add: { name: read.name, text: read.text } } });
+      const answer = await ask({ type: "command", command: "document", args: { add: { name: read.name, text: read.text, file: read.file } } });
       return answer.ok ? null : answer.type === "notice" ? answer.text : "The document was not added.";
     } catch (error) {
       return error instanceof Error ? error.message : "The document could not be read.";
@@ -551,7 +551,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
           />
         )}
         {view === "decisions" && <DecisionsPage state={space.state} nameOf={(id) => nameOf(id, space)} onPlan={() => setDialog("settings")} />}
-        {view === "library" && <LibraryPage documents={space.state?.documents ?? []} members={space.members} onAdd={addDocument} onRemove={removeDocument} />}
+        {view === "library" && <LibraryPage documents={space.state?.documents ?? []} members={space.members} onAdd={addDocument} onRemove={removeDocument} onFile={(d, how) => giveFile(token, d, how)} />}
         {view === "dependencies" && (
           <DependenciesPage
             tasks={tasks}

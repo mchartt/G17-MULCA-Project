@@ -219,7 +219,7 @@ The members talk to each other; Cadence reads along and speaks when a member add
 
 === Strategies
 
-Each strategy is a YAML file in the server with a trigger description, cases where it must stay silent, a cooldown and a prompt. The judge model picks at most one per message; the server then decides whether a card may be posted. CS8 and CS9 post a message instead of a card.
+Each strategy is a YAML file in the server with a trigger description, cases where it must stay silent and a prompt; the ones that do not answer a stated need also have a cooldown. The judge model picks at most one per message; the server then decides whether a card may be posted. CS8 and CS9 post a message instead of a card.
 
 #block(breakable: false, ttable(columns: (0.95fr, 1.6fr, 1.9fr, 1.1fr),
   th[Strategy], th[Steps in when], th[Must stay silent when], th[Card],

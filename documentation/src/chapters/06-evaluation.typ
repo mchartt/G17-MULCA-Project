@@ -135,11 +135,21 @@ These sessions were also where Cadence failed in front of us, and each failure b
 ), caption: [Live test of 22 December 2026 on `cadence-coordinator.onrender.com`, real models, simulated group. One run each unless stated.]) <tab-live22>
 ]
 
-The problems in the table led to changes on the same day, covered by automated tests; they have not been tried live yet.
+The problems in the table led to changes on the same day. We put them online and repeated those cases on the live site, again with simulated groups. This found two more problems, which we fixed and tried again; @tab-retest22 gives both rounds.
+
+#figure(ttable(columns: (1.5fr, 3fr, 0.8fr),
+  table.header(th[What we tried again], th[What happened], th[Outcome]),
+  ["Please stay quiet", then "you can speak again" (three groups)], [An answer each time; no card on a gap said during the quiet (two groups)], [as designed],
+  [The photo with "look at this lol"], [No card, twice. To "what does this say?" Cadence first answered that it saw only the file name; after a second fix it read the text out], [fixed at the second try],
+  [The same photo as "the tasks we agreed on"], [One card with the four tasks, twice], [as designed],
+  [Agreed work with nobody on it (19 times, in 17 groups)], [A card within a minute 17 times; none twice], [mostly as designed],
+  [The same, a few seconds after another card], [First round: no card. After a second fix the card came 137 seconds after the first one, once the pause of rule R4 was over], [fixed at the second try],
+  [A new version put online while a member kept writing], [Every message shown in the chat was still there afterwards, the one written a few seconds before the switch included. The chat could not be used for about 85 seconds], [as designed],
+), caption: [Second and third round of 22 December 2026 on the live site, real models, simulated groups.]) <tab-retest22>
 
 - *Quiet.* The model obeyed by writing nothing, and the server took the empty answer for a failed call. Now Cadence answers with a fixed line.
-- *Missed cards.* The cooldown of a strategy lasted 10 messages from any draft, although rule R3 asks for 4, and R5 dropped a need written right under one of Cadence's answers. These two account for the later gaps that stayed without a card. The first one started the cooldown, but we do not know why its own card did not come: we read the code, not the server's log. The cooldown now follows R3, and R5 no longer applies to a stated need.
-- *The joke photo.* The model first says how the file was shared, and only a file shared as work can bring cards.
+- *Missed cards.* The cooldown of a strategy lasted 10 messages from any draft, although rule R3 asks for 4, and R5 dropped a need written right under one of Cadence's answers. These two account for the later gaps that stayed without a card. R5 no longer applies to a stated need. The second round showed that this was not enough: a need said less than two minutes after another card was refused by R4 and nothing looked at it again. Now it is put off and asked when the pause is over (@sec-rules). We do not know why a few other cards did not come: the first one of the table above, and two of the 19 in the second. We read the code, not the server's log. One weakness we found there is that a failed answer of the judge model was taken for silence; it is now logged and asked once more, but this has not been seen happening live.
+- *The joke photo.* The model first says how the file was shared, and only a file shared as work can bring cards. What is written in the others stays in memory for a question about it, and does not become a document of the project.
 - *The lost messages.* A new version now takes the data over from the old one. In a rehearsal with two copies of the system on one computer, all 39 messages written up to the switch were kept. We still avoid new versions while a group is working, because the chat stops until the new one has started.
 
 Files on Discord and Slack are covered by automated tests and have not been tried live yet.

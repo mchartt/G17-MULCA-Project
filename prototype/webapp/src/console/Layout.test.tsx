@@ -22,7 +22,7 @@ test("a long list shows its first items and the rest in a popup", async () => {
   expect(within(screen.getByRole("dialog", { name: "All tasks" })).getByText("F")).toBeInTheDocument();
 });
 
-test("Cadence's answer is a toast: two lines, Read all for long text, gone by itself unless held", async () => {
+test("Cadence's answer is a toast: one line, Read all for long text, gone by itself unless held", async () => {
   vi.useFakeTimers();
   const onClose = vi.fn();
   render(<Toast text={"Task added: “ciao”. ".repeat(12)} kind="done" onClose={onClose} />);
@@ -33,10 +33,10 @@ test("Cadence's answer is a toast: two lines, Read all for long text, gone by it
   vi.useRealTimers();
 });
 
-test("\"Cadence is reading…\" stays while Cadence works, and a message that takes its place is not closed", () => {
+test("\"Reading…\" stays while Cadence works, and a message that takes its place is not closed", () => {
   vi.useFakeTimers();
   const onClose = vi.fn();
-  const { rerender } = render(<Toast key="a" text="Cadence is reading the tasks…" kind="working" onClose={onClose} />);
+  const { rerender } = render(<Toast key="a" text="Reading the tasks…" kind="working" onClose={onClose} />);
   act(() => { vi.advanceTimersByTime(30_000); });
   expect(onClose).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));

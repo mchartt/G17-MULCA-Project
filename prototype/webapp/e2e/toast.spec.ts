@@ -26,10 +26,11 @@ test("a notice says what kind it is and covers no button", async ({ page }) => {
     await page.getByRole("button", { name: "New task", exact: true }).first().click();
     await page.locator("dialog[open]").getByLabel("Name").fill(name);
     await page.locator("dialog[open]").getByRole("button", { name: "Add task" }).click();
-    await expect(page.locator(".toast--done")).toContainText(name);
+    await expect(page.locator(".toast--done .toast__text")).toHaveText("Task added"); // the name is on the page already
     await still();
   };
-  const long = "Write the interview questions for the three students we meet on Friday, with one open question about how they decide who does what in their group";
+  // "/help" is answered with the list of commands: the longest text a notice shows.
+  const long = "/help";
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/login");
@@ -44,7 +45,11 @@ test("a notice says what kind it is and covers no button", async ({ page }) => {
     await newTask(`Book the room ${width}`);
     expect(await covered(page), `short, ${width}`).toEqual([]);
     await shot(`short-${width}`);
-    await newTask(`${long} ${width}`);
+    await go("Chat");
+    await say(long);
+    await expect(page.locator(".toast--answer")).toBeVisible();
+    await go("Dependencies");
+    await still();
     expect(await covered(page), `long, ${width}`).toEqual([]);
     await shot(`long-${width}`);
     await toast.getByRole("button", { name: "Read all" }).click();
@@ -63,7 +68,7 @@ test("a notice says what kind it is and covers no button", async ({ page }) => {
   await close();
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await say(`/task add ${long}`);
+  await say(long);
   await expect(toast).toBeVisible();
   await still();
   await shot("phone");

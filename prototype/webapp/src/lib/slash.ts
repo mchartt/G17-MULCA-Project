@@ -48,7 +48,7 @@ export function parseSlash(text: string): Slash | null {
   if (name.toLowerCase() === "coordinator") [name = "", ...words] = words;
   const rest = line.slice(line.toLowerCase().indexOf(name.toLowerCase()) + name.length).trim();
   const command = COMMANDS.find((c) => c.name === name.toLowerCase());
-  if (!command) return { kind: "say", text: `Unknown command "/${name}".\n${HELP}` };
+  if (!command) return { kind: "say", text: `Unknown command. Type "/" to see them.` };
   if (command.name === "help") return { kind: "say", text: HELP };
   if (command.name === "why" && !rest) return { kind: "say", text: "Ask a question: /why did we choose React?" };
   if (command.name === "ask" && !rest) return { kind: "say", text: "Ask a question: /ask when is the demo?" };

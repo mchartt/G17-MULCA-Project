@@ -16,8 +16,8 @@ test("/task needs a number and a known status", () => {
   expect(parseSlash("/task two done")).toMatchObject({ kind: "say" });
 });
 
-test("an unknown command and /help answer with the list", () => {
-  expect(parseSlash("/dance")).toMatchObject({ kind: "say", text: expect.stringContaining("/kickoff") });
+test("an unknown command says how to see the list; /help is the list", () => {
+  expect(parseSlash("/dance")).toMatchObject({ kind: "say", text: 'Unknown command. Type "/" to see them.' });
   expect(parseSlash("/help")).toMatchObject({ kind: "say", text: expect.stringContaining("/checkin") });
   expect(parseSlash("/why")).toMatchObject({ kind: "say" });
 });

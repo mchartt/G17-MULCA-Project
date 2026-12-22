@@ -124,5 +124,6 @@ to end "choose" against a real local MUCA-Server) and
 (`_webhook_for`: found again after a restart, made once otherwise); without
 Manage Webhooks it falls back to the old line, once per channel.
 `OWN_WEBHOOK_IDS`: `runtime.on_message` ignores those messages, so a copy is
-never copied back. `brand.py` (`python -m mulca_discord.brand --apply`) gives the
+never copied back. `brand.keep_picture` puts the logo on the primary bot at
+start-up when it shows anything else; `brand.py` (`python -m mulca_discord.brand --apply`) gives the
 bot Cadence's name, picture and description. Tests: `tests/test_mirror_look.py`.

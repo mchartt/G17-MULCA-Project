@@ -82,7 +82,7 @@ def avatar_url(data: dict, base_url: str | None) -> str | None:
     base = base_url.rstrip("/")
     name = (data.get("speakerName") or "").strip()
     if data.get("speaker") == 0 and name == CADENCE_NAME:
-        return f"{base}/brand/cadence-icon-512.png"
+        return f"{base}/brand/cadence-bot.png"
     letter = initial(name)
     letter = "hash" if letter == "#" else letter
     return f"{base}/brand/avatars/{letter}-{colour_index(name)}.png"

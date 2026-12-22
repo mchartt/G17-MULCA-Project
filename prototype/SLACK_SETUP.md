@@ -66,7 +66,7 @@ settings:
 ```
 
 **Cadence's picture:** Basic Information → Display Information → App icon:
-upload `webapp/public/brand/cadence-icon-512.png` (Slack has no API for it).
+upload `webapp/public/brand/cadence-bot.png` (Slack has no API for it).
 
 **Already created the app before 30/11?** Add the scope `chat:write.customize`
 and the user scopes `openid`, `profile`, add the second redirect URL, then
@@ -133,7 +133,7 @@ minute, without a restart.
 ## App icon
 
 Basic Information → Display Information → App icon: upload
-`webapp/public/brand/cadence-icon-512.png` (the Cadence mark, 512×512), and
+`webapp/public/brand/cadence-bot.png` (the Cadence mark, 1024×1024), and
 background colour `#2E2A5A`.
 
 `/coordinator help` lists every command.

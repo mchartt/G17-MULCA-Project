@@ -116,3 +116,69 @@ jobs:
       - name: Tests
         working-directory: mulca/prototype
         run: python -m pytest -q
+
+  # The image Render runs (deploy/render/Dockerfile), built here because
+  # Render's own build minutes run out. Pull requests only build and start it;
+  # a push to gitlab-dev also publishes it and tells Render to download it.
+  # One-time setup: see the top of render.yaml.
+  image:
+    name: Docker image
+    needs: [webapp, adapter]
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write   # push to ghcr.io with the run's own token
+    env:
+      IMAGE: ghcr.io/mchartt/g17-mulca-project
+      PUBLISH: ${{ github.event_name == 'push' && github.ref == 'refs/heads/gitlab-dev' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v4
+      - name: Build
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: deploy/render/Dockerfile
+          load: true
+          tags: |
+            ${{ env.IMAGE }}:sha-${{ github.sha }}
+            ${{ env.IMAGE }}:gitlab-dev
+          labels: |
+            org.opencontainers.image.source=https://github.com/${{ github.repository }}
+            org.opencontainers.image.revision=${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      # An image that does not start must never reach the registry. The key is
+      # a placeholder: the server wants one to start, and calls nobody here.
+      - name: Start it and wait for an answer
+        run: |
+          docker run -d --name smoke -e OPENAI_API_KEY=placeholder -p 8080:10000 -e PORT=10000 "$IMAGE:sha-$GITHUB_SHA"
+          for _ in $(seq 60); do
+            if curl -fsS http://127.0.0.1:8080/api/health; then exit 0; fi
+            [ "$(docker inspect -f '{{.State.Running}}' smoke)" = true ] || break
+            sleep 1
+          done
+          docker logs smoke
+          exit 1
+      - name: Publish
+        if: env.PUBLISH == 'true'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          docker push "$IMAGE:sha-$GITHUB_SHA"
+          docker push "$IMAGE:gitlab-dev"
+      # Render does not follow a tag by itself: its deploy hook says which image
+      # to take. The commit's own tag, so what is online can be named.
+      - name: Deploy on Render
+        if: env.PUBLISH == 'true'
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then
+            echo "::warning::RENDER_DEPLOY_HOOK_URL is not set: the image is published but Render was not told to deploy it."
+            exit 0
+          fi
+          curl -fsS --retry 3 -o /dev/null -X POST --get "$HOOK" \
+            --data-urlencode "imgURL=$IMAGE:sha-$GITHUB_SHA"

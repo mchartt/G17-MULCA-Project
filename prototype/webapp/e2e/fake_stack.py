@@ -197,7 +197,7 @@ def scripted(name: str, user: str) -> dict:
         return {
             "answer": f"SCRIPTED reading: {len(items)} new tasks, on the card.", "task_ids": [], "milestone_ids": [],
             "decision_ids": [], "documents": [], "action": {**none, "kind": "plan", "items": items} if items else none,
-            "more_actions": [], "file": {"relevant": True, "assignment": False},
+            "more_actions": [], "file": {"shared_as": "work", "relevant": True, "assignment": False},
             "pictures": [{"name": n, "text": "SCRIPTED words of the picture"} for n in re.findall(r"\[file: (.+?)\] \(a picture", attached)],
         }
     if name == "likely_dependencies":

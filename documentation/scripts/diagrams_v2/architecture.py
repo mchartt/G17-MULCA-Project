@@ -9,7 +9,7 @@ c4 = (CW - 3 * 12) / 4
 col4 = [GUT + i * (c4 + 12) for i in range(4)]
 # tier 1
 t1 = band(d, 0, 10 + 40 + 10, "Where the group talks")
-ch = [d.node(col3[0], 10, c3, "Web app", "React 19 + TypeScript, on Vercel", "app-window", h=40),
+ch = [d.node(col3[0], 10, c3, "Web app", "React 19 + TypeScript, on Render", "app-window", h=40),
       d.node(col3[1], 10, c3, "Discord server", "channel linked with /coordinator link", "brand-discord", h=40),
       d.node(col3[2], 10, c3, "Slack workspace", "channel linked with /coordinator link", "brand-slack", h=40)]
 # tier 2
@@ -31,11 +31,11 @@ t3 = band(d, y3, top + rh + rgap + rh + 10, "MUCA-Server", "lab base and Cadence
 ra, rb = y3 + top, y3 + top + rh + rgap
 conv = d.node(col4[0], ra, c4, "Conversation", "one lab session for each channel", "messages", h=rh)
 judge = d.node(col4[1], ra, c4, "Intervention judge", "picks one strategy or stays silent", "brain", h=rh)
-bridge = d.node(col4[2], ra, c4, "Proactive bridge", "rules R1–R12, kept in code", "filter", h=rh)
+bridge = d.node(col4[2], ra, c4, "Proactive bridge", "rules R1–R15, kept in code", "filter", h=rh)
 store = d.node(col4[0], rb, c4, "SQLite store", "plan, decisions, cards, memory", "database", h=rh)
 gate = d.node(col4[1], rb, c4, "Confirm gate", "first valid click wins, then the change is saved", "lock", kind="accent", h=rh)
 writer = d.node(col4[2], rb, c4, "Card writer", "strict JSON schema, one retry", "file-description", h=rh)
-az = d.node(col4[3], ra, c4, "Azure OpenAI", "France Central\njudge: gpt-realtime-\n2.1-mini\nwriter: gpt-6.1-sol", "cloud", h=rb + rh - ra)
+az = d.node(col4[3], ra, c4, "Azure OpenAI", "France Central\njudge: gpt-realtime-\n2.1\nwriter: gpt-6.2-sol", "cloud", h=rb + rh - ra)
 d.line([(conv.cx, lk.b), conv.top()])
 d.label(conv.cx + 4, lk.b + 14.5, "chat turns", anchor="start", bg=False)
 d.line([conv.right(), judge.left()])

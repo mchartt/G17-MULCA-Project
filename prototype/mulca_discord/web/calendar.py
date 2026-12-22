@@ -69,6 +69,11 @@ class CalendarFeeds:
                 continue
         return out
 
+    def state(self, group_id: int) -> dict:
+        """The last project state saved for this group, {} before the first."""
+        row = self._db.execute("SELECT state_json FROM web_state WHERE group_id = ?", (group_id,)).fetchone()
+        return json.loads(row[0]) if row else {}
+
     def save_state(self, group_id: int, state: dict) -> None:
         with self._db:
             self._db.execute(

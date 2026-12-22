@@ -4,7 +4,7 @@ import { fileKind, fileSize, type ReadFile } from "../lib/documents";
 import { faCheck, faXmark } from "../lib/icons";
 
 /** A sheet of paper with a folded corner, in the colour of the file's family, its ending written on it. */
-function PageIcon({ name }: { name: string }) {
+export function PageIcon({ name }: { name: string }) {
   const { family, letters } = fileKind(name);
   return (
     <svg className={`page-icon page-icon--${family}`} viewBox="0 0 36 44" aria-hidden="true">
@@ -17,7 +17,7 @@ function PageIcon({ name }: { name: string }) {
 }
 
 /** One line; a long name loses its middle, never its ending ("Verbale della riun…ne.docx"). */
-function FileName({ name }: { name: string }) {
+export function FileName({ name }: { name: string }) {
   const tail = name.length > 16 ? 9 : 0;
   return (
     <span className="file-name" title={name}>
@@ -44,7 +44,7 @@ export function FileTile({ name, size, read, onRemove }: { name: string; size: n
 
 /**
  * The files of a message in the chat. A photo is there only while the chat is
- * open (it is not kept); a document says when its text is among the project's.
+ * open (later it is in the Library); a document says when its text is among the project's.
  */
 export function SharedFiles({ names, previews = {}, kept }: { names: string[]; previews?: Record<string, string>; kept: string[] }) {
   return (

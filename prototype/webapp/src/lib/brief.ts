@@ -8,7 +8,7 @@
 
 const KEY = "cadence.brief:";
 
-export type BriefDocument = { name: string; text: string; truncated: boolean };
+export type BriefDocument = { name: string; text: string; truncated: boolean; file?: string };
 
 /** One text for the coordinator: the description first, then each document under its name. */
 export function composeBrief(description: string, documents: BriefDocument[]): string {
@@ -22,7 +22,7 @@ export function composeBrief(description: string, documents: BriefDocument[]): s
  * draft) and, kept apart, the description and each document, which Cadence
  * keeps as project context (Project settings > Documents).
  */
-export type PendingBrief = { text: string; description?: string; documents?: { name: string; text: string }[] };
+export type PendingBrief = { text: string; description?: string; documents?: { name: string; text: string; file?: string }[] };
 
 /** false when the browser refused to keep it (storage full or blocked): the caller says so. */
 export function savePendingBrief(spaceToken: string, text: string, parts: Omit<PendingBrief, "text"> = {}): boolean {

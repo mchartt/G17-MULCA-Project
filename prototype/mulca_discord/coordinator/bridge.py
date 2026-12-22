@@ -37,6 +37,7 @@ from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMess
 from ..addressing import FollowUps, for_cadence
 from ..attachments import AttachmentText, files_for_cadence
 from ..dispatch import quiet_links
+from ..files import FileStore
 from ..invites import invite_in
 from ..links import Link
 from ..sessions import Scope, SessionRegistry
@@ -96,6 +97,9 @@ class CoordinatorBridge:
         # (mirror_look.py). Channel id -> webhook; channels where the bot may
         # not manage webhooks get the old one-line copy.
         self._hooks: dict[int, Any] = {}
+        # The originals of the files shared here, for the web space's Library
+        # (files.py); set by install_coordinator. None: only their text goes on.
+        self.files: FileStore | None = None
         self._no_hooks: set[int] = set()
 
     def attach(self) -> None:
@@ -486,6 +490,8 @@ class CoordinatorBridge:
         if event == "coordinator_activity":
             await self._show_searching(session, data)
             return
+        if event == "coordinator_state" and self.files is not None:
+            self.files.keep_linked(data.get("state", {}))
         future = self._waiting.get(data.get("requestId", ""))
         if future is not None and not future.done():
             future.set_result(data)
@@ -493,7 +499,7 @@ class CoordinatorBridge:
             channel, maybe = self._late.pop(data["requestId"])
             if data.get("ok") or not maybe:
                 await self._say(channel, str(data.get("text", "")), f"discord:{getattr(channel, 'id', '')}")
-        # A coordinator_state nobody waits for is for the web app: ignored here.
+        # A coordinator_state nobody waits for is for the web app: nothing to show here.
 
     async def _show_searching(self, session: "ScopeSession", data: dict) -> None:
         """Cadence is searching the web: "typing", also when nobody called it. It fades by itself."""

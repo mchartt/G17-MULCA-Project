@@ -1,6 +1,9 @@
 // Font Awesome Free icons (CC BY 4.0, https://fontawesome.com/license/free), only the ones we use.
 export {
   faArrowLeft,
+  faBorderAll,
+  faDownLeftAndUpRightToCenter,
+  faExpand,
   faArrowRight,
   faArrowUp,
   faArrowUpRightFromSquare,
@@ -23,6 +26,7 @@ export {
   faCompass,
   faGlobe,
   faCopy,
+  faDownload,
   faEye,
   faFileLines,
   faFlag,

@@ -51,6 +51,7 @@ export function MilestonesPage({ milestones, today, onMilestone, onNew }: { mile
 
 // The other pages, redesigned 20/11, each in its own file.
 export { DependenciesPage } from "./DependencyJam";
+export { LibraryPage } from "./LibraryView";
 export { DecisionsPage } from "./DecisionsView";
 export { ReflectionPage } from "./ReflectionView";
 export { TasksPage } from "./TasksBoard";

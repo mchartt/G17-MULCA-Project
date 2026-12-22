@@ -9,6 +9,7 @@ The web adapter's HTTP and WebSocket surface (FastAPI), plus the built frontend.
     Accounts (register, log in, profile, my spaces): account_routes.py.
     Add Cadence to Discord / Slack (install buttons, Slack OAuth): connect_routes.py.
     GET  /api/session  Authorization: Bearer <t>  -> {group, me}           who am I
+    GET  /api/documents/{id}/file + Bearer        -> the original file of one of the group's documents
     GET  /api/health                              -> {ok: true}            is the adapter there
     POST /api/groups/delete {confirm: group name} + Bearer -> {deleted: true}  delete everything (rule 10)
     POST /api/groups/rename {name} + Bearer -> {group}                     a new name (Project settings)
@@ -29,7 +30,7 @@ import logging
 import os
 from pathlib import Path
 from typing import Annotated, Literal
-from urllib.parse import unquote
+from urllib.parse import quote, unquote
 
 from fastapi import FastAPI, Header, HTTPException, Request, WebSocket, WebSocketDisconnect
 from fastapi.middleware.cors import CORSMiddleware
@@ -37,7 +38,8 @@ from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, ValidationError
 
-from ..attachments import MAX_BYTES, MAX_CHARS, MAX_PICTURES, AttachmentText, extract_pictures, extract_text
+from ..attachments import MAX_BYTES, MAX_CHARS, MAX_PICTURES, AttachmentText, extract_pictures, extract_text, to_keep
+from ..files import FILE_ID, as_served
 from .account_routes import add_account_routes, bearer
 from .connect_routes import add_connect_routes
 from .identity_routes import add_identity_routes
@@ -76,6 +78,7 @@ class ChatFile(BaseModel):
     name: str = Field(min_length=1, max_length=200)
     text: str = Field(default="", max_length=MAX_CHARS)
     truncated: bool = False
+    file: str = Field(default="", max_length=60)
     # A photo, a screenshot or a scan, as /api/extract made it.
     pictures: list[Annotated[str, Field(max_length=1_500_000, pattern=r"^data:image/jpeg;base64,")]] = Field(
         default_factory=list, max_length=MAX_PICTURES
@@ -169,14 +172,16 @@ def create_web_app(
     ) -> dict:
         """
         The text of a document a member uploads (PDF, Word, PowerPoint, Excel,
-        plain text), so the assignment does not have to be pasted by hand. The file
-        is read in memory and not kept: only its text goes back to the browser,
-        where the member can edit it before sending it to Cadence.
+        plain text), so the assignment does not have to be pasted by hand. Its text
+        goes back to the browser, where the member can edit it before sending it
+        to Cadence, with the id of the file: the file itself waits here, and is
+        stored only if it becomes one of the project's documents (files.py).
         The body is the file itself; its name travels in X-File-Name.
         ?pictures=true (the chat): a photo, a screenshot or a scan is given
         back as small JPEGs, for the model to look at.
         """
-        if hub.store.member_by_token(authorization.removeprefix("Bearer ").strip()) is None:
+        member = hub.store.member_by_token(authorization.removeprefix("Bearer ").strip())
+        if member is None:
             raise HTTPException(401, "Unknown or expired access.")
         declared = request.headers.get("content-length", "")
         if declared.isdigit() and int(declared) > MAX_BYTES:
@@ -187,14 +192,44 @@ def create_web_app(
         name = unquote(x_file_name)[:200] or "document"
         text = await asyncio.to_thread(extract_text, name, data, request.headers.get("content-type"))
         text = "\n".join(line.rstrip() for line in (text or "").splitlines()).strip()
+
+        async def held(shown: tuple[str, ...] = ()) -> dict:
+            if hub.files is None:
+                return {}
+            return {"file": await hub.files.hold(f"g{member.group_id}", to_keep(name, data, shown))}
+
         if not text and pictures:
             shown, more = await asyncio.to_thread(extract_pictures, name, data)
             if shown:
-                return {"name": name, "text": "", "truncated": more, "pictures": list(shown)}
+                return {"name": name, "text": "", "truncated": more, "pictures": list(shown), **await held(shown)}
             raise HTTPException(422, "This file could not be read. Use PDF, Word, PowerPoint, Excel, text or an image (PNG, JPG, WebP).")
         if not text:
             raise HTTPException(422, "No text could be read from this file. Use a PDF with real text (not a scan or a photo), Word, PowerPoint, Excel or a text file.")
-        return {"name": name, "text": text[:MAX_CHARS], "truncated": len(text) > MAX_CHARS}
+        return {"name": name, "text": text[:MAX_CHARS], "truncated": len(text) > MAX_CHARS, **await held()}
+
+    @app.get("/api/documents/{document_id}/file")
+    async def document_file(document_id: str, authorization: str = Header(default="")) -> Response:
+        """The original of a document, only for the members of its group."""
+        member = hub.store.member_by_token(authorization.removeprefix("Bearer ").strip())
+        if member is None:
+            raise HTTPException(401, "Unknown or expired access.")
+        try:
+            found = await hub.original(member, document_id)
+        except OSError:
+            logger.warning("The file store did not answer", exc_info=True)
+            raise HTTPException(503, "The files can't be reached right now. Try again in a minute.") from None
+        if found is None:
+            raise HTTPException(404, "The file itself was not kept. Cadence still has its text.")
+        name, media_type = as_served(*found)
+        return Response(
+            found[1],
+            media_type=media_type,
+            headers={
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Disposition": f"attachment; filename*=UTF-8''{quote(name, safe='')}",
+            },
+        )
 
     @app.get("/api/session")
     async def session(authorization: str = Header(default="")) -> dict:
@@ -303,6 +338,12 @@ def create_web_app(
     return app
 
 
+def own_file(member, file_id: object) -> str:
+    """The id of a file this member's group uploaded, or "": nobody can name another group's."""
+    found = FILE_ID.fullmatch(file_id) if isinstance(file_id, str) else None
+    return found[0] if found and found[1] == f"g{member.group_id}" else ""
+
+
 async def _handle(hub: WebHub, ws: WebSocket, member, frame: dict) -> None:
     """One frame from a member; answers to commands and clicks go back to that member only."""
     kind = frame.get("type")
@@ -314,12 +355,16 @@ async def _handle(hub: WebHub, ws: WebSocket, member, frame: dict) -> None:
                 AttachmentText(
                     f.name, f.text, len(f.text) + f.truncated, readable=bool(f.text.strip()),
                     pictures=tuple(f.pictures), more_pictures=bool(f.pictures) and f.truncated,
+                    file=own_file(member, f.file),
                 )
                 for f in chat.files
             ]
             await hub.post_message(member, chat.text, files)
         elif kind == "command":
             cmd = CommandFrame.model_validate(frame)
+            for document in [cmd.args.get("add"), *(d if isinstance(d := cmd.args.get("documents"), list) else [])]:
+                if isinstance(document, dict) and "file" in document:
+                    document["file"] = own_file(member, document["file"])
             answer = await hub.command(member, cmd.command, cmd.args)
             await ws.send_json({"type": "reply", "requestId": cmd.request_id, "answer": answer})
         elif kind == "click":

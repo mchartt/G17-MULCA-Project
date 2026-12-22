@@ -30,6 +30,8 @@ services:
       #   CADENCE_SNAPSHOT_KEY_ID  S3 access key id (Supabase: Storage > S3)
       #   CADENCE_SNAPSHOT_SECRET  its secret access key
       #   CADENCE_SNAPSHOT_REGION  the region shown next to the S3 endpoint
+      # The original files of the Library go to the same bucket, one object each
+      # under files/ (prototype/mulca_discord/files.py): nothing more to set.
       - key: CADENCE_SNAPSHOT_URL
         sync: false
       - key: CADENCE_SNAPSHOT_KEY_ID

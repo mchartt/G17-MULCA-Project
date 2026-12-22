@@ -7,7 +7,7 @@ export type Group = { id: number; name: string; inviteCode: string };
 export type ChatMessage = {
   id: number;
   author: Person | null; // null = written by the coordinator
-  /** Photos of this message by file name, only as it arrives: they are not kept. */
+  /** Photos of this message by file name, only as it arrives: later they are in the Library. */
   previews?: Record<string, string>;
   channel: "web" | "discord" | "discord_voice" | "slack" | "calendar";
   text: string;
@@ -68,8 +68,8 @@ export type Reflection = {
   topics: { title: string; summary: string }[];
 };
 
-/** A document Cadence reads as project context; its text stays on the server. */
-export type ProjectDocument = { document_id: string; name: string; chars: number; added_by?: MemberId | null; added_at: number };
+/** A document Cadence reads as project context. `file`: the original is there to open ("" or missing: only its text). */
+export type ProjectDocument = { document_id: string; name: string; chars: number; /** The first lines of its text (missing: an older server). */ opening?: string; file?: string; added_by?: MemberId | null; added_at: number };
 
 /** Why a proactive card exists (M3): strategy, topic, and the messages behind it. */
 export type ProactiveContext = {

@@ -22,6 +22,7 @@ import logging
 from dataclasses import dataclass
 
 from .addressing import MAX_QUESTION_CHARS, call
+from .files import FileStore
 
 logger = logging.getLogger(__name__)
 
@@ -54,6 +55,7 @@ class AttachmentText:
     # JPEG data URLs of a photo, a screenshot or a scan (never kept).
     pictures: tuple[str, ...] = ()
     more_pictures: bool = False  # a scan with more pages than those
+    file: str = ""  # the id of the original, held until it becomes a document (files.py)
 
     @property
     def truncated(self) -> bool:
@@ -115,6 +117,13 @@ def extract_pictures(name: str, data: bytes) -> tuple[tuple[str, ...], bool]:
     except Exception:
         logger.warning("Could not look at %s", name, exc_info=True)
     return (), False
+
+
+def to_keep(name: str, data: bytes, pictures: tuple[str, ...]) -> bytes:
+    """What the Library keeps of a file: itself, or for a photo the clean JPEG made of it."""
+    if is_picture(name) and pictures:
+        return base64.b64decode(pictures[0].partition(",")[2])
+    return data
 
 
 def _row(cells) -> str:
@@ -207,13 +216,20 @@ def extract_text(name: str, data: bytes, content_type: str | None = None) -> str
     return None
 
 
-async def read_attachments(attachments, *, pictures: bool = False) -> list[AttachmentText]:
+async def read_attachments(
+    attachments, *, pictures: bool = False, store: FileStore | None = None, owner: str = "chat"
+) -> list[AttachmentText]:
     """
     Each attachment's text, in order, within MAX_CHARS for all of them
     together. discord.Attachment-like: name, size, content_type, read().
     pictures: also photos and screenshots, for a message that calls Cadence
     (a photo between members is not even downloaded).
+    store: where the originals wait, for a project whose documents keep them;
+    `owner` starts their ids.
     """
+
+    async def held(name: str, data: bytes, shown: tuple[str, ...] = ()) -> str:
+        return await store.hold(owner, to_keep(name, data, shown)) if store is not None else ""
 
     results: list[AttachmentText] = []
     room = MAX_CHARS
@@ -235,12 +251,13 @@ async def read_attachments(attachments, *, pictures: bool = False) -> list[Attac
         text = (extract_text(name, data, content_type) or "").strip()
         if not text:
             shown, more = await asyncio.to_thread(extract_pictures, name, data)
-            results.append(AttachmentText(name, "", 0, readable=False, pictures=shown, more_pictures=more))
+            file = await held(name, data, shown) if shown else ""
+            results.append(AttachmentText(name, "", 0, readable=False, pictures=shown, more_pictures=more, file=file))
             continue
 
         kept = text[:room]
         room -= len(kept)
-        results.append(AttachmentText(name=name, text=kept, chars=len(text)))
+        results.append(AttachmentText(name=name, text=kept, chars=len(text), file=await held(name, data)))
     return results
 
 
@@ -270,6 +287,7 @@ def files_for_cadence(text: str, files: list[AttachmentText], *, tagged: bool = 
             {
                 "name": f.name, "text": f.text, "chars": f.chars, "readable": f.readable,
                 **({"pictures": list(f.pictures), "truncated": f.more_pictures} if f.pictures else {}),
+                **({"file": f.file} if f.file else {}),
             }
             for f in files
         ],

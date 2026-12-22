@@ -1045,7 +1045,10 @@ class BotRuntime:
         # Read once, not again on a reconnect's resend. With files too (21/12):
         # until then a message with one skipped Cadence and went to the lab's agent.
         for_cadence = link is not None and coordinator is not None and calls_cadence(content, tagged=tagged)
-        attached = await read_attachments(attachments, pictures=for_cadence)
+        attached = await read_attachments(
+            attachments, pictures=for_cadence, store=getattr(coordinator, "files", None) if link is not None else None,
+            owner="discord",
+        )
         if link is not None and coordinator is not None:
             if await coordinator.chat(channel, message.author.id, content, tagged=tagged, files=attached):
                 return

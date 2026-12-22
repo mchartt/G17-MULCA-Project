@@ -124,7 +124,7 @@ test("New milestone, from the Milestones page, makes a milestone in its own popu
 test("the left rail opens on the chat; a page replaces the chat and the chat comes back with its own entry", async () => {
   render(<Console token="t" onLeave={() => undefined} />);
   const rail = screen.getByRole("list", { name: "Pages" });
-  expect(within(rail).getAllByRole("button").map((b) => b.textContent?.trim())).toEqual(["Chat", "Tasks", "Dependencies", "Milestones", "Decisions", "Reflection"]);
+  expect(within(rail).getAllByRole("button").map((b) => b.textContent?.trim())).toEqual(["Chat", "Tasks", "Dependencies", "Milestones", "Decisions", "Library", "Reflection"]);
   expect(within(rail).getByRole("button", { name: "Chat" })).toHaveAttribute("aria-current", "page");
   expect(screen.getByRole("region", { name: "Group chat" })).toBeInTheDocument();
 

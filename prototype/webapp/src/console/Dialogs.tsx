@@ -1,15 +1,20 @@
-import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent, type ReactNode } from "react";
+import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
 import { DOCUMENT_TYPES } from "../lib/documents";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faCircleCheck, faFileLines, faPlug, faPlus, faTrashCan, faUserPen } from "../lib/icons";
+import { faCircleCheck, faFileLines, faPlug, faTrashCan, faUserPen } from "../lib/icons";
 import type { LinkedChannel, MemberId, ProjectDocument } from "../lib/types";
 import { connectOptions, type ConnectOptions } from "../lib/api";
 import { savedAccount } from "../lib/account";
 import { LinkedAccountsPanel } from "../account/LinkedAccountsPanel";
+import { AddDocuments } from "./AddDocuments";
 import { initials } from "./Chat";
+import { Dialog } from "./Dialog";
 import { LinkedChannels, PLACE_NAMES, type Place } from "./LinkedChannels";
+import { useDocumentRemoval } from "./useDocumentRemoval";
 import { profileFacts, type MemberProfile } from "./space";
 import { TagInput, withPending } from "./TagInput";
+
+export { Dialog };
 
 /** The language Cadence writes in for a group: "" means it follows the chat. */
 export const LANGUAGES = [
@@ -50,24 +55,6 @@ export function GoalForm({ goal, deliverables, onSave, onClose }: { goal: string
         <button type="submit" className="btn btn--primary btn--small" disabled={busy || !text.trim()}>{busy ? "Sending…" : "Propose change"}</button>
       </div>
     </form>
-  );
-}
-
-/** The shared modal: a native <dialog> with its title wired for screen readers. */
-export function Dialog({ open, title, onClose, children }: { open: boolean; title: string; onClose: () => void; children: ReactNode }) {
-  const ref = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
-  useEffect(() => {
-    const d = ref.current;
-    if (!d) return;
-    if (open && !d.open) d.showModal?.();
-    if (!open && d.open) d.close?.();
-  }, [open]);
-  return (
-    <dialog ref={ref} className="dialog" aria-labelledby={titleId} onClose={onClose}>
-      <h2 id={titleId}>{title}</h2>
-      {children}
-    </dialog>
   );
 }
 
@@ -119,7 +106,7 @@ export function KickoffDialog({ open, onClose, onSend, onRead }: KickoffProps) {
           <div className="upload">
             <label className="btn btn--soft btn--small" htmlFor="kickoff-file">{reading ? "Reading the document…" : "Upload a document"}</label>
             <input id="kickoff-file" className="sr-only" type="file" accept={DOCUMENT_TYPES} onChange={(e) => void upload(e)} disabled={reading} />
-            <span className="muted small">{source ? `Read from ${source}. You can edit the text below.` : "PDF, Word, PowerPoint, Excel or text, up to 10 MB. The file is not kept."}</span>
+            <span className="muted small">{source ? `Read from ${source}. You can edit the text below.` : "PDF, Word, PowerPoint, Excel or text, up to 10 MB."}</span>
           </div>
         )}
         <label htmlFor="kickoff-text">Assignment</label>
@@ -325,40 +312,16 @@ const added = (unix: number) => new Date(unix * 1000).toLocaleDateString(undefin
 
 /**
  * Project settings > Documents: what Cadence reads when it answers (the
- * assignment, notes, the setup desk's description). A file is read once and
- * only its text is kept; removing it means Cadence no longer reads it.
+ * assignment, notes, the setup desk's description). Removing one
+ * deletes its file too, and Cadence no longer reads it.
  */
 function DocumentsSection({ documents, onAdd, onRemove }: { documents: ProjectDocument[]; onAdd: (file: File) => Promise<string | null>; onRemove: (id: string) => Promise<string | null> }) {
-  const picker = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<string | null>(null);
-
-  async function add(files: FileList | null) {
-    if (!files?.length) return;
-    setError(null);
-    for (const file of Array.from(files)) {
-      setBusy(`Reading ${file.name}…`);
-      const problem = await onAdd(file);
-      if (problem) {
-        setError(`${file.name}: ${problem}`);
-        break;
-      }
-    }
-    setBusy(null);
-  }
-
-  async function remove(id: string) {
-    setBusy("Removing…");
-    setError(await onRemove(id));
-    setConfirming(null);
-    setBusy(null);
-  }
+  const { busy, error, confirming, setConfirming, remove } = useDocumentRemoval(onRemove);
 
   return (
     <section className="settings__section" aria-labelledby="settings-docs">
       <h3 id="settings-docs">Documents Cadence reads</h3>
-      <p className="muted small">Cadence reads their text when it answers your questions. Files are read once; only their text is kept, until you remove it.</p>
+      <p className="muted small">Cadence reads their text when it answers your questions. The group finds the files in the Library, until someone removes them.</p>
       {documents.length === 0 ? (
         <p className="muted small">No documents yet.</p>
       ) : (
@@ -371,7 +334,7 @@ function DocumentsSection({ documents, onAdd, onRemove }: { documents: ProjectDo
               {confirming === d.document_id ? (
                 <span className="docs-list__confirm">
                   <button type="button" className="btn btn--soft btn--small" onClick={() => setConfirming(null)}>Keep</button>
-                  <button type="button" className="btn btn--danger btn--small" disabled={busy !== null} onClick={() => void remove(d.document_id)}>Remove</button>
+                  <button type="button" className="btn btn--danger btn--small" disabled={busy} onClick={() => void remove(d.document_id)}>Remove</button>
                 </span>
               ) : (
                 <button type="button" className="link-btn" aria-label={`Remove ${d.name}`} onClick={() => setConfirming(d.document_id)}>Remove</button>
@@ -380,11 +343,7 @@ function DocumentsSection({ documents, onAdd, onRemove }: { documents: ProjectDo
           ))}
         </ul>
       )}
-      <button type="button" className="btn btn--soft btn--small" disabled={busy !== null} onClick={() => picker.current?.click()}>
-        <FontAwesomeIcon icon={faPlus} /> Add a document
-      </button>
-      <input ref={picker} className="sr-only" type="file" multiple accept={DOCUMENT_TYPES} tabIndex={-1} aria-hidden="true" onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
-      {busy && <p className="muted small" role="status">{busy}</p>}
+      <AddDocuments onAdd={onAdd} look="soft" />
       {error && <p className="form__error" role="alert">{error}</p>}
     </section>
   );

@@ -34,6 +34,7 @@ from muca_server.cognition.coordination.web_research import Findings  # noqa: E4
 from muca_server.cognition.coordination.wiring import build_coordinator_factory  # noqa: E402
 from muca_server.sessions import DefaultSessionComponentsFactory  # noqa: E402
 
+from mulca_discord.files import FileStore  # noqa: E402
 from mulca_discord.web import WebHub, WebStore, create_web_app  # noqa: E402
 import json  # noqa: E402
 from types import SimpleNamespace  # noqa: E402
@@ -272,7 +273,8 @@ async def main() -> None:
         db_dir=tmp,
         admin_token=ADMIN_TOKEN,
     )
-    hub = WebHub(WebStore(tmp / "web.sqlite3"), f"ws://127.0.0.1:{MUCA_PORT}/", admin_token=ADMIN_TOKEN)
+    hub = WebHub(WebStore(tmp / "web.sqlite3"), f"ws://127.0.0.1:{MUCA_PORT}/", admin_token=ADMIN_TOKEN,
+                 files=FileStore(tmp / "waiting", folder=tmp / "files"))
     web = create_web_app(
         hub,
         static_dir=PROTOTYPE / "webapp" / "dist",

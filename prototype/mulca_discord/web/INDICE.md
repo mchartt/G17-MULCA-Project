@@ -26,6 +26,7 @@ browser ── {command} / {click} ─────────> WebHub.command /
 | File | Lines | Responsibility |
 |---|---|---|
 | `store.py` | ~200 | SQLite: groups (invite code, conversation id `web:<code>`), members (name, hashed token), messages. |
+| `../files.py` | ~220 | The original files behind the Library: held when read, stored once they are documents, deleted with them. |
 | `hub.py` | ~260 | The channel: sockets per group, messages and commands to MUCA-Server, events back. |
 | `calendar.py` | ~150 | M5: the read-only iCalendar feed of a group (milestones and open task dates), private revocable link. |
 | `app.py` | ~200 | HTTP routes (incl. `POST /api/groups/delete`), the WebSocket and its frame validation, the built frontend and the film. |

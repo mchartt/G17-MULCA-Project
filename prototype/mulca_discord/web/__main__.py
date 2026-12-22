@@ -5,6 +5,7 @@ Run the web adapter on its own:  python -m mulca_discord.web
     MULCA_WEB_HOST    default 127.0.0.1 (only this computer)
     MULCA_WEB_PORT    default 8080
     MULCA_WEB_DB      default data/web.sqlite3 (data/ is git-ignored)
+    CADENCE_FILES_DIR the files of the Library, default data/files; on Render they go to the snapshot's bucket (files.py)
     MULCA_WEB_STATIC  built frontend, default webapp/dist
     MULCA_WEB_FILM    film frames, default webapp/film/public
     MULCA_WEB_ALLOWED_ORIGINS  comma-separated origins of a frontend hosted elsewhere (optional)
@@ -25,6 +26,7 @@ from pathlib import Path
 import uvicorn
 from dotenv import load_dotenv
 
+from ..files import FileStore
 from .app import create_web_app
 from .hub import WebHub
 from .store import WebStore
@@ -42,6 +44,7 @@ def main() -> None:
         os.environ.get("MUCA_SERVER_URL", "ws://localhost:8000/"),
         admin_token=os.environ.get("MUCA_ADMIN_TOKEN", ""),
         max_members=int(os.environ.get("MULCA_WEB_MAX_MEMBERS") or "8"),
+        files=FileStore.from_env(),
     )
     app = create_web_app(
         hub,

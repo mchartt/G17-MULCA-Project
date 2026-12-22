@@ -906,6 +906,12 @@ COURTESY_ONLY = re.compile(
 )
 CHAT_LINES = 30
 SMALL_TALK_WORDS = 15
+# Calls it, or is a question written without its mark ("ok good, whats the goal").
+_ASKS_SOMETHING = re.compile(
+    r"\b(?:cadence|coordinat\w+|what'?s?|who'?s?|when'?s?|where'?s?|which|how|why|tell|show|explain|give|can|could|"
+    r"cosa|cos'|chi|quando|dove|quale|quali|quant[oaie]|come|perch[eé]|dimmi|dicci|mostra\w*|spiega\w*|puoi|riesci|sai)(?!\w)",
+    re.IGNORECASE,
+)
 
 
 def _small_talk(message: str, data: dict, answer: str) -> bool:
@@ -916,7 +922,7 @@ def _small_talk(message: str, data: dict, answer: str) -> bool:
     """
     rests_on = any(data.get(key) for key in ("task_ids", "milestone_ids", "decision_ids", "documents"))
     acts = (data.get("action") or {}).get("kind", "none") != "none" or (data.get("progress") or {}).get("status", "none") != "none"
-    asked = "?" in message or re.search(r"\b(?:cadence|coordinat\w+)\b", message, re.IGNORECASE)
+    asked = "?" in message or _ASKS_SOMETHING.search(message)
     return not (rests_on or acts or asked or "?" in answer) and len(answer.split()) <= SMALL_TALK_WORDS
 
 

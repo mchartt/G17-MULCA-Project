@@ -237,3 +237,48 @@
 .chan__track { height: .55rem; border-radius: var(--r-pill); background: var(--subtle); overflow: hidden; }
 .chan__bar { display: block; height: 100%; border-radius: inherit; background: var(--act); }
 .chan__n { color: var(--ink2); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+
+/* ---------- Library: six documents a page ---------- */
+.library { grid-template-rows: auto auto; }
+.library__filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
+.library__filters .chip { height: 2rem; }
+.library__day { display: inline-flex; align-items: center; gap: .4rem; margin-left: .5rem; font-size: var(--t-xs); color: var(--ink2); }
+.library__day input { height: 2rem; min-height: 0; width: auto; padding: 0 .6rem; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font: inherit; color: var(--ink); accent-color: var(--act); }
+.library__day input:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.library__count { margin-left: auto; font-size: var(--t-xs); color: var(--ink2); font-variant-numeric: tabular-nums; }
+.library__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.book { display: grid; grid-template-rows: auto minmax(5.4rem, auto); min-width: 0; border: 1px solid var(--line-s); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
+/* The cover takes a light tint of the file's own colour; the sheet stands on it. */
+.book__cover { --family: var(--ink2); display: grid; place-items: end center; height: clamp(7rem, 17vh, 10rem); overflow: hidden; background: color-mix(in srgb, var(--family) 9%, var(--surface)); }
+.book__cover--pdf { --family: var(--er); }
+.book__cover--word { --family: var(--m2); }
+.book__cover--slides { --family: var(--m1); }
+.book__cover--sheet { --family: var(--ok); }
+.book__cover--image { --family: var(--ag-fg); }
+.book__cover .page-icon { width: auto; height: 90%; margin-bottom: -1rem; transition: transform 250ms var(--ease); }
+.book__cover .page-icon path { stroke-width: 1; }
+.book__cover .page-icon path:first-child { fill: var(--surface); fill-opacity: 1; }
+.book:hover .page-icon { transform: translateY(-.3rem); }
+.book__about { position: relative; display: grid; align-content: center; gap: .1rem; padding: .7rem 2.9rem .75rem .9rem; font-size: var(--t-sm); min-width: 0; }
+.book__who { color: var(--ink2); font-size: var(--t-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book__about time { color: var(--ink3); font-size: var(--t-cap); font-variant-numeric: tabular-nums; }
+.book__remove { position: absolute; right: .4rem; top: 50%; translate: 0 -50%; color: var(--ink3); }
+.book__remove:hover { color: var(--er); }
+.book__confirm { display: flex; flex-wrap: wrap; align-content: center; gap: .4rem; padding: .7rem .9rem; font-size: var(--t-sm); }
+.book__confirm span { flex: 1 1 100%; }
+.library__pager { justify-content: center; }
+.library__empty { display: grid; justify-items: center; gap: .5rem; padding: 3.5rem 1.5rem; text-align: center; }
+.library__empty svg { font-size: 2.6rem; color: var(--act); }
+.library__empty h3 { font-size: var(--t-md); }
+.library__empty p { max-width: 44ch; }
+@media (max-width: 760px) {
+  .library__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
+  .library__day { margin-left: 0; }
+  .library__filters .chip, .library__day input { height: 2.75rem; }
+  .book__cover { height: 6rem; }
+  .book__cover .page-icon { margin-bottom: -.4rem; }
+  .book__about { padding: .6rem .7rem .7rem; }
+  .book__remove { top: auto; bottom: .1rem; right: .1rem; translate: none; }
+  .book__about time { padding-right: 2.2rem; }
+}
+@media (prefers-reduced-motion: reduce) { .book__cover .page-icon { transition: none; } .book:hover .page-icon { transform: none; } }

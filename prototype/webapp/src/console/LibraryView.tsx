@@ -1,0 +1,136 @@
+// The Library (left rail, 22/12): every document of the project, newest first,
+// six at a time, narrowed by the day it was added. Only the text of a file is
+// kept, so a card shows what the file was, who added it and when: there is
+// nothing to download.
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useRef, useState } from "react";
+import { bookshelf } from "../lib/bookshelf";
+import { DOCUMENT_TYPES, fileKind } from "../lib/documents";
+import { faChevronLeft, faChevronRight, faPlus, faTrashCan, faXmark } from "../lib/icons";
+import type { MemberId, ProjectDocument } from "../lib/types";
+import { clock, dayKey, dayLabel, fullDate } from "../lib/when";
+import { FileName, PageIcon } from "./Files";
+import { useDocumentActions } from "./useDocumentActions";
+
+export const PER_PAGE = 6;
+
+const SPANS = [
+  { days: 0, label: "Any time" },
+  { days: 1, label: "Today" },
+  { days: 7, label: "Last 7 days" },
+  { days: 30, label: "Last 30 days" },
+];
+
+/** What the date filter is set to: the last `days` calendar days (0: all of them), or one `day`. */
+type DateFilter = { days: number; day: string };
+
+/** The documents the filter lets through, newest first. Days are the reader's own. */
+export function shelf(documents: ProjectDocument[], { days, day }: DateFilter, now: number): ProjectDocument[] {
+  const today = new Date(now);
+  const first = dayKey(new Date(today.getFullYear(), today.getMonth(), today.getDate() - days + 1).getTime() / 1000);
+  return documents
+    .filter((d) => (day ? dayKey(d.added_at) === day : days === 0 || dayKey(d.added_at) >= first))
+    .sort((a, b) => b.added_at - a.added_at);
+}
+
+type Props = {
+  documents: ProjectDocument[];
+  nameOf: (id: MemberId) => string | undefined;
+  onAdd: (file: File) => Promise<string | null>;
+  onRemove: (id: string) => Promise<string | null>;
+};
+
+export function LibraryPage({ documents, nameOf, onAdd, onRemove }: Props) {
+  const picker = useRef<HTMLInputElement>(null);
+  const { busy, error, confirming, setConfirming, add, remove } = useDocumentActions(onAdd, onRemove);
+  const [filter, setFilter] = useState<DateFilter>({ days: 0, day: "" });
+  const [page, setPage] = useState(0);
+  const now = Date.now();
+  const found = shelf(documents, filter, now);
+  const pages = Math.max(1, Math.ceil(found.length / PER_PAGE));
+  const current = Math.min(page, pages - 1); // a removal can empty the last page
+  const shown = found.slice(current * PER_PAGE, (current + 1) * PER_PAGE);
+
+  const narrow = (next: DateFilter) => {
+    setFilter(next);
+    setPage(0);
+    setConfirming(null);
+  };
+  const turn = (to: number) => {
+    setPage(to);
+    setConfirming(null);
+  };
+
+  return (
+    <section className="page library" aria-label="Library">
+      <header className="page__head">
+        <p className="muted">Every document of the group, in one place. Cadence reads them when it answers.</p>
+        <button type="button" className="btn btn--primary btn--small" disabled={busy !== null} onClick={() => picker.current?.click()}>
+          <FontAwesomeIcon icon={faPlus} /> Add a document
+        </button>
+        <input ref={picker} data-testid="library-files" className="sr-only" type="file" multiple accept={DOCUMENT_TYPES} tabIndex={-1} aria-hidden="true" onChange={(e) => { void add(e.target.files); e.target.value = ""; }} />
+      </header>
+
+      {documents.length > 0 && (
+        <div className="library__filters" role="group" aria-label="Filter by date added">
+          {SPANS.map(({ days, label }) => (
+            <button key={days} type="button" className="chip" aria-pressed={!filter.day && filter.days === days} onClick={() => narrow({ days, day: "" })}>{label}</button>
+          ))}
+          <span className="library__day">
+            <label htmlFor="library-day">On</label>
+            <input id="library-day" type="date" aria-label="Added on this day" max={dayKey(now / 1000)} value={filter.day} onChange={(e) => narrow({ days: 0, day: e.target.value })} />
+            {filter.day && <button type="button" className="icon-btn" aria-label="Clear the day" title="Clear the day" onClick={() => narrow({ days: 0, day: "" })}><FontAwesomeIcon icon={faXmark} /></button>}
+          </span>
+          <span className="library__count" role="status">{found.length} {found.length === 1 ? "document" : "documents"}</span>
+        </div>
+      )}
+
+      {busy && <p className="muted small" role="status">{busy}</p>}
+      {error && <p className="form__error" role="alert">{error}</p>}
+
+      {documents.length === 0 ? (
+        <div className="library__empty">
+          <FontAwesomeIcon icon={bookshelf} aria-hidden="true" />
+          <h3>The shelf is empty</h3>
+          <p className="muted">Share a file in the chat or add one here. It stays in the library for the whole group.</p>
+        </div>
+      ) : shown.length === 0 ? (
+        <div className="library__empty">
+          <FontAwesomeIcon icon={bookshelf} aria-hidden="true" />
+          <h3>No documents from these dates</h3>
+          <button type="button" className="btn btn--soft btn--small" onClick={() => narrow({ days: 0, day: "" })}>Show all documents</button>
+        </div>
+      ) : (
+        <ul className="library__grid" aria-label="Documents">
+          {shown.map((d) => (
+            <li key={d.document_id} className="book">
+              <div className={`book__cover book__cover--${fileKind(d.name).family}`}><PageIcon name={d.name} /></div>
+              {confirming === d.document_id ? (
+                <div className="book__confirm">
+                  <span>Remove it for everyone?</span>
+                  <button type="button" autoFocus className="btn btn--soft btn--small" onClick={() => setConfirming(null)}>Keep</button>
+                  <button type="button" className="btn btn--danger btn--small" disabled={busy !== null} onClick={() => void remove(d.document_id)}>Remove</button>
+                </div>
+              ) : (
+                <div className="book__about">
+                  <FileName name={d.name} />
+                  {d.added_by != null && nameOf(d.added_by) && <span className="book__who">{nameOf(d.added_by)}</span>}
+                  <time dateTime={new Date(d.added_at * 1000).toISOString()} title={fullDate(d.added_at)}>{dayLabel(d.added_at, now)}, {clock(d.added_at)}</time>
+                  <button type="button" className="icon-btn book__remove" aria-label={`Remove ${d.name}`} title="Remove" onClick={() => setConfirming(d.document_id)}><FontAwesomeIcon icon={faTrashCan} /></button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {pages > 1 && (
+        <nav className="pager library__pager" aria-label="Pages of documents">
+          <button type="button" className="btn btn--soft btn--round" onClick={() => turn(current - 1)} disabled={current === 0} aria-label="Previous page"><FontAwesomeIcon icon={faChevronLeft} /></button>
+          <span className="pager__where" aria-live="polite">Page {current + 1} of {pages}</span>
+          <button type="button" className="btn btn--soft btn--round" onClick={() => turn(current + 1)} disabled={current >= pages - 1} aria-label="Next page"><FontAwesomeIcon icon={faChevronRight} /></button>
+        </nav>
+      )}
+    </section>
+  );
+}

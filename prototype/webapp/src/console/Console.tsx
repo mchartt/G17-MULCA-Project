@@ -20,13 +20,13 @@ import { PlanningDialog } from "./PlanDialogs";
 import type { MilestoneEdit, NewTask, TaskEdit } from "./plan";
 import { todayIso } from "./plan";
 import { NewMilestoneDialog, NewTaskDialog, OwnersDialog, WaitsOnDialog } from "./QuickDialogs";
-import { DecisionsPage, DependenciesPage, MilestonesPage, ReflectionPage, TasksPage } from "./Pages";
+import { DecisionsPage, DependenciesPage, LibraryPage, MilestonesPage, ReflectionPage, TasksPage } from "./Pages";
 import { QuickPanel, type QuickGroup } from "./QuickPanel";
 import { Tour, tourSeen } from "./Tour";
 import { Sidebar, type View } from "./Sidebar";
 import { dotFor, emptySpace, nameOf, profileOf, reduce } from "./space";
 
-const PAGE_TITLES: Record<View, string> = { chat: "Group chat", tasks: "Tasks", dependencies: "Dependencies", milestones: "Milestones", decisions: "Plan and decisions", reflection: "Reflection" };
+const PAGE_TITLES: Record<View, string> = { chat: "Group chat", tasks: "Tasks", dependencies: "Dependencies", milestones: "Milestones", decisions: "Plan and decisions", library: "Library", reflection: "Reflection" };
 
 const STATUS_TEXT: Partial<Record<SocketStatus, string>> = {
   connecting: "Connecting to your space…",
@@ -551,6 +551,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
           />
         )}
         {view === "decisions" && <DecisionsPage state={space.state} nameOf={(id) => nameOf(id, space)} onPlan={() => setDialog("settings")} />}
+        {view === "library" && <LibraryPage documents={space.state?.documents ?? []} nameOf={(id) => nameOf(id, space)} onAdd={addDocument} onRemove={removeDocument} />}
         {view === "dependencies" && (
           <DependenciesPage
             tasks={tasks}

@@ -1,6 +1,7 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useState } from "react";
 import { faBars, faBookmark, faCheck, faComments, faCopy, faDiagramProject, faFlag, faGear, faLightbulb, faListCheck, faPlug, faRightFromBracket, faXmark } from "../lib/icons";
+import { bookshelf } from "../lib/bookshelf";
 import type { MemberId } from "../lib/types";
 import { channelTitle, PLACE_ICONS, PLACE_NAMES } from "./LinkedChannels";
 import { copyText, inviteLink } from "../lib/invite";
@@ -12,7 +13,7 @@ import { dotFor } from "./space";
 
 export type NewWhat = "task" | "milestone";
 /** The pages of the left rail. The chat is the first and the one a space opens on. */
-export type View = "chat" | "tasks" | "dependencies" | "milestones" | "decisions" | "reflection";
+export type View = "chat" | "tasks" | "dependencies" | "milestones" | "decisions" | "library" | "reflection";
 
 const PAGES: { key: View; label: string; icon: typeof faComments }[] = [
   { key: "chat", label: "Chat", icon: faComments },
@@ -20,6 +21,7 @@ const PAGES: { key: View; label: string; icon: typeof faComments }[] = [
   { key: "dependencies", label: "Dependencies", icon: faDiagramProject },
   { key: "milestones", label: "Milestones", icon: faFlag },
   { key: "decisions", label: "Decisions", icon: faBookmark },
+  { key: "library", label: "Library", icon: bookshelf },
   { key: "reflection", label: "Reflection", icon: faLightbulb },
 ];
 

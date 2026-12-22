@@ -8,6 +8,7 @@ import { savedAccount } from "../lib/account";
 import { LinkedAccountsPanel } from "../account/LinkedAccountsPanel";
 import { initials } from "./Chat";
 import { LinkedChannels, PLACE_NAMES, type Place } from "./LinkedChannels";
+import { useDocumentActions } from "./useDocumentActions";
 import { profileFacts, type MemberProfile } from "./space";
 import { TagInput, withPending } from "./TagInput";
 
@@ -330,30 +331,7 @@ const added = (unix: number) => new Date(unix * 1000).toLocaleDateString(undefin
  */
 function DocumentsSection({ documents, onAdd, onRemove }: { documents: ProjectDocument[]; onAdd: (file: File) => Promise<string | null>; onRemove: (id: string) => Promise<string | null> }) {
   const picker = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [confirming, setConfirming] = useState<string | null>(null);
-
-  async function add(files: FileList | null) {
-    if (!files?.length) return;
-    setError(null);
-    for (const file of Array.from(files)) {
-      setBusy(`Reading ${file.name}…`);
-      const problem = await onAdd(file);
-      if (problem) {
-        setError(`${file.name}: ${problem}`);
-        break;
-      }
-    }
-    setBusy(null);
-  }
-
-  async function remove(id: string) {
-    setBusy("Removing…");
-    setError(await onRemove(id));
-    setConfirming(null);
-    setBusy(null);
-  }
+  const { busy, error, confirming, setConfirming, add, remove } = useDocumentActions(onAdd, onRemove);
 
   return (
     <section className="settings__section" aria-labelledby="settings-docs">

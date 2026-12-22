@@ -28,6 +28,21 @@ export function keepInSight(view: View, notes: Box, board: Size): View {
   };
 }
 
+/** Where a dragged note may go: anywhere the board shows, with its middle inside, so it can always be taken back. */
+export function insideBoard(note: Point, noteSize: Size, view: View, board: Size): Point {
+  if (!board.width || !board.height) return note;
+  const along = (at: number, size: number, offset: number, room: number) =>
+    between(-offset / view.zoom - size / 2, at, (room - offset) / view.zoom - size / 2);
+  return { x: along(note.x, noteSize.width, view.x, board.width), y: along(note.y, noteSize.height, view.y, board.height) };
+}
+
+/** Is a part of the notes outside the board? Then "Center" is worth pressing. */
+export function outOfSight(view: View, notes: Box, board: Size): boolean {
+  if (!board.width || !board.height) return false;
+  return view.x + notes.left * view.zoom < 0 || view.y + notes.top * view.zoom < 0
+    || view.x + notes.right * view.zoom > board.width || view.y + notes.bottom * view.zoom > board.height;
+}
+
 /** Zoomed by `factor` with the point under the pointer (board coordinates) staying where it is. */
 export function zoomAt(view: View, at: Point, factor: number): View {
   const zoom = between(MIN_ZOOM, view.zoom * factor, MAX_ZOOM);

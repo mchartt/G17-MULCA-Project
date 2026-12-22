@@ -5,10 +5,10 @@ import { me, type User } from "../lib/account";
 import { faBolt, faCalendarCheck, faCircleQuestion, faClipboardCheck, faClockRotateLeft, faFileLines, faPlus, faUserPen, faUsers } from "../lib/icons";
 import { ADAPTER_URL, calendarFile, deleteSpace, renameSpace, saveToken } from "../lib/api";
 import { takePendingBrief } from "../lib/brief";
-import { giveFile, readDocument } from "../lib/documents";
+import { asText, giveFile, originalFile, readDocument, textFile } from "../lib/documents";
 import { parseSlash } from "../lib/slash";
 import { SpaceSocket, type SocketStatus } from "../lib/socket";
-import type { Answer, CatchUp, Reflection } from "../lib/types";
+import type { ProjectDocument, Answer, CatchUp, Reflection } from "../lib/types";
 import { CatchUpDialog } from "./CatchUpDialog";
 import { Toast } from "./Toast";
 import { Chat } from "./Chat";
@@ -351,6 +351,15 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
     return answer.ok ? null : answer.type === "notice" ? answer.text : "The document was not removed.";
   };
 
+  /** The original file, or the text Cadence kept when there is none. */
+  const giveDocument = (d: ProjectDocument, how: "open" | "save") => d.file
+    ? giveFile(d, how, () => originalFile(token, d.document_id))
+    : giveFile({ name: asText(d.name) }, how, async () => {
+      const answer = await ask({ type: "command", command: "document", args: { read: d.document_id } });
+      if (answer.type !== "notice" || !answer.ok) throw new Error((answer.type === "notice" && answer.text) || "The text could not be read.");
+      return textFile(answer.text);
+    });
+
   /** The Reflection page asks for one week (a day in it); Cadence may sum up the topics, so it can take a moment. */
   const loadReflection = async (week: string): Promise<Reflection | string> => {
     const answer = await ask({ type: "command", command: "reflection", args: { week } });
@@ -551,7 +560,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
           />
         )}
         {view === "decisions" && <DecisionsPage state={space.state} nameOf={(id) => nameOf(id, space)} onPlan={() => setDialog("settings")} />}
-        {view === "library" && <LibraryPage documents={space.state?.documents ?? []} members={space.members} onAdd={addDocument} onRemove={removeDocument} onFile={(d, how) => giveFile(token, d, how)} />}
+        {view === "library" && <LibraryPage documents={space.state?.documents ?? []} members={space.members} onAdd={addDocument} onRemove={removeDocument} onFile={giveDocument} />}
         {view === "dependencies" && (
           <DependenciesPage
             tasks={tasks}

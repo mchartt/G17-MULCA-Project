@@ -87,15 +87,21 @@ export async function originalFile(token: string, documentId: string): Promise<B
 const SHOWN = /^(application\/pdf|image\/jpeg|text\/plain)\b/;
 export const opensInTab = (name: string) => ["pdf", "image", "text"].includes(fileKind(name).family) || /\.(csv|tsv)$/i.test(name);
 
+/** The name of a document kept only as text: "Project description.txt", "Notes.txt" for what was Notes.docx. */
+export const asText = (name: string) => `${name.replace(/\.(pdf|docx?|pptx?|xlsx?|csv|tsv|txt|md|png|jpe?g|webp|gif)$/i, "")}.txt`;
+
+/** A text of Cadence as a file; the first character tells every program that it is UTF-8. */
+export const textFile = (text: string) => new Blob(["\uFEFF", text], { type: "text/plain;charset=utf-8" });
+
 /**
- * Opens the original in a new tab, or saves it on the computer. The tab is
+ * Opens a file in a new tab, or saves it on the computer. The tab is
  * opened before the file arrives: a browser blocks one opened later.
  */
-export async function giveFile(token: string, document_: { document_id: string; name: string }, how: "open" | "save"): Promise<void> {
+export async function giveFile(document_: { name: string }, how: "open" | "save", bring: () => Promise<Blob>): Promise<void> {
   const tab = how === "open" && opensInTab(document_.name) ? window.open("", "_blank") : null;
   let file: Blob;
   try {
-    file = await originalFile(token, document_.document_id);
+    file = await bring();
   } catch (error) {
     tab?.close();
     throw error;

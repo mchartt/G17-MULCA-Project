@@ -19,6 +19,19 @@ WEB_ID_MIN, WEB_ID_MAX = 100_000_000, 999_999_999
 SLACK_ID_BASE = 1 << 62
 MAX_LINES = 12  # per channel, so the answer stays one readable message
 MAX_CHARS = 1900  # Discord's limit for one message is 2000
+NO_ANSWER = (
+    "The coordinator is still working. If it succeeds, the card appears in "
+    "this channel: no need to try again."
+)
+
+
+def answer_text(answer: dict | None) -> str:
+    """What to tell the member who ran a command or clicked: the server's notice, or that it did not answer."""
+    if answer is None:
+        return NO_ANSWER
+    if answer.get("event") == "coordinator_notice":
+        return answer.get("text") or ("Done." if answer.get("ok") else "Not done.")
+    return "Done."
 
 
 def day(value: str | None, today=None) -> str:

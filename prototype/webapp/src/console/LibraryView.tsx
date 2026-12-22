@@ -6,10 +6,12 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRef, useState } from "react";
 import { bookshelf } from "../lib/bookshelf";
 import { DOCUMENT_TYPES, fileKind } from "../lib/documents";
-import { faChevronLeft, faChevronRight, faPlus, faTrashCan, faXmark } from "../lib/icons";
-import type { MemberId, ProjectDocument } from "../lib/types";
+import { faCalendarDays, faChevronLeft, faChevronRight, faPlus, faTrashCan, faXmark } from "../lib/icons";
+import type { Person, ProjectDocument } from "../lib/types";
 import { clock, dayKey, dayLabel, fullDate } from "../lib/when";
+import { initials } from "./Chat";
 import { FileName, PageIcon } from "./Files";
+import { dotFor } from "./space";
 import { useDocumentActions } from "./useDocumentActions";
 
 export const PER_PAGE = 6;
@@ -33,15 +35,44 @@ export function shelf(documents: ProjectDocument[], { days, day }: DateFilter, n
     .sort((a, b) => b.added_at - a.added_at);
 }
 
+/**
+ * The first lines of the document on a sheet of paper; an older server does
+ * not send them, and the page with the letters of its type stands there.
+ */
+function Cover({ name, opening }: { name: string; opening?: string }) {
+  const { family } = fileKind(name);
+  const lines = (opening ?? "").split("\n").map((line) => line.trim()).filter(Boolean);
+  return (
+    <div className={`book__cover book__cover--${family}`} aria-hidden="true">
+      {lines.length === 0 ? <PageIcon name={name} /> : (
+        <div className="book__sheet">{lines.map((line, n) => <p key={n}>{line}</p>)}</div>
+      )}
+    </div>
+  );
+}
+
+/** "Ada" with the colour the chat gives her; nothing when nobody in the group added it. */
+function AddedBy({ id, members }: { id: ProjectDocument["added_by"]; members: Person[] }) {
+  const person = members.find((m) => m.id === id);
+  if (!person) return null;
+  return (
+    <span className="book__who">
+      <span className="avatar avatar--tiny" style={{ background: dotFor(person.id, members) }} aria-hidden="true">{initials(person.name)}</span>
+      <span>{person.name}</span>
+    </span>
+  );
+}
+
 type Props = {
   documents: ProjectDocument[];
-  nameOf: (id: MemberId) => string | undefined;
+  members: Person[];
   onAdd: (file: File) => Promise<string | null>;
   onRemove: (id: string) => Promise<string | null>;
 };
 
-export function LibraryPage({ documents, nameOf, onAdd, onRemove }: Props) {
+export function LibraryPage({ documents, members, onAdd, onRemove }: Props) {
   const picker = useRef<HTMLInputElement>(null);
+  const calendar = useRef<HTMLInputElement>(null);
   const { busy, error, confirming, setConfirming, add, remove } = useDocumentActions(onAdd, onRemove);
   const [filter, setFilter] = useState<DateFilter>({ days: 0, day: "" });
   const [page, setPage] = useState(0);
@@ -77,8 +108,10 @@ export function LibraryPage({ documents, nameOf, onAdd, onRemove }: Props) {
             <button key={days} type="button" className="chip" aria-pressed={!filter.day && filter.days === days} onClick={() => narrow({ days, day: "" })}>{label}</button>
           ))}
           <span className="library__day">
-            <label htmlFor="library-day">On</label>
-            <input id="library-day" type="date" aria-label="Added on this day" max={dayKey(now / 1000)} value={filter.day} onChange={(e) => narrow({ days: 0, day: e.target.value })} />
+            <button type="button" className="chip" aria-pressed={filter.day !== ""} onClick={() => calendar.current?.showPicker()}>
+              <FontAwesomeIcon icon={faCalendarDays} aria-hidden="true" /> {filter.day ? dayLabel(new Date(`${filter.day}T12:00`).getTime() / 1000, now) : "Pick a day"}
+            </button>
+            <input ref={calendar} type="date" aria-label="Added on this day" tabIndex={-1} max={dayKey(now / 1000)} value={filter.day} onChange={(e) => narrow({ days: 0, day: e.target.value })} />
             {filter.day && <button type="button" className="icon-btn" aria-label="Clear the day" title="Clear the day" onClick={() => narrow({ days: 0, day: "" })}><FontAwesomeIcon icon={faXmark} /></button>}
           </span>
           <span className="library__count" role="status">{found.length} {found.length === 1 ? "document" : "documents"}</span>
@@ -104,7 +137,7 @@ export function LibraryPage({ documents, nameOf, onAdd, onRemove }: Props) {
         <ul className="library__grid" aria-label="Documents">
           {shown.map((d) => (
             <li key={d.document_id} className="book">
-              <div className={`book__cover book__cover--${fileKind(d.name).family}`}><PageIcon name={d.name} /></div>
+              <Cover name={d.name} opening={d.opening} />
               {confirming === d.document_id ? (
                 <div className="book__confirm">
                   <span>Remove it for everyone?</span>
@@ -113,9 +146,14 @@ export function LibraryPage({ documents, nameOf, onAdd, onRemove }: Props) {
                 </div>
               ) : (
                 <div className="book__about">
-                  <FileName name={d.name} />
-                  {d.added_by != null && nameOf(d.added_by) && <span className="book__who">{nameOf(d.added_by)}</span>}
-                  <time dateTime={new Date(d.added_at * 1000).toISOString()} title={fullDate(d.added_at)}>{dayLabel(d.added_at, now)}, {clock(d.added_at)}</time>
+                  <span className="book__name">
+                    <span className={`book__type book__type--${fileKind(d.name).family}`} aria-hidden="true">{fileKind(d.name).letters}</span>
+                    <FileName name={d.name} />
+                  </span>
+                  <span className="book__facts">
+                    <AddedBy id={d.added_by} members={members} />
+                    <time dateTime={new Date(d.added_at * 1000).toISOString()} title={fullDate(d.added_at)}>{dayLabel(d.added_at, now)}{dayKey(d.added_at) === dayKey(now / 1000) && `, ${clock(d.added_at)}`}</time>
+                  </span>
                   <button type="button" className="icon-btn book__remove" aria-label={`Remove ${d.name}`} title="Remove" onClick={() => setConfirming(d.document_id)}><FontAwesomeIcon icon={faTrashCan} /></button>
                 </div>
               )}

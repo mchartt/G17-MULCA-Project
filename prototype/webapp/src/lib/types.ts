@@ -69,7 +69,7 @@ export type Reflection = {
 };
 
 /** A document Cadence reads as project context; its text stays on the server. */
-export type ProjectDocument = { document_id: string; name: string; chars: number; added_by?: MemberId | null; added_at: number };
+export type ProjectDocument = { document_id: string; name: string; chars: number; /** The first lines of its text (missing: an older server). */ opening?: string; added_by?: MemberId | null; added_at: number };
 
 /** Why a proactive card exists (M3): strategy, topic, and the messages behind it. */
 export type ProactiveContext = {

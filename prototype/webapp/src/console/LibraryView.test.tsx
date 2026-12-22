@@ -23,7 +23,7 @@ describe("the page", () => {
   afterEach(() => vi.restoreAllMocks());
 
   const show = (documents: ProjectDocument[], more = {}) =>
-    render(<LibraryPage documents={documents} nameOf={() => "Ada"} onAdd={vi.fn().mockResolvedValue(null)} onRemove={vi.fn().mockResolvedValue(null)} {...more} />);
+    render(<LibraryPage documents={documents} members={[{ id: 1, name: "Ada" }]} onAdd={vi.fn().mockResolvedValue(null)} onRemove={vi.fn().mockResolvedValue(null)} {...more} />);
   const cards = () => within(screen.getByRole("list", { name: "Documents" })).getAllByRole("listitem");
 
   test("six documents a page; a filter goes back to the first page", async () => {
@@ -58,6 +58,12 @@ describe("the page", () => {
     expect(onRemove).not.toHaveBeenCalled();
     await userEvent.click(screen.getByRole("button", { name: "Remove" }));
     expect(onRemove).toHaveBeenCalledWith("notes.docx");
+  });
+
+  test("the cover shows the first lines, or the plain page when the server does not send them", () => {
+    show([{ ...doc("notes.docx", 0), opening: "Meeting notes\n\n Ada books the room " }, doc("old.pdf", 1)]);
+    expect(within(cards()[0]).getByText("Ada books the room")).toBeInTheDocument();
+    expect(cards()[1].querySelector(".page-icon--pdf")).toBeInTheDocument();
   });
 
   test("an empty library says how to fill it, without filters", () => {

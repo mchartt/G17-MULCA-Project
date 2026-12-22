@@ -4,7 +4,17 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { signUp } from "./account.mjs";
 
-const NAMES = ["Course brief.pdf", "Interview notes.docx", "Budget.xlsx", "Pitch deck.pptx", "Meeting of 14 December with the whole group.docx", "Risks.md", "Sources.txt", "Survey.csv"];
+const FILES: Record<string, string> = {
+  "Course brief.pdf": "Advanced User Interfaces\nDesign and evaluate a conversational agent that helps a group work together.\nDeliverables: a working prototype, a report and a short talk.",
+  "Interview notes.docx": "Interview notes\nThree students, 30 minutes each.\nNobody remembers who said they would book the room.\nThey look for old decisions by scrolling the chat.",
+  "Budget.xlsx": "Item, Cost, Paid by\nPosters, 24, Ada\nRoom, 0, nobody\nPrinting, 18, Ada",
+  "Pitch deck.pptx": "Less coordinating, more making\nGroups lose time deciding who does what.\nCadence notices, proposes, and the group decides.",
+  "Meeting of 14 December with the whole group.docx": "Meeting of 14 December\nThe demo is on 13 January.\nAda prepares the script, the others try it on Friday.\nOpen point: which room.",
+  "Risks.md": "Risks\nThe room is not booked yet.\nTwo exams fall in the week of the demo.\nWe have only one projector.",
+  "Sources.txt": "Sources\nKirschner and others, on collaborative cognitive load.\nHadwin and others, on shared regulation of learning.",
+  "Survey.csv": "Question, Mean, Answers\nI knew what to do next, 3.9, 21\nCadence spoke at the right time, 3.6, 21",
+};
+const NAMES = Object.keys(FILES);
 
 if (process.env.SHOT_DIR) test.use({ deviceScaleFactor: 2 });
 
@@ -17,7 +27,7 @@ test("the library shows six documents a page and filters them by date", async ({
   // The reading of real Office files has its own tests: here every file answers with its name and a line of text.
   await page.route("**/api/extract*", async (route) => {
     const name = decodeURIComponent(route.request().headers()["x-file-name"]);
-    await route.fulfill({ json: { name, text: `Text of ${name}`, truncated: false } });
+    await route.fulfill({ json: { name, text: FILES[name], truncated: false } });
   });
 
   await page.setViewportSize({ width: 1440, height: 900 });
@@ -37,12 +47,21 @@ test("the library shows six documents a page and filters them by date", async ({
   await expect(cards).toHaveCount(6);
   await expect(cards.first()).toContainText("Today");
   await accessible();
+  await expect(cards.first()).toContainText("I knew what to do next");
+  await cards.nth(1).hover();
   await shot("library");
 
   await page.getByRole("button", { name: "Next page" }).click();
   await expect(cards).toHaveCount(2);
+  // The chip opens the browser's own calendar, which Playwright cannot click: it must open without an error.
+  const errors: string[] = [];
+  page.on("pageerror", (error) => errors.push(error.message));
+  await page.getByRole("button", { name: "Pick a day" }).click();
+  await page.keyboard.press("Escape");
+  expect(errors).toEqual([]);
   await page.getByLabel("Added on this day").fill("2026-01-05");
   await expect(page.getByText("No documents from these dates")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Monday 5 January", exact: true })).toHaveAttribute("aria-pressed", "true");
   await shot("library-nothing");
   await page.getByRole("button", { name: "Today", exact: true }).click();
   await expect(cards).toHaveCount(6);
@@ -52,7 +71,9 @@ test("the library shows six documents a page and filters them by date", async ({
   await cards.first().getByRole("button", { name: "Remove", exact: true }).click();
   await expect(page.getByText("7 documents")).toBeVisible();
 
+  // A phone: nothing hovers there, so the button to remove is always in sight.
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(cards.first().getByRole("button", { name: /^Remove/ })).toHaveCSS("opacity", "1");
   await accessible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await shot("library-phone");

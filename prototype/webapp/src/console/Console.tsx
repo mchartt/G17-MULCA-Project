@@ -551,7 +551,7 @@ export function Console({ token, onLeave }: { token: string; onLeave: () => void
           />
         )}
         {view === "decisions" && <DecisionsPage state={space.state} nameOf={(id) => nameOf(id, space)} onPlan={() => setDialog("settings")} />}
-        {view === "library" && <LibraryPage documents={space.state?.documents ?? []} nameOf={(id) => nameOf(id, space)} onAdd={addDocument} onRemove={removeDocument} />}
+        {view === "library" && <LibraryPage documents={space.state?.documents ?? []} members={space.members} onAdd={addDocument} onRemove={removeDocument} />}
         {view === "dependencies" && (
           <DependenciesPage
             tasks={tasks}

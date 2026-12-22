@@ -239,33 +239,51 @@
 .chan__n { color: var(--ink2); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
 
 /* ---------- Library: six documents a page ---------- */
-.library { grid-template-rows: auto auto; }
 .library__filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; }
-.library__filters .chip { height: 2rem; }
-.library__day { display: inline-flex; align-items: center; gap: .4rem; margin-left: .5rem; font-size: var(--t-xs); color: var(--ink2); }
-.library__day input { height: 2rem; min-height: 0; width: auto; padding: 0 .6rem; border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--surface); font: inherit; color: var(--ink); accent-color: var(--act); }
-.library__day input:focus-visible { outline: var(--focus); outline-offset: 2px; }
+.library__filters .chip { display: inline-flex; align-items: center; gap: .45rem; height: 2rem; transition: background-color 150ms var(--ease), border-color 150ms var(--ease); }
+.library__filters .chip:hover { border-color: var(--line-x); }
+.library__day { position: relative; display: inline-flex; align-items: center; gap: .15rem; }
+/* The browser's own calendar opens from here; the chip is what people see and press. */
+.library__day input { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.library__day .icon-btn { position: relative; }
 .library__count { margin-left: auto; font-size: var(--t-xs); color: var(--ink2); font-variant-numeric: tabular-nums; }
-.library__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.book { display: grid; grid-template-rows: auto minmax(5.4rem, auto); min-width: 0; border: 1px solid var(--line-s); border-radius: var(--r-card); background: var(--surface); overflow: hidden; }
-/* The cover takes a light tint of the file's own colour; the sheet stands on it. */
-.book__cover { --family: var(--ink2); display: grid; place-items: end center; height: clamp(7rem, 17vh, 10rem); overflow: hidden; background: color-mix(in srgb, var(--family) 9%, var(--surface)); }
-.book__cover--pdf { --family: var(--er); }
-.book__cover--word { --family: var(--m2); }
-.book__cover--slides { --family: var(--m1); }
-.book__cover--sheet { --family: var(--ok); }
-.book__cover--image { --family: var(--ag-fg); }
-.book__cover .page-icon { width: auto; height: 90%; margin-bottom: -1rem; transition: transform 250ms var(--ease); }
-.book__cover .page-icon path { stroke-width: 1; }
-.book__cover .page-icon path:first-child { fill: var(--surface); fill-opacity: 1; }
-.book:hover .page-icon { transform: translateY(-.3rem); }
-.book__about { position: relative; display: grid; align-content: center; gap: .1rem; padding: .7rem 2.9rem .75rem .9rem; font-size: var(--t-sm); min-width: 0; }
-.book__who { color: var(--ink2); font-size: var(--t-xs); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.book__about time { color: var(--ink3); font-size: var(--t-cap); font-variant-numeric: tabular-nums; }
-.book__remove { position: absolute; right: .4rem; top: 50%; translate: 0 -50%; color: var(--ink3); }
-.book__remove:hover { color: var(--er); }
-.book__confirm { display: flex; flex-wrap: wrap; align-content: center; gap: .4rem; padding: .7rem .9rem; font-size: var(--t-sm); }
-.book__confirm span { flex: 1 1 100%; }
+.library__grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
+.book { position: relative; display: grid; grid-template-rows: auto minmax(4.6rem, auto); min-width: 0; border: 1px solid var(--line-s); border-radius: var(--r-card); background: var(--surface); overflow: hidden; transition: border-color 200ms var(--ease), box-shadow 200ms var(--ease); }
+.book:hover, .book:focus-within { border-color: var(--line); box-shadow: var(--shadow-card); }
+/* The cover takes a light tint of the file's own colour; the sheet rises from it. */
+.book__cover, .book__type { --family: var(--ink2); }
+.book__cover { display: grid; place-items: end center; height: clamp(8.5rem, 22vh, 13rem); overflow: hidden; background: color-mix(in srgb, var(--family) 11%, var(--surface)); }
+.book__cover--pdf, .book__type--pdf { --family: var(--er); }
+.book__cover--word, .book__type--word { --family: var(--m2); }
+.book__cover--slides, .book__type--slides { --family: var(--m1); }
+.book__cover--sheet, .book__type--sheet { --family: var(--ok); }
+.book__cover--image, .book__type--image { --family: var(--ag-fg); }
+.book__cover > .page-icon { width: auto; height: 80%; margin-bottom: -1rem; }
+.book__cover > .page-icon path { stroke-width: 1; }
+.book__cover > .page-icon path:first-child { fill: var(--surface); fill-opacity: 1; }
+.book__sheet {
+  position: relative; box-sizing: border-box; width: 72%; height: calc(100% - .9rem); margin-bottom: -.35rem; padding: 1rem 1.1rem 0; overflow: hidden; border-radius: 6px 6px 0 0; background: var(--surface);
+  box-shadow: 0 1px 2px rgba(21, 24, 30, .06), 0 10px 24px -8px rgba(21, 24, 30, .2); color: var(--ink2); font-size: .6875rem; line-height: 1.55;
+}
+.book__sheet::after { content: ""; position: absolute; inset: auto 0 0; height: 2.75rem; background: linear-gradient(transparent, var(--surface)); }
+.book__sheet p { margin: 0 0 .3rem; overflow-wrap: anywhere; }
+.book__sheet p:first-child { margin-bottom: .45rem; color: var(--ink); font-size: .8125rem; font-weight: 650; line-height: 1.3; }
+.book__name { display: flex; align-items: center; gap: .5rem; min-width: 0; }
+.book__type { flex: none; padding: .1rem .35rem; border-radius: var(--r-sm); background: var(--family); color: var(--surface); font-size: .625rem; font-weight: 700; line-height: 1.5; }
+.book__sheet, .book__cover > .page-icon { transition: transform 300ms var(--ease); }
+.book:hover :is(.book__sheet, .page-icon) { transform: translateY(-.35rem); }
+.book__about { display: grid; align-content: center; gap: .4rem; padding: .75rem .9rem .8rem; border-top: 1px solid var(--line-s); font-size: var(--t-sm); min-width: 0; }
+.book__facts { display: flex; align-items: center; justify-content: space-between; gap: .75rem; min-width: 0; font-size: var(--t-cap); }
+.book__who { display: inline-flex; align-items: center; gap: .4rem; min-width: 0; color: var(--ink2); }
+.book__who > span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.book__facts .avatar--tiny { border: 0; }
+.book__facts time { flex: none; color: var(--ink3); font-family: var(--font); }
+/* Removing is rare: the button waits for the pointer or the keyboard, and stays in sight on touch screens. */
+.book__remove { position: absolute; top: .55rem; right: .55rem; width: 2rem; height: 2rem; border-radius: var(--r-field); background: var(--surface); color: var(--ink2); box-shadow: var(--shadow-soft), 0 0 0 1px var(--line-s); transition: opacity 150ms var(--ease); }
+.book__remove:hover { background: var(--er-bg); color: var(--er); }
+@media (hover: hover) and (min-width: 761px) { .book:not(:hover, :focus-within) .book__remove { opacity: 0; } }
+.book__confirm { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem; padding: .7rem .9rem; border-top: 1px solid var(--line-s); font-size: var(--t-sm); }
+.book__confirm span { flex: 1 1 auto; }
 .library__pager { justify-content: center; }
 .library__empty { display: grid; justify-items: center; gap: .5rem; padding: 3.5rem 1.5rem; text-align: center; }
 .library__empty svg { font-size: 2.6rem; color: var(--act); }
@@ -273,12 +291,15 @@
 .library__empty p { max-width: 44ch; }
 @media (max-width: 760px) {
   .library__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .7rem; }
-  .library__day { margin-left: 0; }
-  .library__filters .chip, .library__day input { height: 2.75rem; }
-  .book__cover { height: 6rem; }
-  .book__cover .page-icon { margin-bottom: -.4rem; }
+  .library__filters .chip { height: 2.75rem; }
+  .library__count { flex: 1 1 100%; margin: .2rem 0 0; }
+  .book__cover { height: 8.5rem; }
+  .book__sheet { width: 80%; padding: .75rem .75rem 0; font-size: .625rem; }
+  .book__sheet p:first-child { font-size: .75rem; }
   .book__about { padding: .6rem .7rem .7rem; }
-  .book__remove { top: auto; bottom: .1rem; right: .1rem; translate: none; }
-  .book__about time { padding-right: 2.2rem; }
+  .book__type { display: none; }
+  .book__facts { flex-direction: column; align-items: flex-start; gap: .3rem; }
 }
-@media (prefers-reduced-motion: reduce) { .book__cover .page-icon { transition: none; } .book:hover .page-icon { transform: none; } }
+/* No pointer to hover with, or little room: the button sits beside the date, off the sheet. */
+@media (hover: none), (max-width: 760px) { .book__remove { top: auto; right: 0; bottom: 0; width: 2.75rem; height: 2.75rem; background: none; box-shadow: none; color: var(--ink3); } }
+@media (prefers-reduced-motion: reduce) { .book, .book__sheet, .book__remove, .book__cover > .page-icon { transition: none; } .book:hover :is(.book__sheet, .page-icon) { transform: none; } }

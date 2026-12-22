@@ -93,7 +93,7 @@ def call(text: str) -> tuple[str, bool] | None:
         rest, sure = text, False
     else:
         return None
-    if not sure and TO_THE_GROUP.search(text):
+    if not sure and speaks_to_the_group(text):
         return None
     rest = " ".join(rest.split()).strip(" ,:;")
     return (rest or text.strip())[:MAX_QUESTION_CHARS], sure
@@ -131,10 +131,19 @@ ASKS_ASSISTANT = re.compile(
     re.IGNORECASE,
 )
 # Words that turn a question to the group ("qualcuno sa ...?", "raga, ...?").
-TO_THE_GROUP = re.compile(
+ASKS_EVERYONE = re.compile(
     r"\b(qualcuno|qualcun|raga|ragazzi|ragazze|tutti|voi|vostr\w*|avete|sapete|potete|anyone|everyone|guys|you all|y'all)\b",
     re.IGNORECASE,
 )
+
+
+def speaks_to_the_group(text: str) -> bool:
+    """
+    True when the message is for the other members ("che ne dite?", "raga, ...").
+    Both lists: until 22/12 they shared one name and the first was lost, so "che
+    ne dite di migliorare Cadence" was offered to Cadence.
+    """
+    return TO_THE_GROUP.search(text) is not None or ASKS_EVERYONE.search(text) is not None
 
 
 def asks_the_assistant(text: str, member_names: Iterable[str] = ()) -> bool:
@@ -143,7 +152,7 @@ def asks_the_assistant(text: str, member_names: Iterable[str] = ()) -> bool:
     a member: a "?", a second-person or advice cue (ASKS_ASSISTANT), no word
     for the group, no member's name anywhere in it.
     """
-    if "?" not in text or not ASKS_ASSISTANT.search(text) or TO_THE_GROUP.search(text):
+    if "?" not in text or not ASKS_ASSISTANT.search(text) or speaks_to_the_group(text):
         return False
     lower = text.lower()
     for name in member_names:
@@ -192,6 +201,11 @@ class FollowUps:
     def answered(self, group: str) -> None:
         """Cadence just wrote a line in this group: to the member noted by asked(), or unasked."""
         self._answered[group] = (self._clock(), self._asker.pop(group, self.ANYONE))
+
+    def just_answered(self, group: str, member: object) -> bool:
+        """Cadence's last line here was a moment ago, to this member or to everyone. Changes nothing."""
+        at, who = self._answered.get(group, (None, None))
+        return at is not None and self._clock() - at <= self._window and (who is self.ANYONE or who == member)
 
     def is_follow_up(self, group: str, text: str, member_names: Iterable[str] = (), member: object = None) -> bool:
         at, who = self._answered.get(group, (None, None))

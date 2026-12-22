@@ -24,6 +24,7 @@ from ..coordinator.card_content import (
     clip,
     status_line,
 )
+from ..rich_text import for_slack
 from .ids import who
 
 ACTION_ID = re.compile(r"^coord:(?P<action>confirm|reject|take|not_now|why|helpful|choose[0-2]):(?P<proposal_id>[0-9a-f]{1,32})$")
@@ -45,9 +46,11 @@ def escape(text: str) -> str:
 
 def to_mrkdwn(text: str, *, escaped: bool = False) -> str:
     """
-    Our texts use **bold** (Discord, web); Slack writes it *bold*. The text is
+    Our texts use **bold** (Discord, web); Slack writes it *bold*, and has no
+    headings, tables or formulas (rich_text.py). The text is
     escaped first, unless it already was (a card, whose mentions are real).
     """
+    text = for_slack(text)
     return re.sub(r"\*\*(.+?)\*\*", r"*\1*", text if escaped else escape(text))
 
 

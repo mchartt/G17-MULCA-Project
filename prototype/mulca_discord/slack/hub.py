@@ -27,6 +27,7 @@ import logging
 import os
 import re
 import uuid
+from collections.abc import Iterable
 
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
@@ -41,6 +42,7 @@ from ..coordinator.place import place_command
 from ..coordinator.texts import catchup_text, mirror_text
 from ..courses import DEFAULT_COURSE
 from ..muca_client import MucaConnectionLost
+from ..photos import LOOK_WAIT_SECONDS, RecentPhotos, asked_to_look
 from ..sessions import Scope, ScopeSession, SessionRegistry
 from . import ids
 from .api import FileRefused, SlackApi
@@ -159,6 +161,7 @@ class SlackHub:
         # follow-ups per channel, and late answers: request id ->
         # (channel, the "thinking" message's timestamp or "", maybe).
         self._follow_ups = FollowUps()
+        self._photos = RecentPhotos()
         self._late: dict[str, tuple[str, str, bool]] = {}
         # The "thinking" line of each request being answered: (channel, timestamp).
         self._lines: dict[str, tuple[str, str]] = {}
@@ -203,7 +206,12 @@ class SlackHub:
             lambda m: MENTION if self._is_me(m[1]) else f"@{roster.get(m[1], 'someone')}", text
         )
 
-        if shared and await self._files(channel, user, readable, shared, tagged=mentions_bot):
+        files = [SlackFile(self._api, channel, f) for f in shared]
+        opened = await self._photo_asked(channel, user, readable, files, roster.values(), tagged=mentions_bot)
+        if opened is not None:
+            if await self._files(channel, user, readable, opened, tagged=True):
+                return
+        elif files and await self._files(channel, user, readable, files, tagged=mentions_bot):
             return
         if not text:
             return  # only a picture, between members
@@ -238,12 +246,27 @@ class SlackHub:
         except (ConnectionError, OSError, MucaConnectionLost):
             logger.exception("MUCA-Server unreachable; Slack message not delivered")
 
-    async def _files(self, channel: str, user: str, text: str, shared: list[dict], *, tagged: bool) -> bool:
+    async def _photo_asked(
+        self, channel: str, user: str, text: str, files: list[SlackFile], names: Iterable[str], *, tagged: bool
+    ) -> list[SlackFile] | None:
+        """The files to open when a member asks Cadence to look at a photo without calling it (photos.py)."""
+        candidate = self._photos.candidate(
+            channel, text, [f for f in files if not f.external], follow_ups=self._follow_ups, member=user, member_names=names, tagged=tagged
+        )
+
+        async def ask(args: dict) -> dict | None:
+            return await self._ask(channel, user, lambda request_id: CoordinatorCommandMessage(
+                event="coordinator_command", command="look", member_id=ids.member_id(user), args=args,
+                channel="slack", request_id=request_id,
+            ), timeout=LOOK_WAIT_SECONDS)
+
+        return candidate.files if await asked_to_look(candidate, ask) else None
+
+    async def _files(self, channel: str, user: str, text: str, files: list[SlackFile], *, tagged: bool) -> bool:
         """
         Files shared with a message: Cadence reads them against the plan
         (attachments.files_for_cadence says when). False = an ordinary message.
         """
-        files = [SlackFile(self._api, channel, f) for f in shared]
         attached = await read_attachments(files, pictures=calls_cadence(text, tagged=tagged), store=self.files, owner="slack")
         if any(f.refused for f in files):
             # Said in words: without the scope every file looks unreadable, and nobody would know why.
@@ -404,7 +427,7 @@ class SlackHub:
             self._proposals[proposal_id] = proposal
         return to_mrkdwn(why_text(proposal))
 
-    async def _ask(self, channel: str, user: str, build) -> dict | None:
+    async def _ask(self, channel: str, user: str, build, *, timeout: float | None = None) -> dict | None:
         """Send one coordinator message and wait for the answer with its request id."""
         request_id = uuid.uuid4().hex
         future = asyncio.get_running_loop().create_future()
@@ -418,7 +441,7 @@ class SlackHub:
 
         try:
             await self._run(channel, action)
-            return await asyncio.wait_for(future, ANSWER_TIMEOUT_SECONDS)
+            return await asyncio.wait_for(future, timeout or ANSWER_TIMEOUT_SECONDS)
         except asyncio.TimeoutError:
             return None
         except Exception:

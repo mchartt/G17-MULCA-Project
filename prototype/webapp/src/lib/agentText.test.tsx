@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import { AgentReply } from "../console/Chat";
 import { SourcesContext, SourcesPanel } from "../console/WebSources";
 import { inline, parseAgentText } from "./agentText";
@@ -94,4 +94,34 @@ test.each([
   render(<AgentReply text={text} />);
   expect(parseAgentText(text).web).toBeNull();
   expect(screen.queryByRole("link")).toBeNull();
+});
+
+const RICH = [
+  "### Confronto", "| Strumento | Prezzo | Note |", "|---|---:|---|", "| **Figma** | 12 € | 3 file |", "| Miro | 0 € | |", "",
+  "1. Provate `Miro`", "2. Decidete", "", "Il punteggio è $\\frac{a}{b}$:", "$$SUS = 2.5 \\sum_{i=1}^{10} s_i$$", "```", "npm test", "```", "Fonti: task “SUS”.",
+].join("\n");
+
+test("headings, tables, steps, code and formulas are read as such", () => {
+  const { blocks, sources } = parseAgentText(RICH);
+  expect(blocks.map((b) => b.kind)).toEqual(["heading", "table", "list", "paragraph", "math", "code"]);
+  const table = blocks[1]!;
+  expect(table.kind === "table" && [table.head.length, table.rows.length, table.numeric]).toEqual([3, 2, [false, true, false]]);
+  expect(blocks[2]).toMatchObject({ kind: "list", start: 1 });
+  expect(sources?.text).toBe("task “SUS”.");
+});
+
+test("a price is not a formula", () => {
+  for (const text of ["Costs $5 and $10 a month.", "It is $12/month, or 10$ with the discount.", "Sì | no"]) {
+    expect(parseAgentText(text).blocks).toEqual([{ kind: "paragraph", parts: [{ text, bold: false }] }]);
+  }
+});
+
+test("a rich reply is drawn, and a formula can carry no markup of its own", async () => {
+  const { container } = render(<AgentReply text={`${RICH}\n`} />);
+  expect(screen.getByRole("columnheader", { name: "Prezzo" })).toHaveAttribute("data-numeric");
+  expect(within(screen.getByRole("table")).getAllByRole("row")).toHaveLength(3);
+  await waitFor(() => expect(container.querySelectorAll("math")).toHaveLength(2), { timeout: 4000 });
+  const hostile = render(<AgentReply text={"$\\href{javascript:alert(1)}{x} <img src=x onerror=alert(1)>$"} />);
+  await new Promise((done) => setTimeout(done, 50));
+  expect(hostile.container.querySelector("a, img, script")).toBeNull();
 });

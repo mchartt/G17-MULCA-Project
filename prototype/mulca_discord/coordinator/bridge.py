@@ -35,12 +35,13 @@ from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMess
 
 from ..addressing import FollowUps, for_cadence
 from ..attachments import AttachmentText, files_for_cadence
-from ..dispatch import quiet_links
+from ..dispatch import quiet_links, split_message
 from ..files import FileStore
 from ..invites import invite_in
 from ..brand import picture_bytes
 from ..links import Link
 from ..sessions import Scope, SessionRegistry
+from ..photos import LOOK_WAIT_SECONDS, RecentPhotos, asked_to_look
 from .cards import CardButton, card_view, proposal_embed, why_text
 from .easy_start import GUILD_WELCOME, VOICE_OFFER, VoiceOffer, greeting_channel, voice_channels
 from .mirror_look import OWN_WEBHOOK_IDS, WEBHOOK_NAME, author_name, avatar_url
@@ -88,6 +89,7 @@ class CoordinatorBridge:
         # Messages to Cadence in the chat (chat()): follow-ups per channel, and
         # answers that came late: request id -> (channel, maybe).
         self._follow_ups = FollowUps()
+        self._photos = RecentPhotos()
         self._answers: set[asyncio.Task] = set()
         # Follow-ups also sent to Cadence's ask, until runtime.py marks their user_text.
         self._offered: set[str] = set()
@@ -224,6 +226,31 @@ class CoordinatorBridge:
         await self._answer(channel, author_id, text, question, maybe, place)
         return True
 
+    async def photo_asked(self, channel: Any, author_id: int, text: str, files: list, *, tagged: bool = False) -> list | None:
+        """
+        The files to open for a message that asks Cadence to look at a photo
+        without calling it (photos.py): this message's, or the last ones shared
+        here. None: an ordinary message, no photo is opened.
+        """
+        found = self._manager.link_for_channel(getattr(channel, "id", 0) or 0)
+        if found is None:
+            return None
+        bot, link = found
+        candidate = self._photos.candidate(
+            f"discord:{link.text_channel_id}", text, files, follow_ups=self._follow_ups, member=author_id,
+            member_names=bot.roster_text(link).values(), tagged=tagged,
+        )
+
+        async def ask(args: dict) -> dict | None:
+            request_id = uuid.uuid4().hex
+            message = CoordinatorCommandMessage(
+                event="coordinator_command", command="look", member_id=author_id, args=args,
+                channel="discord", request_id=request_id,
+            )
+            return await self._send_to(channel.id, request_id, message, timeout=LOOK_WAIT_SECONDS)
+
+        return candidate.files if await asked_to_look(candidate, ask) else None
+
     def offered(self, text: str) -> bool:
         """True once for a message chat() also sent to Cadence's ask as a follow-up."""
         if text in self._offered:
@@ -283,7 +310,10 @@ class CoordinatorBridge:
         try:
             # No mentions: Cadence's words never ping anyone.
             extra = {"view": view} if view is not None else {}
-            await channel.send(quiet_links(text), allowed_mentions=discord.AllowedMentions.none(), **extra)
+            *before, last = split_message(quiet_links(text))
+            for part in before:
+                await channel.send(part, allowed_mentions=discord.AllowedMentions.none())
+            await channel.send(last, allowed_mentions=discord.AllowedMentions.none(), **extra)
             self._follow_ups.answered(place)
         except discord.HTTPException:
             logger.exception("Could not post Cadence's answer in %s", place)
@@ -393,7 +423,7 @@ class CoordinatorBridge:
             "`/coordinator transcript` shows the last hour. Cadence never speaks in the call."
         )
 
-    async def _send_to(self, channel_id: int, request_id: str, message, *, errors_as_notice: bool = False) -> dict | None:
+    async def _send_to(self, channel_id: int, request_id: str, message, *, errors_as_notice: bool = False, timeout: float | None = None) -> dict | None:
         """
         The server's answer; None when it did not come in time. A failure is
         None too for commands and clicks (they say NO_ANSWER), but an
@@ -421,7 +451,7 @@ class CoordinatorBridge:
                 reply_channel=bot.client.get_channel(link.text_channel_id),
                 retry_once=False,  # a command must never run twice
             )
-            return await asyncio.wait_for(future, ANSWER_TIMEOUT_SECONDS)
+            return await asyncio.wait_for(future, timeout or ANSWER_TIMEOUT_SECONDS)
         except asyncio.TimeoutError:
             return None
         except Exception:

@@ -10,28 +10,28 @@
 + *Does the real model step in at the right moment, and stay silent otherwise?* We wrote small corpora of group conversations, labelled them before running anything, and ran them against the real Azure models. The figures are those logged at the time of each run.
 + *Does it work in a real conversation?* The four of us used Cadence as a group on the web, Discord and Slack (section 6.5); other course groups try it in a joint session on 13 January 2027. A longer study over a whole project follows the protocol in section 6.6.
 
-Each figure below gives its date. The automated tests ran on 22 December 2026, on project commit `1fb514a` of `gitlab-dev` with its copy of MUCA-Server, under Python 3.13 and Node 22; the CI runs the same suites, except the browser one, under Python 3.11. The model corpora and the live runs are those logged during development in the server's evaluation log (`docs/coordinator/CONVERSATION_EVAL.md`, `NUANCE_EVAL.md` and `WEB_RESEARCH_EVAL.md`), with the code version of each run.
+Each figure below gives its date. The automated tests ran on 23 December 2026, on project commit `3851a20` of `gitlab-dev` with its copy of MUCA-Server, under Python 3.11 and Node 22; the CI runs the same suites, except the browser one. The model corpora and the live runs are those logged during development in the server's evaluation log (`docs/coordinator/CONVERSATION_EVAL.md`, `NUANCE_EVAL.md` and `WEB_RESEARCH_EVAL.md`), with the code version of each run.
 
 == Automated tests
 
 #wide(ttable(columns: (1.2fr, 2.5fr, 0.65fr, 0.6fr, 2.5fr),
   th[Suite], th[What it covers], th[Passed], th[Failed], th[Notes],
-  [Server (pytest)], [lab code and the coordinator: rules R1–R15, writer validation, proposals, appliers, files, web search, opener, check-in, switch off], [1,062], [0], [one lab test of the voice assistant passes here and is still left out of the CI; see @tab-failures],
-  [Channels (pytest)], [web adapter, Discord client, Slack hub, linking, mirror, files and photos, cross-channel scenario tests], [550], [0], [1 skipped: it needs the chat log that only the real policy keeps],
+  [Server (pytest)], [lab code and the coordinator: rules R1–R15, writer validation, proposals, appliers, files, web search, opener, check-in, switch off], [1,077], [1], [a timing test of the lab's voice assistant, left out of the CI; see @tab-failures],
+  [Channels (pytest)], [web adapter, Discord client, Slack hub, linking, mirror, files and photos, cross-channel scenario tests], [565], [0], [1 skipped: it needs the chat log that only the real policy keeps],
   [Web app (Vitest)], [34 files: components, cards, pages, safe text rendering], [216], [0], [],
   [Browser (Playwright)], [full flows on the offline stack: create, join, charter, plan, cards, decisions, files, Library, web answers, accessibility of these screens], [28], [0], [17 tests on 14 December, of which 6 failed; see @tab-failures],
-  [Accessibility (axe)], [WCAG 2.1 A and AA rules on the screens of the four axe scripts], [24 screens], [0], [run on 11 December. Two scripts stopped early on a button that was renamed, so the console with a card and the catch-up were not scanned by them; the browser suite of 22 December scans the chat, the Library, the dependency board and the notifications and finds nothing],
+  [Accessibility (axe)], [WCAG 2.1 A and AA rules on the screens of the four axe scripts], [24 screens], [0], [run on 11 December. Two scripts stopped early on a button that was renamed, so the console with a card and the catch-up were not scanned by them; the browser suite of 23 December scans the chat, the Library, the dependency board and the notifications and finds nothing],
 ))
 
-In total 1,828 unit and integration tests pass and none fails.
+In total 1,858 unit and integration tests pass and one fails.
 
 === What failed on 14 December, and why
 
-The run of 14 December had seven failures, one in the server and six in the browser suite. The browser ones repeated exactly when the tests ran one at a time, so the cause was not timing. All seven pass on 22 December; @tab-failures gives the cause of each.
+The run of 14 December had seven failures, one in the server and six in the browser suite. The browser ones repeated exactly when the tests ran one at a time, so the cause was not timing. The six of the browser suite pass on 23 December; the server one still fails. @tab-failures gives the cause of each.
 
 #figure(wide(ttable(columns: (1.35fr, 2.6fr, 0.9fr),
   th[Failing test], th[What happens, and why], th[Kind],
-  [Server: the assistant takes a turn once the client plays it], [The test yields to the event loop once and then expects the voice assistant to be answering. Taking the turn now needs a few more steps (telling the observers, checking that nobody else is speaking), so one tick is not enough. With ten ticks the same test passes; the voice behaviour itself is unchanged. It passed in the run of 22 December without changes, on a newer Python, so it depends on timing and stays out of the CI.], [Test],
+  [Server: the assistant takes a turn once the client plays it], [The test yields to the event loop once and then expects the voice assistant to be answering. Taking the turn now needs a few more steps (telling the observers, checking that nobody else is speaking), so one tick is not enough. With ten ticks the same test passes; the voice behaviour itself is unchanged. Without changes it passed on 22 December under Python 3.13 and fails on 23 December under Python 3.11: it depends on timing and stays out of the CI.], [Test],
   [Browser: CS3 decision card (`proactive.spec`), and the decision steps of `plan.spec` and `stress.spec`], [Each test writes one message from one member, "Think-aloud or SUS?", and waits for a decision card. From 24 November the server posts a decision card only when at least two members discussed the options and two options have a reason (`proactive_writer.py`, after the live test of 23 November where a card came on the bare question). The tests now let two members give a view each.], [Test written before a rule],
   [Browser: two members, kickoff card (`space.spec`)], [The test expects the charter card to open with "Stepping in because". A card a member asked for now opens with "Asked by …", so that an unsolicited card and a requested one read differently. The test now expects it.], [Test written before a wording change],
   [Browser: first steps (`first-steps.spec`)], [The test switches Cadence to Italian and then looks for the English buttons of the charter card. Since 22 November cards follow the group's language, so the button reads _Conferma_. The test now looks for it.], [Test written before a wording change],

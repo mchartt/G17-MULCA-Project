@@ -80,7 +80,6 @@
 .reel__lead { margin-top: 1.1rem; font-size: clamp(1.05rem, 1.4vw, 1.2rem); line-height: 1.5; max-width: 31rem; color: var(--ink2); animation: rise 1000ms var(--ease) 120ms both; }
 .reel__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1rem; margin-top: 1.1rem; animation: rise 1000ms var(--ease) 300ms both; }
 .reel__actions .btn { text-decoration: none; }
-.reel__where { font-size: var(--t-xs); color: #4E4A68; max-width: 21rem; }
 .reel__after h2 { font-size: clamp(1.8rem, 3.2vw, 2.7rem); line-height: 1.08; letter-spacing: -0.03em; text-wrap: balance; }
 .reel__after p { margin-top: .55rem; color: #4A4766; font-size: 1.05rem; max-width: 36rem; text-wrap: balance; }
 .reel__row { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -188,7 +187,6 @@
   transition: background-color 300ms var(--ease), color 300ms var(--ease), border-color 300ms var(--ease), transform 400ms var(--spring); }
 .flow__step.is-active .flow__dot { background: var(--brand-violet); border-color: var(--brand-violet); color: #fff; transform: scale(1.12); }
 .flow__step.is-done .flow__dot { background: var(--brand-violet); border-color: var(--brand-violet); color: #fff; }
-.landing .flow__kicker { color: var(--brand-violet-ink); }
 .landing .flow__stage { transform: translateX(calc((1 - clamp(0, var(--p, 1) * 4.5, 1)) * -22%)) scale(calc(1.06 - clamp(0, var(--p, 1) * 4.5, 1) * .06)); transition: transform 120ms linear; }
 .landing .stage__card { background: rgba(243, 240, 254, .95); }
 .stage__done > span { min-width: 0; color: var(--brand-ink); }

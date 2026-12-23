@@ -33,7 +33,7 @@ from typing import Any, Protocol
 
 from muca_server.protocol import CoordinatorCommandMessage, ProposalResponseMessage
 
-from ..addressing import FollowUps, addressed, for_cadence
+from ..addressing import FollowUps, for_cadence
 from ..answers import (
     ANSWER_TIMEOUT_SECONDS,
     LATE_ANSWER_SECONDS,
@@ -766,11 +766,6 @@ def _answer(data: dict) -> dict:
     if data.get("reflection") is not None:
         answer["reflection"] = data["reflection"]  # the "reflection" command's payload
     return answer
-
-
-def typed_question(text: str) -> str:
-    """ "Cadence, who does the slides?" -> "who does the slides?"; "" when the message does not call Cadence."""
-    return addressed(text) or ""
 
 
 def _clean(text: str, limit: int) -> str:

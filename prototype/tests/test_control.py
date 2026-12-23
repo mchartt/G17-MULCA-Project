@@ -17,7 +17,6 @@ from dataclasses import replace
 import discord
 
 from mulca_discord.commands import (
-    DIARY_FORM_URL,
     DIARY_MESSAGE,
     HELP_MESSAGE,
     announce_intro,
@@ -42,6 +41,7 @@ from mulca_discord.commands import (
     unlink_channel,
 )
 from mulca_discord.links import Link, LinkStore
+from mulca_discord.messages import DIARY_FORM_URL
 from mulca_discord.runtime import (
     DMS_OFF_REPLY,
     AmbiguousBotName,

@@ -7,7 +7,6 @@ Run the web adapter on its own:  python -m mulca_discord.web
     MULCA_WEB_DB      default data/web.sqlite3 (data/ is git-ignored)
     CADENCE_FILES_DIR the files of the Library, default data/files; on Render they go to the snapshot's bucket (files.py)
     MULCA_WEB_STATIC  built frontend, default webapp/dist
-    MULCA_WEB_FILM    film frames, default webapp/film/public
     MULCA_WEB_ALLOWED_ORIGINS  comma-separated origins of a frontend hosted elsewhere (optional)
     MUCA_ADMIN_TOKEN  same value as MUCA-Server's: lets "Delete space" remove the group's server data
 
@@ -49,7 +48,6 @@ def main() -> None:
     app = create_web_app(
         hub,
         static_dir=os.environ.get("MULCA_WEB_STATIC", HERE / "webapp" / "dist"),
-        film_dir=os.environ.get("MULCA_WEB_FILM", HERE / "webapp" / "film" / "public"),
         allowed_origins=[o.strip() for o in os.environ.get("MULCA_WEB_ALLOWED_ORIGINS", "").split(",") if o.strip()],
     )
     config = uvicorn.Config(

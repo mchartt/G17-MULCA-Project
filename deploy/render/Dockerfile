@@ -15,7 +15,7 @@ COPY prototype/webapp/package.json prototype/webapp/package-lock.json ./
 RUN npm ci --no-audit --no-fund
 COPY prototype/webapp/ ./
 # Same origin: the app calls /api and /ws on the address that served it.
-RUN npx tsc -b && npx vite build && node scripts/copy-film.mjs
+RUN npx tsc -b && npx vite build
 
 FROM python:3.11-slim
 
@@ -48,7 +48,7 @@ COPY prototype/mulca_discord ./mulca_discord
 RUN python -c "import muca_server.run_server, mulca_discord.web, mulca_discord.slack.__main__, slack_sdk.socket_mode.aiohttp, mulca_discord.voice.bridge, discord.opus; discord.opus._load_default() or exit('libopus not found')"
 
 COPY --from=webapp /webapp/dist /app/webapp/dist
-COPY deploy/render/start.sh deploy/render/snapshot.py /app/
+COPY deploy/render/start.sh deploy/render/snapshot.py deploy/render/wait_up.py /app/
 RUN useradd --system --no-create-home cadence && mkdir -p /data && chown cadence /data /app
 
 # The free plan has no persistent disk: /data is emptied at every restart
@@ -62,7 +62,6 @@ ENV MUCA_DB_DIR=/data/muca \
     MULCA_WEB_DB=/data/web.sqlite3 \
     MULCA_WEB_HOST=0.0.0.0 \
     MULCA_WEB_STATIC=/app/webapp/dist \
-    MULCA_WEB_FILM=/app/webapp/dist/film \
     MUCA_LOG_LEVEL=INFO
 
 USER cadence

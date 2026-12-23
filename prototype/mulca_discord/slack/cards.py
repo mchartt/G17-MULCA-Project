@@ -16,7 +16,6 @@ import re
 from ..coordinator.card_content import (
     ABOUT_THE_CARD,
     BUTTON_LABELS,
-    KIND_TITLES,
     OPTION_KINDS,
     actions_for,
     card_fields,

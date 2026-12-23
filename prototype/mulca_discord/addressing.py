@@ -17,7 +17,6 @@ with or without @, and understand that the next messages may be for it too).
                          "secondo me Cadence è inutile") is a "maybe" too: the
                          server decides, and stays silent when it is only
                          talked about (Matteo, 20/11).
-    addressed(text)   -> the text of call(), sure or not (older callers).
     FollowUps          after Cadence answered in a group, the next messages for
                          a short while may continue the talk: they are offered
                          to Cadence as "maybe" (the server lets it stay silent
@@ -97,12 +96,6 @@ def call(text: str) -> tuple[str, bool] | None:
         return None
     rest = " ".join(rest.split()).strip(" ,:;")
     return (rest or text.strip())[:MAX_QUESTION_CHARS], sure
-
-
-def addressed(text: str) -> str | None:
-    """The message without Cadence's name if it names Cadence as a call (sure or not), else None."""
-    found = call(text)
-    return found[0] if found else None
 
 
 def calls_someone_else(text: str, member_names: Iterable[str]) -> bool:

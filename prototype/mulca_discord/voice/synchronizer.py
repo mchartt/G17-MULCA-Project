@@ -49,10 +49,6 @@ class SpeakerSynchronizer:
         self._energy: dict[int, float] = {}
         self._current: int | None = None
 
-    @property
-    def current_speaker(self) -> int | None:
-        return self._current
-
     def push(self, user_id: int, samples: np.ndarray, now_ms: int) -> None:
         """One user's audio, float32 mono at 24 kHz, as it arrives."""
 

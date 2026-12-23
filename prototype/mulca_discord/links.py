@@ -413,21 +413,6 @@ class LinkStore:
             )
         ]
 
-    def has_bot(self, bot_id: int) -> bool:
-        return (
-            self._db.execute(
-                "SELECT 1 FROM bots WHERE bot_id = ? AND (is_primary = 1 OR token IS NOT NULL)",
-                (bot_id,),
-            ).fetchone()
-            is not None
-        )
-
-    def has_token(self, token: str) -> bool:
-        return (
-            self._db.execute("SELECT 1 FROM bots WHERE token = ?", (token,)).fetchone()
-            is not None
-        )
-
     def models_for(self, bot_id: int | None) -> tuple[str, str]:
         """A bot's own (main, intervention) realtime models; "" is the server's."""
 

@@ -13,7 +13,8 @@ One setting, in `reader.config.json`:
 ```
 
 Change it to `../output/documentation.pdf` for the final book. `npm run build`
-copies that file to `public/book.pdf` (with the brand images) before building.
+copies that file to `public/book.pdf` (with the brand images) before building, and
+draws the cover of the opening animation from its first page.
 
 ## Build
 
@@ -47,18 +48,10 @@ app's `node_modules`; adjust the path in the script if needed).
 
 ## Hosting
 
-The site is a Docker image (`deploy/flipbook/Dockerfile`): the reader built
-from this folder, `../output/documentation.pdf` and nginx. A merge into
-`gitlab-dev` that changes one of them publishes
-`ghcr.io/mchartt/g17-mulca-flipbook` (`.github/workflows/flipbook.yml`) and
-tells Render to download it. The one-time setup is at the top of
-`deploy/flipbook/render.yaml`.
+Vercel, project `cadence-flipbook`, root directory `documentation/reader`
+(settings in `vercel.json`). A merge into `gitlab-dev` that changes the reader,
+`../output/documentation.pdf` or the brand images builds and publishes the site;
+other merges skip it. The PDF is public at `…/book.pdf`.
 
-```bash
-# from the root of the repository
-docker build -f deploy/flipbook/Dockerfile -t flipbook .
-docker run --rm -p 8080:10000 flipbook   # http://127.0.0.1:8080
-```
-
-The PDF is public at `…/book.pdf`. The image also draws the cover of the
-opening animation from the first page of the PDF; `npm run build` alone does not.
+The site used to be on Render, from the branch `flipbook`: a build made by hand,
+and Render's build minutes run out.

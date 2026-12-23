@@ -13,7 +13,8 @@ One setting, in `reader.config.json`:
 ```
 
 Change it to `../output/documentation.pdf` for the final book. `npm run build`
-copies that file to `public/book.pdf` (with the brand images) before building.
+copies that file to `public/book.pdf` (with the brand images) before building, and
+draws the cover of the opening animation from its first page.
 
 ## Build
 
@@ -45,17 +46,12 @@ app's `node_modules`; adjust the path in the script if needed).
   opens it.
 - `?nointro` in the address skips the opening animation.
 
-## Hosting (not done yet: needs the team's go-ahead)
+## Hosting
 
-**GitHub Pages.** Create a repository (it can be private only on paid plans;
-Pages on a free account needs a public repository), put the contents of
-`dist/` on a `gh-pages` branch or in `/docs` on `main`, then Settings → Pages →
-choose that branch and folder. The site works under `/<repo>/` because the
-build uses relative paths.
+Vercel, project `cadence-flipbook`, root directory `documentation/reader`
+(settings in `vercel.json`). A merge into `gitlab-dev` that changes the reader,
+`../output/documentation.pdf` or the brand images builds and publishes the site;
+other merges skip it. The PDF is public at `…/book.pdf`.
 
-**Vercel.** `npx vercel deploy dist --prod` from this folder (asks to log in the
-first time), or import the repository in the Vercel dashboard with build command
-`npm run build`, output directory `dist`, root directory `reader`. Static
-hosting is free on the Hobby plan.
-
-Either way the PDF is public at `…/book.pdf` once deployed.
+The site used to be on Render, from the branch `flipbook`: a build made by hand,
+and Render's build minutes run out.

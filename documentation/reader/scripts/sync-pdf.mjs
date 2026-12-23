@@ -3,6 +3,8 @@
 import { copyFileSync, mkdirSync, readFileSync, existsSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { createCanvas } from "@napi-rs/canvas";
+import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(readFileSync(join(root, "reader.config.json"), "utf8"));
@@ -22,6 +24,15 @@ copyFileSync(source, join(pub, "book.pdf"));
 for (const f of ["cadence-mark.svg", "cadence-icon-512.png", "topo-gold.svg", "topo-night.svg", "topo-violet.svg"]) {
   copyFileSync(join(workspace, "assets/brand", f), join(pub, "brand", f));
 }
+// The closed book of the opening animation wears the first page of the PDF (200 dpi).
+const pdf = getDocument({ data: new Uint8Array(readFileSync(source)), verbosity: 0 });
+const page = await (await pdf.promise).getPage(1);
+const viewport = page.getViewport({ scale: 200 / 72 });
+const canvas = createCanvas(Math.round(viewport.width), Math.round(viewport.height));
+await page.render({ canvas, viewport }).promise;
+writeFileSync(join(pub, "brand/cover.png"), canvas.toBuffer("image/png"));
+await pdf.destroy();
+
 // The app reads the title and download name at runtime.
 writeFileSync(
   join(pub, "reader.json"),

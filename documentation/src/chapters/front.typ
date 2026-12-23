@@ -44,7 +44,7 @@
   text(font: sans, size: 7.6pt, fill: ink3, role)
 })
 
-// contribution data, as stated by the team (10 Dec 2026)
+// contribution data (10 Dec 2026)
 #let team = (
   ("Matteo Cesandri", c-matteo),
   ("Francesco Giuseppe Orlando", c-francesco),
@@ -99,7 +99,7 @@
   #line(length: 100%, stroke: 0.5pt + rule-c)
   #v(4mm)
   #front-title[Members' contribution]
-  #block(width: 140mm, spacing: 0pt, text(font: serif, size: 10pt, fill: ink2)[Share of the work on each part of the project, as agreed by the four of us. The paragraphs on the next page list, for each member, the parts they were responsible for and the parts they contributed to.])
+  #block(width: 140mm, spacing: 0pt, text(font: serif, size: 10pt, fill: ink2)[Share of the work on each part of the project. The next page lists what each member was responsible for and contributed to.])
   #v(4mm)
   // legend
   #{

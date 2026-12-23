@@ -1,10 +1,10 @@
 #import "../theme.typ": *
 
-#chapter("Value proposition and onliness", lede: [What a group gets from Cadence, and why we think no tool we found offers the same combination.], short: "Value proposition")
+#chapter("Value proposition and onliness", lede: [What a group gets from Cadence, and how it differs from the tools of chapter 3.], short: "Value proposition")
 
 == Who it is for
 
-Cadence is for a group of three to five university students who share a course project and have nobody in charge. They already talk every day, in their own web space, on Discord or on Slack. In our own course group, and in the literature of chapter 2, the project slipped in three places: work agreed and never taken, work waiting on other work, and choices argued again after they were made (chapter 2).
+Cadence is for a group of three to five university students who share a course project and have nobody in charge. They already talk every day, in their own web space, on Discord or on Slack.
 
 #keyidea[Cadence reads the chat, proposes one card when an owner, a date, a dependency or a decision is missing, and waits for a member to confirm.]
 
@@ -18,12 +18,14 @@ Cadence is for a group of three to five university students who share a course p
   [A date slips without anyone saying so], [About a day before a task's date, asks its owner one question on how it is going, at most once per date, and only if nobody discussed or updated the task recently], [CS6; facts computed in code from the plan],
   [The group never looks back at how it works], [Each week shows what was done, what slipped, which decisions closed and how much each channel talked, never per person], [Reflection page; only the list of topics comes from the model],
   [The same choice comes back], [Lists the options members argued for once at least two members discussed them; when a closed choice returns, offers _Keep_ or _Reopen_ with the old reason], [CS3 and K3; the decision log],
+  [The work waits on a public fact nobody knows], [Looks it up on the web and answers with up to three pages, each with the sentence it backs up], [CS8; only pages the search returned can be cited],
+  [Notes and whiteboards stay outside the plan], [Reads a shared file or photo, proposes the tasks and dates it changes, and keeps the original in the Library], [Cards that name the file they come from],
   [Members use different apps], [The same plan and the same pending card in the web app, Discord and Slack; the first valid click settles it everywhere], [Each linked channel points to the plan of the group's web space],
 ))
 
-*It acts on its own while the group talks.* Cadence listens to every message of a linked chat and decides by itself when a gap is worth a card; nobody has to call it or set up a trigger. Rules in the server keep it rare: at most one unsolicited card every 10 messages and 5 minutes, or every 2 messages and 60 seconds when the group itself named the problem (CS5, CS3, CS7) @horvitz1999 @janssen2020.
+*It acts on its own while the group talks.* Cadence listens to every message of a linked chat and decides by itself when a gap is worth a card; nobody has to call it or set up a trigger. Rules in the server keep it rare: at most one unsolicited card every 10 messages and 5 minutes, with shorter gaps only for a need the group itself just stated (@sec-rules) @horvitz1999 @janssen2020.
 
-*It follows the work after the card.* A confirmed card becomes a task, a link or a decision in the shared plan. From there Cadence follows dates (CS6), checks new tasks against existing ones for dependencies, and sums up the week on the Reflection page. This is the part a meeting assistant cannot do, because it sees the group only during the meeting.
+*It follows the work after the card.* A confirmed card becomes a task, a link or a decision in the shared plan. From there Cadence follows dates (CS6), checks new tasks against existing ones for dependencies, and sums up the week on the Reflection page. A meeting assistant sees the group only during the meeting.
 
 *It is also there when you ask.* Members can paste the assignment and get a charter, write the tasks and get a split by skills, ask "what changed since Monday?" or "why did we choose Google Slides?". Requested cards follow the same rule as unsolicited ones: nothing changes until a member confirms.
 

@@ -4,7 +4,7 @@
 
 == What the literature tells a coordinator
 
-We read the course material on collaborative learning and a few papers on mixed-initiative interfaces and chatbots in groups. Five of them gave us the design rules of @tab-rules; the findings are the authors', the rules are ours.
+Work on collaborative learning, mixed-initiative interfaces and chatbots in groups leads to the five design rules of @tab-rules. The findings are the authors'; the rules are our reading of them.
 
 === Coordination is a cost, and so is the coordinator
 
@@ -26,7 +26,7 @@ Horvitz's principles of mixed-initiative interfaces ask an agent to weigh the va
 
 === Bots in group chats need limits
 
-Kim et al. placed a chatbot inside group chat discussions and found that it made them more efficient and made participation more even @kim2020. Toxtli et al. studied a chatbot that manages tasks inside the conversation itself, instead of in a separate tool @toxtli2018. Both works support putting the coordinator where the group already talks. Our reading of CCLT adds the limit: such a bot must speak rarely. We put that limit in code rather than in the prompt after one decision proved unstable when it was left to the model (section 6.3).
+Kim et al. placed a chatbot inside group chat discussions and found that it made them more efficient and made participation more even @kim2020. Toxtli et al. studied a chatbot that manages tasks inside the conversation itself, instead of in a separate tool @toxtli2018. Both works support putting the coordinator where the group already talks. CCLT adds a limit: such a bot must speak rarely. In Cadence the limit is in code, because one decision left to the prompt proved unstable (section 6.3).
 
 === Agents with a strategy catalogue
 
@@ -34,7 +34,7 @@ The lab's MUCA-Server follows the CoALA view of language agents: a memory, a cat
 
 #figure(wide(ttable(columns: (1.2fr, 1.6fr, 2fr),
   th[Rule], th[From], th[Where it lives in Cadence],
-  [Speaks rarely], [CCLT @kirschner2018 @janssen2020], [At most one unsolicited card every 10 messages and 5 minutes, or 2 messages and 60 seconds when the group named the problem itself; checked in code (section 5.5)],
+  [Speaks rarely], [CCLT @kirschner2018 @janssen2020], [At most one unsolicited card every 10 messages and 5 minutes; less for what the group itself just said (4 messages and 2 minutes, or 2 and 60 seconds for a blocker); checked in code (section 5.5)],
   [Always says why], [@amershi2019 @hattie2007], [Every unsolicited card opens with a one-line reason; _Why?_ shows chat lines the server checks are real],
   [Proposes, never decides], [@cho2026 @amershi2019], [Confirm gate: only a member's click changes the plan],
   [Easy to silence], [@horvitz1999 @amershi2019], [_Not now_ silences that kind of card on that topic for 30 minutes in every linked channel],
@@ -43,7 +43,7 @@ The lab's MUCA-Server follows the CoALA view of language agents: a memory, a cat
 
 == Existing tools
 
-Student groups already coordinate in Discord, Slack, WhatsApp, Teams or Notion, and many plan their work in Asana or Trello. In 2026 several of these tools added AI agents. Listing their features would not tell us much: all of them create tasks, summarise and answer questions. So we compared them on the things a group of peers actually loses track of, and asked of each tool's official documentation, read on 14 December 2026, whether it does them. We did not test the tools hands-on.
+Student groups already coordinate in Discord, Slack, WhatsApp, Teams or Notion, and many plan their work in Asana or Trello. In 2026 several of these tools added AI agents, and all of them create tasks, summarise and answer questions. @tab-competitors compares them on what a group of peers loses track of. It rests on each tool's official documentation, read on 14 December 2026; the tools were not tested hands-on.
 
 #let tool(file, name) = stack(dir: ttb, spacing: 3pt,
   image("../../assets/tools/" + file, height: 10pt),
@@ -63,7 +63,7 @@ Student groups already coordinate in Discord, Slack, WhatsApp, Teams or Notion, 
   [One plan and one pending proposal across Discord, Slack and the web], yes, no, no, no, no, no, no,
 )}), caption: [What each tool's official documentation says, read on 14 December 2026. _Supported_: the documentation describes it. _Partially_: it exists with a limit, explained in the list below. _No_: the documentation says the tool does not have it. _Not found_: we did not find it in the documentation, which does not prove it is absent. Logos belong to their owners.]) <tab-competitors>
 
-What the table shows is that drawing dependencies is common: Planner, Notion and Asana all draw them on a timeline @planner2026 @notiondeps2026 @asanadeps2026. What none of them does is notice a dependency that a member only mentions in the chat, ask the group about it, and then draw it. That is where Cadence adds something; the drawing itself is not new.
+Drawing dependencies is common: Planner, Notion and Asana all draw them on a timeline @planner2026 @notiondeps2026 @asanadeps2026. None of them notices a dependency that a member only mentions in the chat, asks the group about it, and then draws it. Cadence does.
 
 - *Slack* (Slackbot Event-Triggered Tasks, 28 October 2026; Lists). Slackbot "reacts in real time, with your approval" to a trigger a user sets: a message, a reaction, a list update or a new channel; on a reaction it can add an item "with recommended actions and owners", and older Tasks run on a schedule the user picks @slackbot2026. Slack Lists have table and board layouts, with no dependencies or timeline in their help page @slacklists2026.
 - *Microsoft 365* (Teams Facilitator, Planner). Facilitator works only in scheduled Teams meetings: it posts the agenda, warns when the meeting runs over and captures tasks that a user accepts to sync to Planner; it needs a Copilot licence @msfacilitator2026. Planner draws dependencies on a timeline in premium plans @planner2026, and the Planner Agent writes status reports with risks and blockers on request and suggests tasks found in email, chat or meetings, each with its source, for the user to approve @planneragent2026. These suggestions are personal: they go to one user, not to the group.
@@ -74,7 +74,7 @@ What the table shows is that drawing dependencies is common: Planner, Notion and
 
 == Gaps and research questions
 
-We first wrote these gaps with the team on 20 November and checked them again against the tools' documentation on 14 December:
+The literature and the comparison leave four gaps.
 
 #wide(grid(columns: (1fr, 1fr), column-gutter: 5mm, row-gutter: 4mm,
   panel(title: [Gap 1. Nobody looks after the group as a whole])[The team agents we found assume someone who sets them up or owns the project, or they work in one meeting. In a group of equals nobody holds that role, so coordinating falls between people and between channels.],
@@ -89,4 +89,4 @@ We first wrote these gaps with the team on 20 November and checked them again ag
   *RQ2* (gap 2). Which parts of a card (the reason line, the _Why?_ lines, _Confirm_ and _Not now_) let members tell a proposal from a decision and still feel in charge?
 ]
 
-Chapter 6 reports what we checked so far; the study of section 6.6, with real groups over a real project, is the next step for both questions.
+Chapter 6 reports the evidence so far. Both questions need the study of section 6.6, with real groups over a real project.

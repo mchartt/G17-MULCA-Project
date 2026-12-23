@@ -7,40 +7,40 @@
 == Three questions, three kinds of evidence
 
 + *Does the code do what we designed?* The rules, the cards, the confirm gate and the channels are checked by automated tests, with the model replaced by scripted answers so that every run is the same.
-+ *Does the real model step in at the right moment, and stay silent otherwise?* We wrote small corpora of group conversations, labelled them before running anything, and ran them against the real Azure models. These runs need the Azure keys, which this document's build machine does not hold, so they were not repeated for this document; their figures are those logged at the time.
++ *Does the real model step in at the right moment, and stay silent otherwise?* We wrote small corpora of group conversations, labelled them before running anything, and ran them against the real Azure models. The figures are those logged at the time of each run.
 + *Does it work in a real conversation?* The four of us used Cadence as a group on the web, Discord and Slack (section 6.5); other course groups try it in a joint session on 13 January 2027. A longer study over a whole project follows the protocol in section 6.6.
 
-Each figure below gives its date. The automated tests were run again for this document on 22 December 2026, on project commit `1fb514a` of `gitlab-dev` with its copy of MUCA-Server, under Python 3.13 and Node 22; the CI runs the same suites, except the browser one, under Python 3.11. The model corpora and the live runs are those logged during development in the server's evaluation log (`docs/coordinator/CONVERSATION_EVAL.md`, `NUANCE_EVAL.md` and `WEB_RESEARCH_EVAL.md`), with the code version of each run. We report failures next to successes.
+Each figure below gives its date. The automated tests ran on 23 December 2026, on project commit `3851a20` of `gitlab-dev` with its copy of MUCA-Server, under Python 3.11 and Node 22; the CI runs the same suites, except the browser one. The model corpora and the live runs are those logged during development in the server's evaluation log (`docs/coordinator/CONVERSATION_EVAL.md`, `NUANCE_EVAL.md` and `WEB_RESEARCH_EVAL.md`), with the code version of each run.
 
 == Automated tests
 
-#wide(ttable(columns: (1.3fr, 1.6fr, 0.7fr, 0.7fr, 3.2fr),
+#wide(ttable(columns: (1.2fr, 2.5fr, 0.65fr, 0.6fr, 2.5fr),
   th[Suite], th[What it covers], th[Passed], th[Failed], th[Notes],
-  [Server (pytest)], [lab code and the coordinator: rules R1–R15, writer validation, proposals, appliers, files, web search, opener, check-in, switch off], [1,062], [0], [one lab test of the voice assistant passes here and is still left out of the CI; see @tab-failures],
-  [Channels (pytest)], [web adapter, Discord client, Slack hub, linking, mirror, files and photos, cross-channel scenario tests], [550], [0], [1 skipped: it needs the chat log that only the real policy keeps],
+  [Server (pytest)], [lab code and the coordinator: rules R1–R15, writer validation, proposals, appliers, files, web search, opener, check-in, switch off], [1,077], [1], [a timing test of the lab's voice assistant, left out of the CI; see @tab-failures],
+  [Channels (pytest)], [web adapter, Discord client, Slack hub, linking, mirror, files and photos, cross-channel scenario tests], [565], [0], [1 skipped: it needs the chat log that only the real policy keeps],
   [Web app (Vitest)], [34 files: components, cards, pages, safe text rendering], [216], [0], [],
   [Browser (Playwright)], [full flows on the offline stack: create, join, charter, plan, cards, decisions, files, Library, web answers, accessibility of these screens], [28], [0], [17 tests on 14 December, of which 6 failed; see @tab-failures],
-  [Accessibility (axe)], [WCAG 2.1 A and AA rules on the screens of the four axe scripts], [24 screens], [0], [run on 11 December. Two scripts stopped early on a button that was renamed, so the console with a card and the catch-up were not scanned by them; the browser suite of 22 December scans the chat, the Library, the dependency board and the notifications and finds nothing],
+  [Accessibility (axe)], [WCAG 2.1 A and AA rules on the screens of the four axe scripts], [24 screens], [0], [run on 11 December. Two scripts stopped early on a button that was renamed, so the console with a card and the catch-up were not scanned by them; the browser suite of 23 December scans the chat, the Library, the dependency board and the notifications and finds nothing],
 ))
 
-In total 1,828 unit and integration tests pass and none fails. Cards on Discord and Slack also work in the team's own servers (chapter 4).
+In total 1,858 unit and integration tests pass and one fails.
 
 === What failed on 14 December, and why
 
-The run of 14 December had seven failures, one in the server and six in the browser suite. The browser ones repeated exactly when the tests ran one at a time, so the cause was not timing. For each one we read the test, the code and the commit that changed the behaviour it checks. All seven pass on 22 December.
+The run of 14 December had seven failures, one in the server and six in the browser suite. The browser ones repeated exactly when the tests ran one at a time, so the cause was not timing. The six of the browser suite pass on 23 December; the server one still fails. @tab-failures gives the cause of each.
 
 #figure(wide(ttable(columns: (1.35fr, 2.6fr, 0.9fr),
   th[Failing test], th[What happens, and why], th[Kind],
-  [Server: the assistant takes a turn once the client plays it], [The test yields to the event loop once and then expects the voice assistant to be answering. Taking the turn now needs a few more steps (telling the observers, checking that nobody else is speaking), so one tick is not enough. With ten ticks the same test passes; the voice behaviour itself is unchanged. It passed in the run of 22 December without changes, on a newer Python, so it depends on timing and stays out of the CI.], [Test],
-  [Browser: CS3 decision card (`proactive.spec`), and the decision steps of `plan.spec` and `stress.spec`], [Each test writes one message from one member, "Think-aloud or SUS?", and waits for a decision card. From 24 November the server posts a decision card only when at least two members discussed the options and two options have a reason (`proactive_writer.py`, after the live test of 23 November where a card came on the bare question). The rule is right; the tests now let two members give a view each.], [Test written before a rule],
+  [Server: the assistant takes a turn once the client plays it], [The test yields to the event loop once and then expects the voice assistant to be answering. Taking the turn now needs a few more steps (telling the observers, checking that nobody else is speaking), so one tick is not enough. With ten ticks the same test passes; the voice behaviour itself is unchanged. Without changes it passed on 22 December under Python 3.13 and fails on 23 December under Python 3.11: it depends on timing and stays out of the CI.], [Test],
+  [Browser: CS3 decision card (`proactive.spec`), and the decision steps of `plan.spec` and `stress.spec`], [Each test writes one message from one member, "Think-aloud or SUS?", and waits for a decision card. From 24 November the server posts a decision card only when at least two members discussed the options and two options have a reason (`proactive_writer.py`, after the live test of 23 November where a card came on the bare question). The tests now let two members give a view each.], [Test written before a rule],
   [Browser: two members, kickoff card (`space.spec`)], [The test expects the charter card to open with "Stepping in because". A card a member asked for now opens with "Asked by …", so that an unsolicited card and a requested one read differently. The test now expects it.], [Test written before a wording change],
   [Browser: first steps (`first-steps.spec`)], [The test switches Cadence to Italian and then looks for the English buttons of the charter card. Since 22 November cards follow the group's language, so the button reads _Conferma_. The test now looks for it.], [Test written before a wording change],
-  [Browser: Cadence thinking, with axe (`thinking.spec`)], [Axe reported two colours in the chat below the 4.5:1 contrast ratio of WCAG 2.1 AA. We first took this for a real defect. The scan had started while the message was still fading in: at full opacity both colours pass, and the test now waits for the end of the animation.], [Measured too early],
-)), caption: [The seven failing tests of 14 December 2026, their causes and what was done. Five browser tests checked behaviour that the team had changed on purpose after writing them; one server test waits too little; one browser test measured colours during an animation.]) <tab-failures>
+  [Browser: Cadence thinking, with axe (`thinking.spec`)], [Axe reported two colours in the chat below the 4.5:1 contrast ratio of WCAG 2.1 AA. The scan had started while the message was still fading in: at full opacity both colours pass, and the test now waits for the end of the animation.], [Measured too early],
+)), caption: [The seven failing tests of 14 December 2026, their causes and what was done. Five browser tests checked a behaviour that had changed since they were written; one server test waits too little; one browser test measured colours during an animation.]) <tab-failures>
 
-None of the failures was in the coordinator's rules or in the confirm gate. The browser suite had fallen behind because it is not part of the CI: it needs the offline stack and a browser, so it is run by hand. Adding it to the CI is the next step.
+None of the failures was in the coordinator's rules or in the confirm gate. The browser suite is not part of the CI: it needs the offline stack and a browser, and it is run by hand. Adding it to the CI is the next step.
 
-Two properties are tested directly because they are the core promise to the group. No state changes without a member's click: every applier runs only inside the confirm gate, and tests click on cards that are no longer valid, use the wrong button, confirm an owner who left the group, or click twice at once. And with `MUCA_COORDINATOR_ENABLED` off, the server behaves like the lab's original.
+Two properties have direct tests. No state changes without a member's click: every applier runs only inside the confirm gate, and tests click on cards that are no longer valid, use the wrong button, confirm an owner who left the group, or click twice at once. And with `MUCA_COORDINATOR_ENABLED` off, the server behaves like the lab's original.
 
 == Does the real model step in at the right time?
 
@@ -57,7 +57,7 @@ The stability corpus of the same day covered the new progress question (CS6) and
 
 === Dependencies (CS7)
 
-CS7 is the strategy we cared most about, because a false dependency card is worse than none: it costs the group a discussion about nothing. On 27 November we rewrote its instructions (story CS7-W1) and compared the old and new version on 26 cases: 16 dev cases about one product and 10 holdout cases from other domains (a demo video, a poster, a consent form, a report). The dev set has 7 cases where a card is expected and 9 where none is; it was run twice, with the critical pairs three times, so the counts below are runs, not cases: 22 runs where a card was expected and 26 where none was. The 5 false cards of the old version come from three negative cases: two were wrong in both runs and one in a single run (in one more run the server's rule R7 dropped a false draft before it reached the chat); the new version was wrong once, on one of the same cases. The writer was called as if the judge had already fired.
+A false dependency card is worse than none: it costs the group a discussion about nothing. On 27 November we rewrote its instructions (story CS7-W1) and compared the old and new version on 26 cases: 16 dev cases about one product and 10 holdout cases from other domains (a demo video, a poster, a consent form, a report). The dev set has 7 cases where a card is expected and 9 where none is; it was run twice, with the critical pairs three times, so the counts below are runs, not cases: 22 runs where a card was expected and 26 where none was. The 5 false cards of the old version come from three negative cases: two were wrong in both runs and one in a single run (in one more run the server's rule R7 dropped a false draft before it reached the chat); the new version was wrong once, on one of the same cases. The writer was called as if the judge had already fired.
 
 #figure(wide(chart("cs7_w1.svg")),
   caption: [CS7 before and after the change, real writer model (`gpt-6.1-sol`), dev set run twice. Cards written when expected stayed at 22 of 22 runs; false cards in runs where none was expected dropped from 5 of 26 to 1 of 26; invalid answers from 42 of 70 calls to 0 of 48; median latency from about 10 s to about 4 s.]) <fig-cs7>
@@ -66,7 +66,7 @@ The gain is on precision and cost, with no lost detections. The holdout did not 
 
 === Whole chats and pauses
 
-On 21 and 22 December we asked a harder question: is Cadence also welcome over a whole conversation? Four chats of 91 lines in total, written by us, were played with the real writer (`gpt-6.2-sol`), with every strategy allowed to fire at every line, which is worse than the real judge. The first run posted five messages, three of them too early or twice. After the rules R13 to R15 and the wider R9 (@sec-rules) the same chats got three messages, all where they help. These chats were used to tune the rules, so they are not a holdout. Of 36 short cases never used for tuning, run once, 35 were right; the miss is a question to the group that Cadence answered although nobody had asked it.
+On 21 and 22 December we checked whether Cadence is also welcome over a whole conversation. Four chats of 91 lines in total, written by us, were played with the real writer (`gpt-6.2-sol`), with every strategy allowed to fire at every line, which is worse than the real judge. The first run posted five messages, three of them too early or twice. After the rules R13 to R15 and the wider R9 (@sec-rules) the same chats got three messages, all where they help. These chats were used to tune the rules, so they are not a holdout. Of 36 short cases never used for tuning, run once, 35 were right; the miss is a question to the group that Cadence answered although nobody had asked it.
 
 The small model that corrects spoken lines was right on 39 of 40 written lines, half of them with typical recognition errors, in about one second each. The same lines were used to tune it, and real voices have not been measured.
 
@@ -74,7 +74,7 @@ The small model that corrects spoken lines was right on 39 of 40 written lines, 
 
 For the web search we wrote 200 scenarios, 110 where a search is right and 90 where it is not, in Italian and English. The last measure used 40 of them that had never been used before, run once on 22 December.
 
-#ttable(columns: (2.6fr, 1.2fr, 0.8fr, 0.7fr),
+#block(breakable: false, ttable(columns: (2.6fr, 1.2fr, 0.8fr, 0.7fr),
   th[Measure (holdout)], th[Result], th[Target], th[Met],
   [Right choice between searching and not, when a member asks], [23 of 24], [95%], [yes],
   [The same, when nobody asked], [12 of 12], [95%], [yes],
@@ -83,7 +83,7 @@ For the web search we wrote 200 scenarios, 110 where a search is right and 90 wh
   [Claims supported by the page they cite], [51 of 63 (81%)], [95%], [no],
   [Invented sources; private data in a search], [0; 0], [0; 0], [yes],
   [Median time to the answer], [18.8 s], [10 s], [no],
-)
+))
 #v(4pt)
 
 Two limits weigh on these figures: a model of the same family as the writer graded the claims, and its grades have not been compared with those of people. The main cause of the slow answers is the quota of our Azure deployment, which is shared with the live site.
@@ -96,11 +96,9 @@ Accessibility was checked with axe on five screens of the web app on 20 November
 
 == Real sessions: the team, and the joint session of 13 January
 
-Before the final delivery the four of us used Cadence as a group, in a Discord server linked to a web space, with the real Azure models. We worked on a short project task in our own words: we agreed on pieces of work, discussed who would do what.
+The four of us used Cadence as a group, in a Discord server linked to a web space, with the real Azure models. We worked on a short project task in our own words: we agreed on pieces of work and discussed who would do what. Cadence stepped in on its own when the group agreed on a piece of work and moved on without an owner, and members confirmed or rejected its cards from Discord; the plan in the web space updated after each click. Members also asked Cadence directly what was still open. @fig-live-checkin and @fig-live-decision in chapter 4 show cards from our own Discord server and Slack workspace on 22 November and 10 December.
 
-The session went as designed. Cadence stepped in on its own when the group agreed on a piece of work and moved on without an owner, and members confirmed or rejected its cards from Discord; the plan in the web space updated after each click. Members also asked Cadence directly what was still open. @fig-live-checkin and @fig-live-decision in chapter 4 show cards from our own Discord server and Slack workspace on 22 November and 10 December.
-
-These sessions were also where Cadence failed in front of us, and each failure became a fix:
+These sessions also showed where Cadence failed:
 
 #ttable(columns: (0.75fr, 3fr),
   th[When], th[What we saw],
@@ -154,7 +152,7 @@ The problems in the table led to changes on the same day. We put them online and
 
 Files on Discord and Slack are covered by automated tests and have not been tried live yet.
 
-These are sessions of the people who built Cadence: we know what it reads and what it will do, so they test whether the system works, not whether a group that meets it for the first time finds it useful.
+These are sessions of the people who built Cadence: they test whether the system works, not whether a group that meets it for the first time finds it useful.
 
 *Joint session, 13 January 2027.* Our tutors organised an afternoon at the i3lab where the task-support projects of the course try each other's systems in one shared scenario. For Cadence it tests the strategies themselves: whether it steps in at the right moment, and whether its intervention has the intended effect (for example, a task gets an owner after the card). [Results to be added after the session.]
 
@@ -168,7 +166,7 @@ The next study repeats these sessions with more groups and over more weeks.
 
 #ttable(columns: (0.9fr, 3fr),
   th[Part], th[Plan],
-  [Participants], [Four to six groups of three to five students of the same course, each working on its real course project from the brief to the hand-in (three to eight weeks). Each group gives informed consent and can remove Cadence at any time. We expect to recruit through friends and course mates and to run the first sessions in person, since students rarely join a study run by people they do not know; we will report this, because groups that know us may be kinder to Cadence.],
+  [Participants], [Four to six groups of three to five students of the same course, each working on its real course project from the brief to the hand-in (three to eight weeks). Each group gives informed consent and can remove Cadence at any time. Groups are recruited among course mates, and the report says so: a group that knows us may be kinder to Cadence.],
   [Set-up], [Each group links its Discord server or Slack workspace to a Cadence space. Data is kept in a persistent database outside the container and exported every day.],
   [Situations], [No script: the group works as usual. We look at three situations as they happen: an agreed task with no owner or date (CS5), work waiting on other work (CS7), a choice that keeps coming back (CS3).],
   [What is logged], [Every card with its kind, the chat lines used as evidence, its status (confirmed, rejected, _Not now_, expired), who answered and after how long; every _Helpful_ click; every direct request to Cadence.],
@@ -183,4 +181,4 @@ The next study repeats these sessions with more groups and over more weeks.
 - *Groups over a whole project.* The protocol above measures how much Cadence lowers coordination effort over weeks. The store already keeps every card with its kind, status and who answered it, and when.
 - *Owner and date, decisions and small jobs.* A labelled corpus of 30 conversations for CS5, CS3 and CS2 is ready to run against the real writer (Annex D.3).
 - *The judge end to end.* The CS7 corpus measured the writer only. Outside the team's sessions, the judge was exercised in live end-to-end runs on one conversation about the RASD deadline: the dependency card with its confirm step came out right in 8 of 8 runs over three successive prompt versions after the fixes, 1 of 2 before; in five of those runs the confirmation was typed under the card rather than clicked. A judge corpus with its own dev and holdout parts is the next step.
-- *Voice and load.* A call with several people is the next live test of voice, and the next study also counts how many spoken agreements become cards; a load test, with several spaces writing at once, comes with a larger quota and the persistent deployment.
+- *Voice and load.* A Discord call with several people, and a load test with several spaces writing at once.

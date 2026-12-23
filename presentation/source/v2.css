@@ -238,3 +238,21 @@ h1{line-height:1.06}
 .f3 .ot b{font-size:19px}
 .f3 .sil{left:620px;top:430px;width:400px}
 .f3{margin-top:60px}
+
+/* web search, files, operations */
+.web2{display:grid;grid-template-columns:540px 730px 350px;gap:30px;margin-top:40px;align-items:start}
+.web2 .step p{font-size:20px}
+.meas{position:absolute;left:120px;right:120px;bottom:122px;display:grid;grid-template-columns:repeat(5,1fr);gap:18px}
+.meas div{border-top:2px solid var(--vdeep);padding-top:12px}
+.meas b{display:block;font-family:var(--serif);font-size:40px;font-weight:500;color:var(--vdeep);line-height:1.1}
+.meas span{display:block;font-size:18px;line-height:1.35;color:var(--ink2);margin-top:4px}
+.meas .miss{border-top-style:dashed} .meas .miss b{color:var(--ink2)}
+.files3{display:grid;grid-template-columns:repeat(3,1fr);gap:44px;margin-top:64px;align-items:start}
+.files3 .shot{width:100%} .files3 .lbl{margin-bottom:16px}
+.files3 p{font-size:20px;line-height:1.4;color:var(--ink2);margin-top:14px}
+.arch2{margin-top:60px}
+.arch2 .mir2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ops{position:absolute;left:120px;right:120px;bottom:84px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.ops div{border-top:1px solid var(--dash);padding-top:12px}
+.ops b{display:block;font-size:19px;font-weight:600;color:var(--night)}
+.ops span{display:block;font-size:17px;line-height:1.35;color:var(--ink2);margin-top:3px}

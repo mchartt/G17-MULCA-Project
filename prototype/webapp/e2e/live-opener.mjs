@@ -52,7 +52,7 @@ try {
     await ada.getByRole("button", { name: "New task" }).click();
     await ada.locator("dialog[open]").getByLabel("Name").fill("Build the API");
     await ada.locator("dialog[open]").getByRole("button", { name: "Add task" }).click();
-    await ada.getByText("Task added: “Build the API”.").waitFor();
+    await ada.getByText("Task added", { exact: true }).waitFor();
     log("task added by hand");
     await ada.getByRole("list", { name: "Pages" }).getByRole("button", { name: "Chat", exact: true }).click();
   }

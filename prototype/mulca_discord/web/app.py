@@ -40,8 +40,10 @@ from pydantic import BaseModel, Field, ValidationError
 
 from ..attachments import MAX_BYTES, MAX_CHARS, MAX_PICTURES, AttachmentText, extract_pictures, extract_text, to_keep
 from ..files import FILE_ID, as_served
+from ..handover import handed_over
 from .account_routes import add_account_routes, bearer
 from .connect_routes import add_connect_routes
+from .handover_routes import add_handover
 from .identity_routes import add_identity_routes
 from .hub import SpaceFull, WebHub
 
@@ -106,11 +108,19 @@ class ClickFrame(BaseModel):
     request_id: str = Field(default="", alias="requestId", max_length=64)
 
 
+class BuiltFiles(StaticFiles):
+    """The files Vite built. Their names change with their content, so a browser can keep them."""
+
+    def file_response(self, *args, **kwargs) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
 def create_web_app(
     hub: WebHub,
     *,
     static_dir: str | Path | None = None,
-    film_dir: str | Path | None = None,
     allowed_origins: list[str] | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Cadence web adapter", docs_url=None, redoc_url=None)
@@ -126,6 +136,7 @@ def create_web_app(
 
     add_account_routes(app, hub)
     add_connect_routes(app)  # "Add Cadence to Discord" / "Add to Slack" (connect_routes.py)
+    add_handover(app, hub)  # a new version asks for the data before it starts (handover_routes.py)
     add_identity_routes(app, hub)  # "Connect Discord" / "Connect Slack" on the profile (identity_routes.py)
 
     # CS6: groups with a deadline close get their progress assessment even when
@@ -297,6 +308,9 @@ def create_web_app(
     @app.websocket("/ws")
     async def socket(ws: WebSocket) -> None:
         await ws.accept()
+        if handed_over():  # the browser shows "Reconnecting…" and tries again until the new version answers
+            await ws.close(code=1012)
+            return
         try:
             first = await asyncio.wait_for(ws.receive_json(), AUTH_TIMEOUT_SECONDS)
         except (asyncio.TimeoutError, WebSocketDisconnect, ValueError):
@@ -321,19 +335,18 @@ def create_web_app(
         finally:
             hub.disconnect(ws, member)
 
-    if film_dir and Path(film_dir).is_dir():
-        app.mount("/film", StaticFiles(directory=str(film_dir)), name="film")
     if static_dir and Path(static_dir).is_dir():
         root = Path(static_dir)
-        app.mount("/assets", StaticFiles(directory=str(root / "assets")), name="assets")
+        app.mount("/assets", BuiltFiles(directory=str(root / "assets")), name="assets")
 
         @app.get("/{path:path}")
         async def spa(path: str) -> FileResponse:
             # Real files (favicon, og image) as they are; every route of the app -> index.html.
             candidate = (root / path).resolve()
             if path and candidate.is_file() and root.resolve() in candidate.parents:
-                return FileResponse(candidate)
-            return FileResponse(root / "index.html")
+                return FileResponse(candidate, headers={"Cache-Control": "public, max-age=86400"})
+            # Asked again at every visit: it names the files of the current build.
+            return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
 

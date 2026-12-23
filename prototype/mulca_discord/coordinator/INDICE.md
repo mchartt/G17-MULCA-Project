@@ -71,7 +71,18 @@ model can take some seconds, then the final answer, also private.
 | `on_event(session, data)` | From MUCA-Server: a `coordinator_proposal` posts or edits the card; a notice or state with a request id wakes the waiting command; a state nobody waits for (meant for the web app) is ignored. |
 | `_show_card(session, proposal)` | Edits the card if this run posted it, otherwise posts it while pending. A Discord error is logged, not raised. |
 | `scope_for(bot, link)` | The group's `Scope`, built exactly as `runtime.py` builds it. |
-| `answer_text(answer)` | The sentence shown to the member; without an answer in 60 s: "still working, the card appears if it succeeds, no need to try again" (the server also refuses a second kickoff while one runs). |
+| `answer_text(answer)` (`texts.py`, shared with Slack) | The sentence shown to the member; without an answer in 60 s: "still working, the card appears if it succeeds, no need to try again" (the server also refuses a second kickoff while one runs). |
+
+## `../answers.py`: waiting for an answer, shared with the web and Slack
+
+`WaitingRequests` (a request and the event that answers it, up to 60 s),
+`LateAnswers` (posted when they come, given up after 180 s more, at most 50 kept),
+`BackgroundAnswers` and `ask_args`. The bridge, `slack/hub.py` and `web/hub.py`
+all use them, with `addressing.for_cadence` as the one routing rule. What a
+member sees stays in each adapter, because the channels differ: a server that
+is down is a notice on the web and Slack, and on Discord only for a chat
+message; past 50 late answers the web says the oldest failed, Discord and Slack
+drop it in silence. Tests: `tests/test_answers.py`.
 
 ## `cards.py`
 

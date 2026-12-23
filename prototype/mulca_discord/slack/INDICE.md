@@ -16,7 +16,7 @@ Slack (Socket Mode) ── __main__.py ──> hub.py SlackHub ──> SessionRe
 | File | Lines | Responsibility |
 |---|---|---|
 | `__main__.py` | 94 | Entry point: Socket Mode, acknowledges each request, hands it to the hub. |
-| `hub.py` | 273 | Between Slack and MUCA-Server: messages, commands, clicks, cards, mirror. |
+| `hub.py` | 273 | Between Slack and MUCA-Server: messages, commands, clicks, cards, mirror. Waiting for answers: `../answers.py`, shared with the other channels. |
 | `api.py` | 77 | `SlackApi`, the few Slack calls the hub needs (Adapter), and the real one over `slack_sdk`. |
 | `cards.py` | 91 | A proposal as Block Kit blocks and buttons; content from `coordinator/card_content.py`. |
 | `commands.py` | 131 | The text after `/coordinator` -> a command (one small parser each), and the plan as text. |

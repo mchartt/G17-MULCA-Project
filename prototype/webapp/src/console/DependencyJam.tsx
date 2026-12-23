@@ -7,10 +7,10 @@
 // keyboard and for screen readers.
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { faBorderAll, faCheck, faCircleCheck, faDownLeftAndUpRightToCenter, faExpand, faLink, faMinus, faPlus, faUpRightAndDownLeftFromCenter } from "../lib/icons";
+import { faBorderAll, faCheck, faCircleCheck, faDownLeftAndUpRightToCenter, faCrosshairs, faLink, faMinus, faPlus, faUpRightAndDownLeftFromCenter } from "../lib/icons";
 import type { MemberId, Proposal } from "../lib/types";
 import { Capped } from "./Capped";
-import { fitView, keepInSight, MAX_ZOOM, MIN_ZOOM, READABLE_ZOOM, wheelFactor, zoomAt, type Box, type Point, type Size, type View } from "./boardView";
+import { fitView, insideBoard, keepInSight, outOfSight, MAX_ZOOM, MIN_ZOOM, READABLE_ZOOM, wheelFactor, zoomAt, type Box, type Point, type Size, type View } from "./boardView";
 import { layoutDependencies } from "./graph";
 import { finishedLongAgo, waitingOn, type Task } from "./plan";
 import { useNow } from "./useNow";
@@ -348,7 +348,8 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
     }
     else if (d.id) {
       touched.current = true;
-      setMoved((m) => ({ ...m, [d.id!]: { x: Math.max(0, d.origin.x + dx / view.zoom), y: Math.max(0, d.origin.y + dy / view.zoom) } }));
+      const to = insideBoard({ x: d.origin.x + dx / view.zoom, y: d.origin.y + dy / view.zoom }, { width: NOTE_W, height: NOTE_H }, view, boardSize());
+      setMoved((m) => ({ ...m, [d.id!]: to }));
     }
   };
   const up = (e?: ReactPointerEvent) => {
@@ -419,6 +420,7 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
     const ye = down ? y2 - R : y2 + R;
     return { d: `M ${x1} ${y1} C ${x1} ${y1 + bend}, ${x2} ${ye - bend}, ${x2} ${ye}`, end: { x: x2, y: y2 } };
   };
+  const adrift = outOfSight(view, notes, boardSize());
   const percent = `${Math.round(view.zoom * 100)}%`;
   const curve = (a: Point, b: Point) => route(a, b).d;
   const size = tasks.reduce((s, t) => {
@@ -528,7 +530,7 @@ function Board({ tasks, ideas, nameOf, onLink, onConnect, onDisconnect }: { task
           <button type="button" aria-label="Zoom in" title="Zoom in (Ctrl + wheel)" disabled={view.zoom >= MAX_ZOOM} onClick={() => zoomBy(1.25)}><FontAwesomeIcon icon={faPlus} /></button>
         </span>
         <span className="jam__group">
-          <button type="button" aria-label="Fit" title="See every note" onClick={() => fit(undefined, true)}><FontAwesomeIcon icon={faExpand} /><span className="jam__word">Fit</span></button>
+          <button type="button" className={adrift ? "jam__center jam__center--adrift" : "jam__center"} aria-label="Center" title="Bring every note back to the middle" onClick={() => fit(undefined, true)}><FontAwesomeIcon icon={faCrosshairs} /><span className="jam__word">Center</span></button>
           <button type="button" aria-label="Tidy up" title="Put the notes back in order" onClick={tidy}><FontAwesomeIcon icon={faBorderAll} /><span className="jam__word">Tidy up</span></button>
         </span>
         <span className="jam__group">

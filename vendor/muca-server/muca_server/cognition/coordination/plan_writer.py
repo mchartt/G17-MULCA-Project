@@ -49,6 +49,7 @@ from .web_research import (
 )
 from .attached_files import FILES_SYSTEM, MAX_MORE_ACTIONS, NO_WORDS, AttachedFile, files_block, files_schema, with_pictures
 from .wording import italian
+from .photo_request import LOOK_SCHEMA, LOOK_SYSTEM, LOOK_TIMEOUT_SECONDS
 from .writer import ATTEMPTS, CALL_TIMEOUT_SECONDS, FILES_TIMEOUT_SECONDS, ProposalWriter, check_rationale
 
 logger = logging.getLogger(__name__)
@@ -207,6 +208,8 @@ from the log: which decision, what was chosen, why. decision_ids: the ids your
 answer rests on. If no decision in the log answers the question, answer that
 there is no recorded decision about it and return an empty list."""
 
+MAX_ANSWER_CHARS = 1800  # a table takes more room than a sentence; the channels split what is longer than theirs
+
 ASK_SYSTEM = COMMON + """
 
 You are Cadence, the group's coordinator, in their group chat. A member talks
@@ -226,8 +229,20 @@ How to answer:
   A simple question gets 1 to 3 short sentences. When the answer is several
   items (tasks, steps, options), one short line before, then one item per
   line starting with "- " (at most 6). You may put **bold** on the one fact
-  they asked for (a name, a date), at most twice. No headings, no tables, no
-  links, no HTML, no emoji, no "As an AI".
+  they asked for (a name, a date), at most twice. No links, no HTML, no
+  emoji, no "As an AI".
+- Give the answer the shape of its content, and no shape when plain sentences
+  say it better (most answers):
+  steps to do in order: "1. ", "2. ", one per line;
+  two or more things compared on two or more points: a Markdown table, header
+  row and "|---|" row included, at most 4 columns and 8 rows, a few words per
+  cell, one line before it and at most one after it with your suggestion;
+  a formula: LaTeX between single $ in a sentence, or between $$ alone on its
+  line when it is the point of the answer; then say in words what each symbol
+  is. Prices, percentages and plain numbers are never formulas;
+  a command, a file name or code: between `backticks`, several lines between
+  ``` lines;
+  a "### " heading only when one answer has two or more separate parts.
 - Casual talk is welcome: a personal or off-topic question ("giochi a
   calcio?", "come va?") gets a short, friendly reply that keeps the talk
   going, like a teammate would. Do not steer them back to the project, do
@@ -644,13 +659,13 @@ class PlanWriter:
             if any(n not in names for n in used):
                 raise ValueError("unknown document")
             found = AskAnswer(
-                str(data["answer"]).strip()[:1500],
+                mend_latex(str(data["answer"])).strip()[:MAX_ANSWER_CHARS],
                 pick(data["task_ids"], tasks, "task"),
                 pick(data["milestone_ids"], milestones, "milestone"),
                 pick(data["decision_ids"], decisions, "decision"),
                 used,
             )
-            if maybe and COURTESY_ONLY.match(found.answer):
+            if maybe and (COURTESY_ONLY.match(found.answer) or _small_talk(question, data, found.answer, _may_ask_back(question, chat, state))):
                 return AskAnswer("", [], [], [])
             if (state.tasks or state.charter) and NO_ACCESS.search(found.answer):
                 # 20/11 screenshot: "I have no access beyond the chat" while the plan was right there.
@@ -669,12 +684,15 @@ class PlanWriter:
                 raise ValueError("a change without a word to the member")
             if files:
                 about = data["file"]
-                relevant = about["relevant"] is True
-                actions = file_actions([data.get("action") or {}, *data["more_actions"][:MAX_MORE_ACTIONS]]) if relevant else []
+                # A joke is not one of the project's documents, whatever is written in it.
+                relevant = about["relevant"] is True and about["shared_as"] != "aside"
+                # Live, 22/12: a whiteboard sent with "look at this lol" became a card with four tasks.
+                work = relevant and about["shared_as"] == "work"
+                actions = file_actions([data.get("action") or {}, *data["more_actions"][:MAX_MORE_ACTIONS]]) if work else []
                 return AskAnswer(
                     found.answer, found.tasks, found.milestones, found.decisions, found.documents,
                     actions[0] if actions else None, progress_pair, tuple(actions[1:]), relevant,
-                    relevant and about["assignment"] is True,
+                    work and about["assignment"] is True,
                     {str(p["name"]): str(p["text"]) for p in data["pictures"]},
                 )
             return AskAnswer(
@@ -834,6 +852,15 @@ class PlanWriter:
 
         return await self._run("topics", TOPICS_SYSTEM, user, TOPICS_SCHEMA, check)
 
+    async def asks_to_look(self, request: str) -> bool:
+        """Whether a member asks Cadence to look at a photo (photo_request.py). One try: a failure is a no."""
+        try:
+            data = await self._writer.call_json(LOOK_SYSTEM, request, LOOK_SCHEMA, timeout=LOOK_TIMEOUT_SECONDS)
+            return data["look"] is True
+        except Exception:
+            logger.warning("photo request not judged", exc_info=True)
+            return False
+
     async def _run(self, name, system, user, schema, check, timeout=CALL_TIMEOUT_SECONDS):
         for attempt in range(1, ATTEMPTS + 1):
             try:
@@ -858,15 +885,18 @@ question you asked (listed in <project>) is talking to you too. Stay silent
 when the members talk ABOUT you or the app: an opinion, praise, a complaint or
 a sigh is not a request ("Cadence answered badly yesterday", "I changed the
 coordinator's code", "Cadence is slower now", "Cadence è troppo forte",
-"secondo me Cadence è inutile", "mannaggia mi sa che Cadence non basta"); when the message asks the OTHER members ("secondo
+"secondo me Cadence è inutile", "mannaggia mi sa che Cadence non basta", "this
+thing is handy"); when the message asks the OTHER members ("secondo
 voi...", "ragazzi...", "what do you all think", "should we improve Cadence?":
 an opinion of the group, not a question for you, even if you could help),
 when they talk among themselves; when a member only shares an idea, a need or
 a plan with the group and asks nothing ("ci servono dati veri dagli studenti,
 un questionario breve sarebbe perfetto", "io partirei dalle fonti", "we need
 real data": the teammates answer that, not you, even when you could add
-something); or when it needs no answer (ok, thanks, a
-joke; "grazie", "perfetto grazie", "ok": a thanks is never answered, not even
+something); when one member talks to another by name, greets or leaves everybody
+("ragazzi io stacco, a domani", "see you tomorrow all"); or when it needs no answer (ok, thanks, a
+joke, small talk, what somebody is doing now: "ahah che ridere la lezione",
+"vado a prendere un caffè"; never ask back about it; "grazie", "perfetto grazie", "ok": a thanks is never answered, not even
 "di nulla"). Silence = an empty string, empty lists and action kind "none".</note>"""
 # A whole message that is only an acknowledgement, and a whole answer that is
 # only a courtesy: neither needs Cadence to speak after a "maybe".
@@ -879,6 +909,51 @@ COURTESY_ONLY = re.compile(
     re.IGNORECASE,
 )
 CHAT_LINES = 30
+SMALL_TALK_WORDS = 30
+# Calls it, or is a question written without its mark ("ok good, whats the goal").
+_ASKS_SOMETHING = re.compile(
+    r"\b(?:cadence|coordinat\w+|what'?s?|who'?s?|when'?s?|where'?s?|which|how|why|tell|show|explain|give|can|could|"
+    r"cosa|cos'|chi|quando|dove|quale|quali|quant[oaie]|come|perch[eé]|dimmi|dicci|mostra\w*|spiega\w*|puoi|riesci|sai)(?!\w)",
+    re.IGNORECASE,
+)
+
+
+# "spostala a venerdì", "assegnalo a Bruno", "move it to Friday": a request, so "which one?" is a fair answer.
+_REQUEST = re.compile(
+    r"^\W*(?:(?:ok|s[iì]|no|allora|poi|e|then|and|yes|please)\W+)*"
+    r"(?:\w{3,}(?:[aei]l[aoei]|[aei]mi|[aei]ci)|aggiungi|sposta|assegna|segna|togli|cambia|crea|metti|"
+    r"add|move|assign|mark|remove|change|create|put|set)\b",
+    re.IGNORECASE,
+)
+
+
+def _may_ask_back(message: str, chat: list[str], state: ProjectState) -> bool:
+    """
+    After a "maybe", may Cadence answer with a question? Only when the member
+    asked for something, spoke of the plan, or was answering Cadence's own
+    question. Live on 22/12 "ahah che ridere la lezione di ieri" got "Cos'è
+    successo di così divertente?": nobody was talking to it.
+    """
+    earlier = [line for line in chat if message.strip() not in line]
+    if earlier and re.match(r"(?:\[[^\]]+\] )?Cadence: .*\?\s*$", earlier[-1], re.DOTALL):
+        return True
+    planned = _words(" ".join([t.title for t in state.tasks] + [m.title for m in state.milestones]))
+    return bool(_REQUEST.search(message) or _words(message) & planned)
+
+
+def _small_talk(message: str, data: dict, answer: str, may_ask_back: bool = False) -> bool:
+    """
+    After a "maybe", a short line that says nothing about the project and
+    answers no question ("A domani, Matteo!"): one message too many. The model
+    writes one now and then (22/12, 2 real runs in 3), so it is decided here.
+    """
+    rests_on = any(data.get(key) for key in ("task_ids", "milestone_ids", "decision_ids", "documents"))
+    acts = (data.get("action") or {}).get("kind", "none") != "none" or (data.get("progress") or {}).get("status", "none") != "none"
+    asked = "?" in message or _ASKS_SOMETHING.search(message)
+    asks_back = "?" in answer and may_ask_back
+    return not (rests_on or acts or asked or asks_back) and len(answer.split()) <= SMALL_TALK_WORDS
+
+
 # A research answer already in the chat, with its [1] marks: Cadence may refer to it.
 SEARCHED_BEFORE = re.compile(r"^(?:\[\w+\] )?Cadence: .*\[\d\]")
 # An answer that says Cadence cannot see the project, while it was given it.
@@ -891,6 +966,15 @@ NO_ACCESS = re.compile(
 RECAP_LINES = 120
 DOCUMENT_BUDGET = 12_000
 CHUNK = 900
+
+
+# "\\frac" written in JSON with one backslash is read as a form feed and "rac".
+_LOST_BACKSLASHES = {"\f": "\\f", "\b": "\\b", "\t": "\\t", "\r": "\\r"}
+
+
+def mend_latex(text: str) -> str:
+    """Give back the backslashes a formula lost on its way through JSON."""
+    return re.sub(r"[\f\x08](?=[a-z])|\t(?=(?:heta|imes|ext|au|o)\b)|\r(?=(?:ho|ight)\b)", lambda m: _LOST_BACKSLASHES[m[0]], text)
 
 
 def _opening(text: str, members: dict[int, str]) -> str:

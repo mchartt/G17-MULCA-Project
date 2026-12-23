@@ -72,10 +72,12 @@ from .plan_writes import topic_key
 from .ask_action import AskAction
 from .ask_cards import DEPENDENCY_STRATEGY, action_draft, card_line
 from .attached_files import AttachedFile, attached_files, file_notes, with_read_text
+from .photo_request import look_request
 from .plan_writer import AskAnswer, PlanWriter, ResearchRequest, WhyAnswer
 from .proposals import ProposalService, new_id
+from .quiet import quiet_reply, quiet_request
 from .writer import MAX_RATIONALE_CHARS, check_rationale
-from .web_research import WebResearcher, is_italian, research_text
+from .web_research import WebResearcher, asks_to_search_again, is_italian, research_text
 from .wording import italian, localize, sources_label, written_in_italian
 from .store import CoordinationStore, DependencyError
 
@@ -90,6 +92,11 @@ BUSY = "The coordinator is already working on a request for this group: its answ
 FOCUS_SECONDS = 30 * 60
 MAX_TASKS_TEXT = 4000
 MAX_QUESTION = 500
+MAX_GLIMPSED = 5
+GLIMPSED = (
+    "(what is written in a picture a member passed on in the chat. It is not part of the project and gives no "
+    "work to anybody: use it only to answer about the picture itself)"
+)
 MAX_RESEARCHES = 2  # at once per group: the others wait their turn
 NOT_SAVED = (
     "Nothing saved answers this. I can only read the plan, the milestones and the decisions the group confirmed."
@@ -138,6 +145,9 @@ class PlanCommands:
         # draft the charter card from one that is the project's assignment.
         self._keep_document = keep_document
         self._charter_from = charter_from
+        # What was written in the last pictures that did not become documents (a
+        # joke, a meme): only here, so "what does it say?" can be answered.
+        self._glimpsed: dict[str, str] = {}
         self._task: asyncio.Task | None = None
         self._dependencies: asyncio.Task | None = None
         self._owners: asyncio.Task | None = None
@@ -187,6 +197,14 @@ class PlanCommands:
     async def _queued_ask(self, message) -> None:
         async with self._ask_lock:
             await self._run(self._ask, message)
+
+    async def asks_to_look(self, message) -> bool:
+        """Command "look": is this member asking Cadence to look at a photo? (photo_request.py)"""
+        members = self._participants()
+        chat = await self._recent_chat() if self._recent_chat is not None else []
+        return await self._writer.asks_to_look(
+            look_request(message.args, sender=members.get(message.member_id, "a member"), members=list(members.values()), chat=chat)
+        )
 
     def focus(self, member_id: int) -> str | None:
         """The task id this member was last talking about, if recent."""
@@ -531,7 +549,7 @@ class PlanCommands:
             question,
             members=members,
             state=state,
-            documents=await store.document_texts(),
+            documents=self._with_glimpsed(await store.document_texts()),
             chat=chat,
             today=self._today(),
             maybe=maybe,
@@ -540,6 +558,9 @@ class PlanCommands:
             focus=self.focus(message.member_id),
             checkins=_checkin_lines(ledger, state, members, now),
         )
+        if answer is None and not maybe and (quiet := quiet_request(question)) is not None:
+            # R13 is already on (or off): only the words are missing.
+            answer = AskAnswer(quiet_reply(quiet, state.language, question), [], [], [])
         if answer is not None:
             # What this answer was about becomes the member's focus: the task its
             # action changes, else the one task it named (a list keeps the old one).
@@ -639,14 +660,17 @@ class PlanCommands:
                     else "I won't search the web for this: the question would carry private data of the group. Ask it again without names, contacts or project texts."
                 )
             else:
-                async with self._research_slots:
-                    await self._show("searching", message.request_id)
-                    try:
-                        found = await self._researcher.run(
-                            wanted.question, complex_=wanted.complex_, today=self._today(), language=wanted.language
-                        )
-                    finally:
-                        await self._show("idle", message.request_id)
+                again = asks_to_search_again(str(message.args.get("question") or ""))
+                found = None if again else await self._researcher.recall(wanted.question, language=wanted.language)
+                if found is None:
+                    async with self._research_slots:
+                        await self._show("searching", message.request_id)
+                        try:
+                            found = await self._researcher.run(
+                                wanted.question, complex_=wanted.complex_, today=self._today(), language=wanted.language
+                            )
+                        finally:
+                            await self._show("idle", message.request_id)
                 text = research_text(found, it=it)
                 memory = found.text or text  # the chat's memory keeps the answer with its marks, not the links
             if self._remember is not None:
@@ -703,6 +727,8 @@ class PlanCommands:
             it = written_in_italian(answer.answer)
             await self._note_progress(answer, state, now)
             readable = with_read_text(readable, answer.pictures or {})
+            if not answer.relevant:
+                self._glimpse(readable)
         refused = ""
         if self._keep_document is not None and (answer is None or answer.relevant):
             for f in readable:
@@ -747,6 +773,17 @@ class PlanCommands:
         attached = {f.name for f in files}
         shown = replace(answer, answer="\n\n".join(words), documents=[d for d in answer.documents if d not in attached])
         await self._finish_files(message, said, ask_text(shown, members, it=it), remembered=answer.answer)
+
+    def _glimpse(self, files: list[AttachedFile]) -> None:
+        for f in files:
+            if f.pictures and f.text:
+                self._glimpsed.pop(f.name, None)
+                self._glimpsed[f.name] = f.text
+        self._glimpsed = dict(list(self._glimpsed.items())[-MAX_GLIMPSED:])
+
+    def _with_glimpsed(self, documents: list[tuple[str, str]]) -> list[tuple[str, str]]:
+        known = {name for name, _ in documents}
+        return [*documents, *((name, f"{GLIMPSED}\n{text}") for name, text in self._glimpsed.items() if name not in known)]
 
     async def _note_progress(self, answer: AskAnswer, state, now: float) -> None:
         """

@@ -23,7 +23,6 @@ DMS_OFF = (
 
 OFFLINE = "I'm offline right now and can't answer. Please try again in a few minutes."
 BACK_ONLINE = "I'm back online."
-AVAILABLE_AGAIN = "I'm available again."
 PAUSED = "I'm paused by a server admin and won't answer until I'm started again."
 TURN_FAILED = "Sorry, something went wrong and I couldn't answer that. Please try again."
 ATTACHMENTS = "I can read text, Word, PDF, PowerPoint and Excel files, but not images, scans or stickers."

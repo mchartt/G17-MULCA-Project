@@ -4,6 +4,7 @@ import { faBellSlash, faCheck, faCircleQuestion, faCompass, faHandshake, faThumb
 import { cardLang } from "../lib/lang";
 import type { Answer, Click, Proposal, MemberId } from "../lib/types";
 import { inline } from "../lib/agentText";
+import { InlineText } from "./Formula";
 
 // Every word on a card, in the two languages Cadence writes in. The card's
 // own language comes from cardLang (the group's choice, else what Cadence
@@ -525,5 +526,5 @@ export function formatDate(iso: string, locale = "en-GB"): string {
  * never HTML.
  */
 function rich(text: string): ReactNode {
-  return inline(text).map((p, n) => (p.bold ? <strong key={n}>{p.text}</strong> : <span key={n}>{p.text}</span>));
+  return <InlineText parts={inline(text)} />;
 }

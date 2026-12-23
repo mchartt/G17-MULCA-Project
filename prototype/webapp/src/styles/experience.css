@@ -23,12 +23,9 @@
 .btn--ghost { background: var(--glass); color: var(--ink); border-color: var(--line); }
 .btn--ghost:hover { background: var(--surface); }
 .landing a.btn { text-decoration: none; }
-.eyebrow { font-size: var(--t-xs); font-weight: 600; letter-spacing: .02em; color: var(--ag-fg); }
 .bullets { list-style: none; padding: 0; margin-top: 1rem; display: grid; gap: .5rem; }
 .bullets li { position: relative; padding-left: 1.5rem; color: var(--ink); }
 .bullets li::before { content: ""; position: absolute; left: 0; top: .55em; width: .55rem; height: .55rem; border-radius: 3px; background: var(--ag-ln); }
-[data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 800ms var(--ease) var(--d, 0ms), transform 900ms var(--ease) var(--d, 0ms); }
-[data-reveal].is-in { opacity: 1; transform: none; }
 
 /* ---------- Landing ---------- */
 .landing { overflow-x: clip; background: var(--surface); }
@@ -41,8 +38,7 @@
 /* The step being read is dark; the others stay readable (--ink3, 5:1), only quieter. */
 .flow__step { min-height: 72vh; display: flex; flex-direction: column; justify-content: center; color: var(--ink3); transform: scale(.98); transform-origin: left center; transition: color 500ms var(--ease), transform 600ms var(--ease); }
 .flow__step.is-active { color: var(--ink); transform: none; }
-.flow__step:not(.is-active) .flow__kicker, .flow__step:not(.is-active) > p, .flow__step:not(.is-active) .bullets li { color: var(--ink3); }
-.flow__kicker { font-size: var(--t-xs); color: var(--act); font-weight: 600; letter-spacing: .01em; }
+.flow__step:not(.is-active) > p, .flow__step:not(.is-active) .bullets li { color: var(--ink3); }
 .flow__step h3 { margin-top: .6rem; font-size: clamp(1.6rem, 2.6vw, 2.2rem); line-height: 1.1; letter-spacing: -0.025em; }
 .flow__step > p { margin-top: .7rem; max-width: 30rem; font-size: var(--t-md); line-height: 1.45; }
 .flow__stage { position: sticky; top: calc(52px + 8vh); height: min(78vh, 36rem); display: grid; place-items: center; }
@@ -98,7 +94,6 @@
 .form input:focus, .form textarea:focus { background: var(--surface); }
 .form input::placeholder, .form textarea::placeholder { color: var(--ink3); opacity: 1; }
 .login-page .notice { background: var(--glass); }
-.form__label { font-weight: 500; font-size: var(--t-xs); color: var(--ink2); margin-top: .5rem; }
 
 /* ---------- Guided setup (account/Welcome.tsx) ---------- */
 .entry--welcome { max-width: 44rem; padding-top: calc(52px + clamp(2rem, 6vw, 4rem)); }
@@ -139,7 +134,6 @@
 .room .invite code { letter-spacing: .06em; min-width: 0; overflow-wrap: anywhere; }
 .room__connect { justify-self: start; }
 .side__foot { gap: .2rem; }
-.side__foot .side__settings { margin-top: 0; }
 
 /* Quick access (right): a labelled column, each button with one line saying what it does.
    Violet icons are Cadence doing the work; blue ones are the member's own shortcuts. */
@@ -162,7 +156,6 @@
 .quick__label { font-weight: 600; font-size: var(--t-sm); }
 .quick__about { font-size: var(--t-xs); line-height: 1.1rem; color: var(--ink2); }
 .quick__badge { min-width: 1.25rem; height: 1.25rem; padding: 0 .35rem; border-radius: var(--r-card); background: var(--er); color: #fff; font-size: .68rem; display: inline-grid; place-items: center; }
-.quick__badge--inline { margin-left: .3rem; }
 .quick__scrim { display: none; }
 
 /* The chat sits on a light grey with a few sketched friends: robots, stars, squares. Decoration only. */
@@ -246,17 +239,6 @@
 .tour__dots i.is-on { width: 1rem; border-radius: var(--r-card); background: var(--ag-solid); }
 .tour-target { position: relative; z-index: 65; box-shadow: 0 0 0 3px var(--ag-ln), 0 0 0 9px rgba(150, 128, 244, .18) !important; border-radius: var(--r-card); transition: box-shadow 300ms var(--ease); }
 
-/* Tasks and decisions pages. */
-.task-row { grid-template-columns: auto minmax(0, 1fr) 8rem 8rem !important; padding: .6rem 0; }
-.task-row__waits { display: block; }
-.task-row__owner, .task-row__due { font-size: var(--t-xs); }
-.task-row__due--late { color: var(--er); font-weight: 600; }
-.registry__plan { padding: 1.1rem 1.2rem; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line-s); box-shadow: var(--shadow-soft); display: grid; gap: .6rem; }
-.registry__goal { font-size: var(--t-base); font-weight: 600; }
-.registry__deliverables { padding-left: 1.1rem; display: grid; gap: .2rem; }
-.registry__decisions { list-style: none; padding: 0; display: grid; gap: .7rem; }
-.registry__decisions li { padding: .9rem 1rem; border-radius: var(--r-card); background: var(--surface); border: 1px solid var(--line-s); border-left: 3px solid var(--act); display: grid; gap: .2rem; }
-
 /* Connect Slack or Discord. */
 .connect { display: grid; gap: 1rem; }
 .connect__steps { padding: 0; list-style: none; counter-reset: c; display: grid; gap: .9rem; }
@@ -274,7 +256,6 @@
   .flow__grid { grid-template-columns: 1fr; }
   .flow__stage { display: none; }
   .flow__step { min-height: 0; padding: 2rem 0; color: var(--ink); transform: none; }
-  .flow__step:not(.is-active) .flow__kicker { color: var(--act); }
   .flow__step:not(.is-active) > p { color: var(--ink2); }
   .flow__step:not(.is-active) .bullets li { color: var(--ink); }
   .guide ol { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -282,11 +263,8 @@
 }
 @media (max-width: 760px) {
   .welcome__choices, .guide ol { grid-template-columns: 1fr; }
-  .task-row { grid-template-columns: auto minmax(0, 1fr) !important; }
-  .task-row__owner, .task-row__due { grid-column: 2; }
 }
 @media (prefers-reduced-motion: reduce) {
-  [data-reveal] { opacity: 1; transform: none; }
   .flow__step { transform: none; }
   .progress { display: none; }
 }
@@ -311,12 +289,7 @@
 
 /* Long words in every list of the pages and the plan panel. */
 .page { grid-template-columns: minmax(0, 1fr); }
-.deps__row, .deps__needs li, .registry__goal, .registry__deliverables li, .registry__decisions li,
-.refl__decisions li, .tasks li, .tasks__title, .tasks__meta, .panel__list li, .askwhy__answer,
-.team__background, .setup__card, .catchup li { overflow-wrap: anywhere; min-width: 0; }
-.askwhy__answer { max-height: 12rem; overflow-y: auto; }
-.task-row__owner, .task-row__due { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.task-row__owner { white-space: normal; overflow-wrap: anywhere; display: flex; flex-wrap: wrap; align-items: center; column-gap: .5rem; }
+.deps__row, .deps__needs li, .tasks li, .panel__list li, .setup__card, .catchup li { overflow-wrap: anywhere; min-width: 0; }
 .setup__code { flex-wrap: wrap; row-gap: .3rem; }
 .setup__card code { overflow-wrap: anywhere; }
 
@@ -381,14 +354,33 @@
   .settings__inline { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Cadence's short answers to an action: a toast over the page, bottom right, never a banner that pushes it down. */
-.console > .console__main { position: relative; }
-.toast { position: absolute; z-index: 40; right: 1.25rem; top: 4.25rem; width: min(26rem, calc(100% - 2.5rem)); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .2rem .6rem; align-items: start; padding: .7rem .6rem .7rem 1rem; color: var(--ink); background: var(--surface); border: 1px solid var(--line-s); border-left: 3px solid var(--act); border-radius: var(--r-card); box-shadow: var(--shadow-card), 0 8px 24px rgba(15, 23, 42, .12); }
-.toast__text { margin: 0; font-size: var(--t-sm); line-height: 1.4; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+/* Cadence's short answers to an action: one line in the bar of the page, between the title and the buttons.
+   Longer text grows down over the page, never pushing it. The icon and the border say what kind it is. */
+.console__news { position: relative; flex: 1 1 0; min-width: 0; align-self: stretch; }
+.toast {
+  --tone: var(--ag-fg); --edge: var(--ag-ln);
+  position: absolute; z-index: 40; top: 50%; left: 50%; translate: -50% -1.375rem;
+  box-sizing: border-box; width: max-content; max-width: min(26rem, 100%); min-height: 2.75rem;
+  display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: .6rem; align-items: start;
+  padding: .375rem .375rem .375rem .75rem; color: var(--ink); background: var(--surface);
+  border: 1px solid var(--edge); border-radius: 1.375rem; box-shadow: var(--shadow-float);
+  transition: opacity 160ms var(--ease-exit), transform 160ms var(--ease-exit);
+  animation: toast-in var(--dur-enter) var(--ease);
+}
+.toast--done { --tone: var(--ok); --edge: var(--ok-ln); }
+.toast--problem { --tone: var(--er); --edge: var(--er-ln); }
+.toast--leaving { opacity: 0; transform: translateY(-.35rem); }
+@keyframes toast-in { from { opacity: 0; transform: translateY(-.6rem) scale(.97); } }
+.toast__icon { display: grid; place-items: center; width: 1.25rem; height: 2rem; color: var(--tone); font-size: 1.05rem; }
+.toast__spin { box-sizing: border-box; width: 1.05rem; height: 1.05rem; border: 2px solid var(--ag-bg); border-top-color: var(--ag-solid); border-radius: 50%; animation: toast-spin 800ms linear infinite; }
+@keyframes toast-spin { to { rotate: 1turn; } }
+.toast__text { margin: 0; padding: .375rem 0; font-size: var(--t-sm); line-height: 1.25rem; overflow-wrap: anywhere; white-space: pre-line; text-wrap: pretty; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+/* The clamp hides the second line, not the bottom padding: the box ends where the first line ends. */
+.toast__text { max-height: 1.625rem; margin-bottom: .375rem; padding-bottom: 0; box-sizing: border-box; }
 .toast--open .toast__text { display: block; -webkit-line-clamp: none; max-height: 33vh; overflow-y: auto; }
 .toast__actions { display: flex; align-items: center; gap: .2rem; }
-.toast__actions .link-btn { font-size: var(--t-xs); white-space: nowrap; }
-.toast__close { width: 1.9rem; height: 1.9rem; }
+.toast__actions .link-btn { min-height: 2rem; font-size: var(--t-xs); white-space: nowrap; }
+.toast__close { width: 2rem; height: 2rem; border-radius: 50%; }
 
 /* Members beyond the first three: one row that opens the whole team in a popup. */
 .members__more { display: flex; align-items: center; gap: .5rem; width: 100%; margin-top: .45rem; padding: .3rem .4rem; border: 0; border-radius: var(--r-sm); background: none; color: var(--act); font: inherit; font-size: var(--t-sm); cursor: pointer; text-align: left; }
@@ -454,7 +446,13 @@
 .catchup__place { border-top: 1px solid var(--line-s); padding: .55rem 0; }
 .catchup__place summary { cursor: pointer; font-weight: 600; font-size: var(--t-sm); }
 .catchup__place .catchup__messages { margin-top: .5rem; max-height: 14rem; overflow-y: auto; }
-@media (max-width: 760px) { .toast { position: fixed; top: auto; bottom: calc(5.5rem + env(safe-area-inset-bottom)); right: 1rem; width: calc(100vw - 2rem); } }
+/* Little room in the bar (Quick access open, a small window): the full text opens under the bar, wide enough to read. */
+@media (min-width: 761px) { .console__news { container-type: inline-size; } }
+@container (max-width: 20rem) {
+  .toast--open { top: calc(100% + 1rem); translate: -50% 0; width: 26rem; max-width: 26rem; }
+}
+/* On a phone the bar has no room: over the message box, as wide as the screen. */
+@media (max-width: 760px) { .toast { position: fixed; top: auto; left: 1rem; right: 1rem; bottom: calc(5.5rem + env(safe-area-inset-bottom)); translate: none; width: fit-content; max-width: none; margin-inline: auto; } }
 .chat__log:focus-visible { outline: var(--focus); outline-offset: -3px; }
 .catchup__overview { margin: 0 0 .5rem; text-wrap: pretty; }
 .catchup__brief h4 { margin: .6rem 0 .25rem; font-size: var(--t-xs); color: var(--ink2); }
@@ -496,3 +494,4 @@
 .linked-now p { margin: 0; }
 .linked-now__title { font-weight: 600; } /* the text stays dark: green on green is under 4.5:1 */
 .linked-now__title svg { color: var(--ok); }
+.linked-none { margin: 0; padding: .8rem 1rem; border-radius: var(--r-field); border: 1px dashed var(--line-s); }

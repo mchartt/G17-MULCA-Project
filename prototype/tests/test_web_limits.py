@@ -20,7 +20,6 @@ from muca_server.cognition.memory.sqlite import db_path_for
 from muca_server.sessions import DefaultSessionComponentsFactory
 
 from mulca_discord.web import WebHub, WebStore, create_web_app
-from mulca_discord.web.hub import typed_question
 from mulca_discord.web.server_data import delete_conversation, http_base
 from tests.test_coordinator_discord import AnswerEverything, Factory, FakeChat
 from tests.test_muca_client import free_port
@@ -63,12 +62,6 @@ async def stack(tmp_path):
     for server, task in servers:
         server.should_exit = True
         await task
-
-
-def test_a_message_that_calls_cadence_is_a_question_to_it():
-    assert typed_question("@coordinator who does the slides?") == "who does the slides?"
-    assert typed_question("Cadence, when is the demo?") == "when is the demo?"
-    assert typed_question("who does the slides?") == ""  # not addressed to Cadence
 
 
 def test_http_base_from_the_websocket_url():

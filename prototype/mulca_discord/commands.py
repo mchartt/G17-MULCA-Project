@@ -85,8 +85,9 @@ import discord
 from discord import app_commands
 
 from . import courses, messages
+from .dispatch import split_message
 from .links import BotRecord, Link
-from .messages import DIARY_FORM_URL, DIARY_MESSAGE
+from .messages import DIARY_MESSAGE
 from .muca_client import (
     MucaConnectionLost,
     fetch_episodic_export,
@@ -104,33 +105,6 @@ logger = logging.getLogger(__name__)
 RESTART_COOLDOWN_SECONDS = 30.0
 
 ALL = "all"
-
-# Discord rejects longer messages; replies that grow with the number of bots
-# (status, usage, the bot list) are sent in several.
-DISCORD_MESSAGE_LIMIT = 2000
-
-
-def split_message(text: str, limit: int = DISCORD_MESSAGE_LIMIT) -> list[str]:
-    """`text` in chunks of at most `limit` characters, cut between lines."""
-
-    chunks: list[str] = []
-    current: str | None = None
-    for line in text.split("\n"):
-        if len(line) > limit:  # Only an absurdly long line is cut.
-            if current is not None:
-                chunks.append(current)
-            *pieces, line = [line[i : i + limit] for i in range(0, len(line), limit)]
-            chunks.extend(pieces)
-            current = None
-        if current is not None and len(current) + 1 + len(line) <= limit:
-            current += "\n" + line
-        else:
-            if current is not None:
-                chunks.append(current)
-            current = line
-    chunks.append(current or "")
-    return chunks
-
 
 async def send_long(interaction: discord.Interaction, text: str) -> None:
     """An ephemeral reply, after a defer, in as many messages as it takes."""

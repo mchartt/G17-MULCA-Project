@@ -32,7 +32,7 @@ from .messages import Notices
 from .muca_client import MucaWsClient
 from .permissions import missing_permissions
 from .sessions import RESTART_WAIT_SECONDS, Scope, ScopeSession, SessionRegistry
-from .usage import LISTEN, STOP, TEXT, UsageMeter
+from .usage import LISTEN, STOP, UsageMeter
 
 logger = logging.getLogger(__name__)
 
@@ -1045,12 +1045,17 @@ class BotRuntime:
         # Read once, not again on a reconnect's resend. With files too (21/12):
         # until then a message with one skipped Cadence and went to the lab's agent.
         for_cadence = link is not None and coordinator is not None and calls_cadence(content, tagged=tagged)
+        if link is not None and coordinator is not None:
+            # A photo Cadence is asked to look at without its name, or one shared a moment ago (photos.py).
+            opened = await coordinator.photo_asked(channel, message.author.id, content, attachments, tagged=tagged)
+            if opened is not None:
+                attachments, for_cadence = opened, True
         attached = await read_attachments(
             attachments, pictures=for_cadence, store=getattr(coordinator, "files", None) if link is not None else None,
             owner="discord",
         )
         if link is not None and coordinator is not None:
-            if await coordinator.chat(channel, message.author.id, content, tagged=tagged, files=attached):
+            if await coordinator.chat(channel, message.author.id, content, tagged=tagged or (for_cadence and bool(attached)), files=attached):
                 return
             offered_to_ask = coordinator.offered(content)
 

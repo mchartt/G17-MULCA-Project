@@ -33,7 +33,7 @@ test("quick actions, pages and dependencies", async ({ page }) => {
   await popup.getByLabel("Name").fill("Build the API");
   await popup.getByLabel("Owner").selectOption({ label: "Ada" });
   await popup.getByRole("button", { name: "Add task" }).click();
-  await expect(page.getByText("Task added: “Build the API”.")).toBeVisible();
+  await expect(page.locator(".toast").getByText("Task added", { exact: true })).toBeVisible();
   await expect(page.locator("dialog[open]")).toHaveCount(0);
 
   // A second task that waits on the first, with a description and a date already passed (so it is late today).
@@ -43,7 +43,7 @@ test("quick actions, pages and dependencies", async ({ page }) => {
   await popup.getByLabel("Due date").fill("2020-01-01");
   await popup.getByLabel("Build the API", { exact: true }).check();
   await popup.getByRole("button", { name: "Add task" }).click();
-  await expect(page.getByText("Task added: “Test the API”.")).toBeVisible();
+  await expect(page.locator(".toast").getByText("Task added", { exact: true })).toBeVisible();
   // Late today: the Tasks page shows it under Due soon, with "Late".
   await rail.getByRole("button", { name: "Tasks" }).click();
   await page.getByRole("tab", { name: /^Due soon\s*1/ }).click();

@@ -1,21 +1,33 @@
-# Render Blueprint for Cadence online (free plan). Render deploys the branch
-# gitlab-dev: this project plus a copy of muca-server in vendor/muca-server
-# (deploy/render/update-vendor.sh refreshes the copy). Every merge into
-# gitlab-dev is built and deployed by Render (autoDeploy).
+# Render Blueprint for Cadence online (free plan). Render does not build:
+# GitHub Actions does (job "Docker image" in .github/workflows/ci.yml). Every
+# merge into gitlab-dev that passes the tests publishes
+# ghcr.io/mchartt/g17-mulca-project and calls Render's deploy hook, and Render
+# downloads that image. It holds this project plus the copy of muca-server in
+# vendor/muca-server (deploy/render/update-vendor.sh refreshes the copy).
+#
+# One-time setup, after the first image is published:
+#   1. GitHub > the package g17-mulca-project must be Public, like this
+#      repository (else: Package settings > Change visibility).
+#   2. Render > cadence-coordinator > Settings > Build > Source > Edit: the
+#      image ghcr.io/mchartt/g17-mulca-project:gitlab-dev. Address and
+#      environment variables stay.
+#   3. Render > the same Settings page > Deploy Hook: copy it into the GitHub
+#      repository secret RENDER_DEPLOY_HOOK_URL (Settings > Secrets > Actions).
+# To go back to an earlier version: Render > Manual Deploy, with the tag
+# sha-<full commit> of that version.
+#
 # To create the service: Dashboard > New > Blueprint > repository G17-MULCA-Project.
 # Secrets are never written here: Render asks for AZURE_OPENAI_API_KEY at
 # creation (sync: false) and generates MUCA_ADMIN_TOKEN itself.
 services:
   - type: web
     name: cadence-coordinator
-    runtime: docker
+    runtime: image
+    image:
+      url: ghcr.io/mchartt/g17-mulca-project:gitlab-dev
     plan: free
     region: frankfurt
-    branch: gitlab-dev
-    dockerfilePath: ./deploy/render/Dockerfile
-    dockerContext: .
     healthCheckPath: /api/health
-    autoDeploy: true
     envVars:
       - key: AZURE_OPENAI_ENDPOINT
         value: https://g17-coordinator.openai.azure.com

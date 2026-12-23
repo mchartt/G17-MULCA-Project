@@ -86,7 +86,7 @@ def deleg_draft(topic="Fonts and margins"):
     payload = payload.model_copy(update={"context": payload.context.model_copy(update={"topic": topic})})
     if topic != "Fonts and margins":
         # A different card is about a different task (R9 drops a second card on the same one).
-        payload = payload.model_copy(update={"title": f"{payload.title} ({topic})"})
+        payload = payload.model_copy(update={"title": f"Work on {topic}"})
     return ProactiveDraft(ProposalKind.DELEGATION, payload, "Stepping in because one person can do it.")
 
 
@@ -129,6 +129,21 @@ async def test_r2_one_draft_at_a_time(store):
     gate.set()
     await bridge.wait()
     assert len(sent) == 1
+
+
+async def test_r5_a_need_just_stated_is_not_lost_because_cadence_spoke_before_it(store):
+    """Live, 22/12: "it still has no owner", written under an answer to somebody else, never got its card."""
+    history = [utter(1, "Cadence, what is due first?"), utter(0, "The report."), utter(2, "nobody has taken the poster yet")]
+    bridge, sent, _ = make_bridge(store, FakeWriter(deleg_draft("a")))
+    assert await offer(bridge, CS2, history=history) is Verdict.VETOED and sent == []  # Cadence's own thought waits
+    assert await offer(bridge, CS5, history=history) is Verdict.TAKEN and len(sent) == 1
+
+
+async def test_r3_a_count_that_starts_again_does_not_silence_the_group(store):
+    bridge, sent, clock = make_bridge(store, FakeWriter(deleg_draft("a"), deleg_draft("b")))
+    assert await offer(bridge, count=200) is Verdict.TAKEN
+    clock.now += MIN_SECONDS_BETWEEN + 1
+    assert await offer(bridge, count=3) is Verdict.TAKEN and len(sent) == 2
 
 
 async def test_r3_r4_ten_messages_and_five_minutes_between_cards(store):
@@ -400,23 +415,26 @@ async def test_take_choose_and_not_now_go_through_the_router(store):
     assert state.tasks == [] or all(isinstance(t, Task) for t in state.tasks)
 
 
-async def test_what_the_group_stated_itself_does_not_wait_for_the_long_gap(store):
+async def test_what_the_group_stated_itself_does_not_wait_for_the_long_gap(store, monkeypatch):
     """
     22/11 demo run: "I'll write the guide by Tuesday", an agreed split and an
     app-or-kiosk argument got no card because another card had been posted a
-    minute before. A stated need waits one minute and two messages, not five
-    minutes and ten; a card Cadence thinks of by itself still waits the long gap.
+    minute before. A stated need waits two minutes, not five, and is not said in
+    vain meanwhile (test_coordinator_kept_needs.py); a card Cadence thinks of by
+    itself still waits the long gap.
     """
     from muca_server.cognition.coordination.proactive import STATED_MESSAGES_BETWEEN, STATED_SECONDS_BETWEEN
 
+    monkeypatch.setattr("muca_server.cognition.coordination.proactive.KEPT_CHECK_SECONDS", 0.01)
     bridge, sent, clock = make_bridge(store, FakeWriter(deleg_draft("a"), deleg_draft("b")))
     assert await offer(bridge, count=20) is Verdict.TAKEN
     clock.now += STATED_SECONDS_BETWEEN - 1
-    assert await offer(bridge, CS5, count=20 + STATED_MESSAGES_BETWEEN) is Verdict.VETOED  # still inside the minute
+    assert await offer(bridge, CS5, count=20 + STATED_MESSAGES_BETWEEN) is Verdict.VETOED  # still inside the two minutes
     clock.now += 2
     assert await offer(bridge, CS5, count=20 + STATED_MESSAGES_BETWEEN - 1) is Verdict.VETOED  # the very next message
     assert await offer(bridge, CS2, count=20 + STATED_MESSAGES_BETWEEN) is Verdict.VETOED  # Cadence's own idea: the long gap
-    assert await offer(bridge, CS5, count=20 + STATED_MESSAGES_BETWEEN) is not Verdict.VETOED
+    await asyncio.sleep(0.1)
+    assert len(sent) == 2  # the need stopped above comes by itself, now that R4's time is over
 
 
 async def test_a_message_ask_stays_silent_on_still_gets_its_card(store):

@@ -1,4 +1,4 @@
-import { act, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { vi } from "vitest";
 import { Capped } from "./Capped";
@@ -22,14 +22,27 @@ test("a long list shows its first items and the rest in a popup", async () => {
   expect(within(screen.getByRole("dialog", { name: "All tasks" })).getByText("F")).toBeInTheDocument();
 });
 
-test("Cadence's answer is a toast: two lines, Read all for long text, gone by itself unless held", async () => {
+test("Cadence's answer is a toast: one line, Read all for long text, gone by itself unless held", async () => {
   vi.useFakeTimers();
   const onClose = vi.fn();
-  render(<Toast text={"Task added: “ciao”. ".repeat(12)} onClose={onClose} />);
+  render(<Toast text={"Task added: “ciao”. ".repeat(12)} kind="done" onClose={onClose} />);
   const toast = screen.getByRole("status");
   expect(within(toast).getByRole("button", { name: "Read all" })).toHaveAttribute("aria-expanded", "false");
-  act(() => { vi.advanceTimersByTime(7100); });
+  act(() => { vi.advanceTimersByTime(7300); }); // it fades for a moment, then it is gone
   expect(onClose).toHaveBeenCalledTimes(1);
+  vi.useRealTimers();
+});
+
+test("\"Reading…\" stays while Cadence works, and a message that takes its place is not closed", () => {
+  vi.useFakeTimers();
+  const onClose = vi.fn();
+  const { rerender } = render(<Toast key="a" text="Reading the tasks…" kind="working" onClose={onClose} />);
+  act(() => { vi.advanceTimersByTime(30_000); });
+  expect(onClose).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Dismiss" }));
+  rerender(<Toast key="b" text="Task added." kind="done" onClose={onClose} />);
+  act(() => { vi.advanceTimersByTime(1000); });
+  expect(onClose).not.toHaveBeenCalled();
   vi.useRealTimers();
 });
 

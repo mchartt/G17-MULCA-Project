@@ -2,7 +2,13 @@
 
 from __future__ import annotations
 
-from mulca_discord.addressing import FollowUps, addressed, calls_someone_else
+from mulca_discord.addressing import FollowUps, call, calls_someone_else
+
+
+def addressed(text: str) -> str | None:
+    """The message without Cadence's name when it names Cadence, sure or not."""
+    found = call(text)
+    return found[0] if found else None
 
 
 def test_cadence_is_called_with_or_without_at():

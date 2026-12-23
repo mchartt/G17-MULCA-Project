@@ -14,7 +14,7 @@ Cadence joins the chat the group already uses, as one more member, and does not 
 
 *Cadence speaks first, but rarely.* The coordination gaps of chapter 2 are exactly the ones nobody notices in time, so a coordinator that waits cannot catch them. Cadence listens to every message and steps in on its own when it recognises a gap: an agreed action with no owner, a dated piece of work that may wait on another, a choice that keeps coming back, a small job that several members are discussing. Rules in the server keep its unsolicited cards rare (@sec-rules), and most of the time its decision is to stay silent.
 
-*Members can also talk to it.* A member can mention `@coordinator` or use a quick action: paste the assignment, plan the tasks, ask what changed since the last visit, ask why the group chose something. No command has to be learned to start; the slash commands are shortcuts for people who like them.
+*Members can also talk to it.* A member can write "Cadence, …", mention `@coordinator`, attach a file or use a quick action: paste the assignment, plan the tasks, ask what changed since the last visit, ask why the group chose something. No command has to be learned to start; the slash commands are shortcuts for people who like them.
 
 *Dashed until a person confirms.* Everything Cadence proposes appears as a card with a dashed violet border, the visual sign of "not decided yet". When a member clicks _Confirm_ or _I'll take it_, the card turns solid and says who confirmed it, and the plan changes. On Discord and Slack a waiting card has a violet bar and its status written in words; once confirmed the bar turns green. This is our design answer to RQ2: a proposal and a decision never look the same. Whether members read the cards this way is what the study of section 6.6 has to show.
 
@@ -45,8 +45,13 @@ Cadence joins the chat the group already uses, as one more member, and does not 
   [Catch-up], [Decisions, new and finished tasks, and messages in this and the other linked channels since the member's last catch-up, built from saved data with no model call; private from the quick action or `catchup`, in the channel when a member asks Cadence by name], [member (`catchup`)], [web, Discord, Slack],
   [Plan and log], [Pages for tasks, dependencies, milestones and decisions; `plan` shows the state privately in a channel], [member], [web, Discord, Slack],
   [Card controls], [_Confirm_ or _I'll take it_, _Reject_, _Why?_ with the evidence, _Helpful_, _Not now_ for 30 minutes], [member], [web, Discord, Slack],
+  [Files and photos], [A document, a photo or a screenshot shared in the chat is read; Cadence answers and turns what changes the plan into cards to confirm], [member], [web, Discord, Slack],
+  [Library], [Every document of the project with its first lines, who added it and when; open, download, add or remove], [member], [web],
+  [Facts from the web (CS8)], [A public fact the work depends on is looked up and answered with its sources], [member, or Cadence when nobody in the chat knows it], [web, Discord, Slack],
+  [Idea when stuck (CS9)], [One concrete idea when the members say they do not know how to go on; a message in the chat, not a card], [Cadence], [web, Discord, Slack],
+  [Quiet], ["Cadence, stay quiet for a bit" stops everything unsolicited for two hours; "you can speak again" ends it], [member], [web, Discord, Slack],
   [Reflection], [Weekly page with what the group talked about, did, decided and let slip; no figure about any single person], [member], [web],
-  [Voice], [Cadence joins the voice call, transcribes each turn into the channel log and reads it like text; `transcript` shows it privately], [member (`voice`)], [Discord],
+  [Voice], [Cadence joins the voice call without speaking, transcribes each turn, corrects misheard words, keeps the line in the channel log and reads it like text; `transcript` shows it privately], [member (`voice`)], [Discord],
 ), caption: [Functions of the delivered system. _Cadence_ in the third column means it starts on its own, within the rules of @sec-rules.]) <tab-features>
 ]
 
@@ -62,9 +67,9 @@ Cadence joins the chat the group already uses, as one more member, and does not 
 
 == Scenarios
 
-Scenarios A to E follow one fictional group, *Sara, Luca, Giulia and Marco*, who prepare the oral presentation of chapter 2, and show how a group uses the web app. In scenario F the four of us play the group on Discord and Slack: those conversations are simulated. Scenario G follows a fictional group of four friends on Discord over a whole project: it is simulated too.
+Scenarios A to E follow one fictional group, *Sara, Luca, Giulia and Marco*, who prepare the oral presentation of chapter 2, and show how a group uses the web app. In scenario F the four of us play the group on Discord and Slack: those conversations are simulated. Scenario G follows a fictional group of four friends on Discord over a whole project: it is simulated too. Scenario H shows files and the web on the live site, with the real models and a simulated group.
 
-*How to read the pictures.* The web screens (scenarios A to E) were captured on 10 December 2026 from the delivered web app (`gitlab-dev`, project commit `a8c2981`). The wording of each card was fixed in advance so that the run can be repeated, so the text inside the cards was not written by the model in that run; the cards, rules, buttons and saved state are those of the real app. The Discord and Slack conversations of scenario F are simulated chats written by the team with our own names, in the real card format and wording rules of Cadence; scenario G is a simulated chat of the same kind, written by the team in Italian (Annex C).
+*How to read the pictures.* The web screens (scenarios A to E) were captured on 10 December 2026 from the delivered web app (`gitlab-dev`, project commit `a8c2981`). The wording of each card was fixed in advance so that the run can be repeated, so the text inside the cards was not written by the model in that run; the cards, rules, buttons and saved state are those of the real app. The Discord and Slack conversations of scenario F are simulated chats written by the team with our own names, in the real card format and wording rules of Cadence; scenario G is a simulated chat of the same kind, written by the team in Italian (Annex C). In scenario H only the members' messages and files are written for the test; what Cadence says is the answer of the real model on 22 December 2026.
 
 #figure(wide(image("../../assets/devices/v2/cs5.png", width: 100%)),
   caption: [The same moment on a laptop and on a phone: Cadence steps in because the group agreed on a task and nobody took it. Real screens of the delivered web app, with the card text fixed in advance (Annex C), in device frames we drew for this document.]) <fig-devices>
@@ -148,7 +153,7 @@ Members can also talk to Cadence directly, in the same chat and in their own wor
     shot("channel-examples/discord-ask.png"), shot("channel-examples/slack-cs7.png"))),
   caption: [Simulated chat. Left, Discord: a direct question, answered from the shared plan. Right, Slack: Cadence asks whether the rehearsal can run on the slides draft, and leaves the answer to the group.]) <fig-ex-ask>
 
-#sidenote[Discord voice: when the bot is invited to a voice call, each spoken turn is transcribed, kept in the channel log with a voice tag and shown in the web space. The transcript can be asked for with `/coordinator transcript`.]
+#sidenote[Discord voice: when the bot is invited to a voice call it listens without speaking. Each spoken turn is transcribed, corrected, kept in the channel log with a voice tag and shown in the web space. The transcript can be asked for with `/coordinator transcript`.]
 
 #pagebreak(weak: true)
 === Scenario G. Two weeks of one project, from brief to presentation
@@ -186,6 +191,20 @@ In the scenario Cadence steps in five times on its own and answers three request
     shot("channel-examples/crisi29-7-checkin.png", width: 88%), shot("channel-examples/crisi29-8-done.png", width: 88%))),
   caption: [Simulated chat (scenario G, Annex C). Last days: 9 December, the check-in (left); 11 December, after the talk (right).]) <fig-ex-crisi4>
 
+=== Scenario H. The notes, the whiteboard and a price
+
+Much of a group's work is agreed away from the chat: in a meeting, on a whiteboard, on a web page. Sara uploads the notes of a meeting and writes "Cadence, update the plan with these notes". The plan had the rehearsal on 9 January; the notes move it to the 12th and give two people a job. Cadence answers with two cards, one for the new date and one for the new tasks with their owners, and each card says which file it comes from. Then Sara sends a photo of the whiteboard and asks whether anything is missing: Cadence compares it with the plan and proposes only the two tasks the plan does not have. Last, she asks how many files the free plan of a design tool allows, and gets a short answer with the page it comes from.
+
+#figure(wide(grid(columns: (1fr, 1fr), column-gutter: 4mm, align: top,
+    shot("live-22dec/file-card.png"),
+    stack(spacing: 4mm, shot("live-22dec/photo-card.png"), shot("live-22dec/web-answer.png")))),
+  caption: [Live site, real models, simulated group, 22 December 2026. Left: the meeting notes become a new date and three tasks, already confirmed by Sara. Right: the photo of the whiteboard against the plan, and a fact from the web with its source.]) <fig-files>
+
+The two files are now in the Library, where every member finds them.
+
+#figure(wide(shot("live-22dec/library.png")),
+  caption: [The Library of the same space: each document shows its first lines, who added it and when.]) <fig-library>
+
 == Conversational interaction
 
 === Dialogue
@@ -200,7 +219,7 @@ The members talk to each other; Cadence reads along and speaks when a member add
 
 === Strategies
 
-Each strategy is a YAML file in the server with a trigger description, cases where it must stay silent, a cooldown and a prompt. The judge model picks at most one per message; the server then decides whether a card may be posted.
+Each strategy is a YAML file in the server with a trigger description, cases where it must stay silent and a prompt; the ones that do not answer a stated need also have a cooldown. The judge model picks at most one per message; the server then decides whether a card may be posted. CS8 and CS9 post a message instead of a card.
 
 #block(breakable: false, ttable(columns: (0.95fr, 1.6fr, 1.9fr, 1.1fr),
   th[Strategy], th[Steps in when], th[Must stay silent when], th[Card],
@@ -210,13 +229,15 @@ Each strategy is a YAML file in the server with a trigger description, cases whe
   [K3 Reopened decision], [someone argues again against a choice in the log], [someone mentions the decision only to apply it; a member already answered "we decided X because Y"; the decision is already reopened], [_Keep_ or _Reopen_],
   [CS2 Delegate a small job], [several members discuss a task one person could do alone], [the task is not small; someone took it], [_I'll take it_],
   [CS6 Progress question], [about a day before a task's date, on a timer], [no owner or no date; already asked for this date; the task was discussed or updated recently; silenced with _Not now_], [one question to the owner],
+  [CS8 Fact from the web], [the work needs a public fact and nobody in the chat has it], [the question is about the group's own plan; someone answered or said they will look it up; opinions and small talk], [no card: an answer with its sources, or silence],
+  [CS9 Idea], [members say they do not know how to go on, and nobody has a proposal], [someone is proposing something; a matter of taste; venting or jokes; the group asked not to be interrupted], [no card: one idea, easy to refuse],
   [Plan opener], [right after the charter is confirmed, once], [the plan already has tasks], [a summary card, or a decision card if members proposed different ways],
   [Check-in], [on request or on a timer: tasks late or at risk], [nothing is late, due soon, blocked or without an owner], [findings computed in code, up to three ways to fix],
 ))
 
 === Rules in code, not in the prompt
 
-A prompt can ask a model to be discreet, but it cannot guarantee it. The rules that protect the group are therefore checked by the server, before and after the model writes a card (`proactive.py`): never in a private conversation, one draft at a time, a minimum gap since the last unsolicited card (2 messages and 60 seconds for owner, decision and blocker cards, 10 messages and 5 minutes for the others), never right after Cadence's own message, no card for something the plan already records, and none on a topic the group silenced with _Not now_. @sec-rules explains them and Annex B lists all twelve.
+A prompt can ask a model to be discreet, but it cannot guarantee it. The rules that protect the group are therefore checked by the server, before and after the model writes a card (`proactive.py`): never in a private conversation, one draft at a time, a minimum gap since the last unsolicited card (2 messages and 60 seconds for a blocker, 4 messages and 2 minutes for owner and decision cards, 10 messages and 5 minutes for the others), a pause of 8 seconds in the chat before the card, never right after Cadence's own message unless a member has just stated a need, no card for something the plan already records, at most two unsolicited cards waiting for a click, none on a topic the group silenced with _Not now_, and nothing at all while the group has asked for quiet. @sec-rules explains them and Annex B lists all fifteen.
 
 === Key prompts
 

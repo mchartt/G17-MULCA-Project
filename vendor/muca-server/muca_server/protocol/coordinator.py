@@ -100,7 +100,8 @@ class CoordinatorCommandMessage(CoordinatorIncomingMessage):
     # approach (additive, CS-OPEN-01): no args; "Plan together": Cadence asks the
     # group how it wants to plan the work, then sums the answers up in a card.
     # document (additive): args.add = {name, text} keeps a document's text as
-    # project context; args.remove = its id. kickoff may also carry
+    # project context; args.remove = its id; args.read = its id, answered with a
+    # notice whose text is the whole text kept. kickoff may also carry
     # args.documents = [{name, text}] and args.description, kept the same way.
     # reflection (additive): args.week = a YYYY-MM-DD day of the week (default
     # this week) -> a notice with `reflection` (reflection.py); group-level only.
@@ -112,6 +113,11 @@ class CoordinatorCommandMessage(CoordinatorIncomingMessage):
         "profile", "kickoff", "state", "planning", "checkin", "task", "why", "card",
         "link", "unlink", "catchup", "ask", "language", "charter", "milestone",
         "approach", "document", "reflection", "progress",
+        # "look" (additive, 22/12): a photo was shared without calling Cadence;
+        # args = {said, photos: [names], earlier?, after_cadence?}, never the
+        # picture. Answered with a notice whose `look` says whether the member
+        # asks Cadence to look at it: then the adapter sends "ask" with it.
+        "look",
         # "me": one person, one member across channels (router._on_me).
         "me",
         # "transcript": what was said in the group's voice call lately (router._on_transcript).
@@ -169,6 +175,8 @@ class CoordinatorNoticeMessage(OutgoingMessage):
     catchup: dict[str, Any] | None = None
     # Only for the "reflection" command (additive): the week's facts and topics.
     reflection: dict[str, Any] | None = None
+    # Only for the "look" command (additive).
+    look: bool | None = None
 
 
 class CoordinatorActivityMessage(OutgoingMessage):

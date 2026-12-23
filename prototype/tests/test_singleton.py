@@ -4,7 +4,6 @@ what stops a second one from starting by mistake (found live: exactly this
 happened after a manual restart left an old process running).
 """
 
-import os
 import threading
 import time
 

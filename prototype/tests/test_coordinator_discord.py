@@ -13,7 +13,6 @@ from types import SimpleNamespace
 import discord
 import pytest
 import uvicorn
-from discord import app_commands
 
 from muca_server import create_app
 from muca_server.cognition.coordination.settings import CoordinatorSettings

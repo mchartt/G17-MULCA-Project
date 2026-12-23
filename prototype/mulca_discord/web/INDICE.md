@@ -27,9 +27,10 @@ browser ── {command} / {click} ─────────> WebHub.command /
 |---|---|---|
 | `store.py` | ~200 | SQLite: groups (invite code, conversation id `web:<code>`), members (name, hashed token), messages. |
 | `../files.py` | ~220 | The original files behind the Library: held when read, stored once they are documents, deleted with them. |
-| `hub.py` | ~260 | The channel: sockets per group, messages and commands to MUCA-Server, events back. |
+| `hub.py` | ~260 | The channel: sockets per group, messages and commands to MUCA-Server, events back. Waiting for answers: `../answers.py`, shared with the other channels. |
 | `calendar.py` | ~150 | M5: the read-only iCalendar feed of a group (milestones and open task dates), private revocable link. |
-| `app.py` | ~200 | HTTP routes (incl. `POST /api/groups/delete`), the WebSocket and its frame validation, the built frontend and the film. |
+| `app.py` | ~200 | HTTP routes (incl. `POST /api/groups/delete`), the WebSocket and its frame validation, the built frontend and how long a browser keeps it. |
+| `handover_routes.py` | ~80 | `POST /api/handover`: a new version is starting; stop taking messages, save once more, answer (`../handover.py`, `deploy/render/snapshot.py`). |
 | `server_data.py` | ~60 | Deletes a group's data on MUCA-Server (`DELETE /conversation`, `MUCA_ADMIN_TOKEN`). |
 | `__main__.py` | ~60 | Standalone runner, configured by environment variables. |
 

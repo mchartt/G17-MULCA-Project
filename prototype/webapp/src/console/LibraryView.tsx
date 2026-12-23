@@ -2,7 +2,7 @@
 // six at a time, narrowed by the day it was added. A card opens the original
 // file, or saves it on the computer; a document that came without one (the
 // project's description, or anything shared before files were kept) has only
-// its text, and its card says so.
+// its text: it opens and is saved as a text file, and its card says so.
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useRef, useState } from "react";
 import { bookshelf } from "../lib/bookshelf";
@@ -24,6 +24,9 @@ const SPANS = [
   { days: 7, label: "Last 7 days" },
   { days: 30, label: "Last 30 days" },
 ];
+
+/** A click shows it in a tab; the other files (Word, slides) are downloaded. Without a file, its text is shown. */
+const opens = (d: ProjectDocument) => !d.file || opensInTab(d.name);
 
 /** What the date filter is set to: the last `days` calendar days (0: all of them), or one `day`. */
 type DateFilter = { days: number; day: string };
@@ -152,10 +155,11 @@ export function LibraryPage({ documents, members, onAdd, onRemove, onFile }: Pro
         <ul className="library__grid" aria-label="Documents">
           {shown.map((d) => (
             <li key={d.document_id} className="book" aria-busy={fetching === d.document_id}>
-              {/* The button lies over the cover: the words on the sheet are a picture of the file, not its name. */}
+              {/* The button lies over the cover: the words on the sheet are a picture of the file, not its name.
+                  A file that is only downloaded has its own button for that: this one is then a shortcut for the mouse. */}
               <div className="book__front">
                 <Cover name={d.name} opening={d.opening} />
-                {d.file && <button type="button" className="book__open" aria-label={`${opensInTab(d.name) ? "Open" : "Download"} ${d.name}`} title={opensInTab(d.name) ? "Open in a new tab" : "Download"} disabled={fetching !== null} onClick={() => void give(d, "open")} />}
+                <button type="button" className="book__open" {...(opens(d) ? {} : { "aria-hidden": true, tabIndex: -1 })} aria-label={`${opens(d) ? "Open" : "Download"} ${d.name}`} title={opens(d) ? "Open in a new tab" : "Download"} disabled={fetching !== null} onClick={() => void give(d, "open")} />
               </div>
               {confirming === d.document_id ? (
                 <div className="book__confirm">
@@ -171,11 +175,11 @@ export function LibraryPage({ documents, members, onAdd, onRemove, onFile }: Pro
                   </span>
                   <span className="book__facts">
                     <AddedBy id={d.added_by} members={members} />
-                    {!d.file && <span className="book__only" title="Shared without a file, or before files were kept">Text only</span>}
+                    {!d.file && <span className="book__only" title="Cadence has its text, not the original file">Text only</span>}
                     <time dateTime={new Date(d.added_at * 1000).toISOString()} title={fullDate(d.added_at)}>{dayLabel(d.added_at, now)}{dayKey(d.added_at) === dayKey(now / 1000) && `, ${clock(d.added_at)}`}</time>
                   </span>
                   <span className="book__tools">
-                    {d.file && opensInTab(d.name) && <button type="button" className="icon-btn" aria-label={`Download ${d.name}`} title="Download" disabled={fetching !== null} onClick={() => void give(d, "save")}><FontAwesomeIcon icon={faDownload} /></button>}
+                    <button type="button" className="icon-btn" aria-label={`Download ${d.name}`} title="Download" disabled={fetching !== null} onClick={() => void give(d, "save")}><FontAwesomeIcon icon={faDownload} /></button>
                     <button type="button" className="icon-btn book__remove" aria-label={`Remove ${d.name}`} title="Remove" onClick={() => setConfirming(d.document_id)}><FontAwesomeIcon icon={faTrashCan} /></button>
                   </span>
                 </div>

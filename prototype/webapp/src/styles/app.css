@@ -3,7 +3,7 @@ html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; font-family: var(--font); font-size: var(--t-base); line-height: 1.5; color: var(--ink); background: var(--surface); -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 h1, h2, h3, h4, p, ul, ol { margin: 0; }
 h1, h2, h3 { letter-spacing: -0.01em; font-weight: 600; }
-code, .mono { font-family: var(--mono); }
+code { font-family: var(--mono); }
 button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit; }
 :focus-visible { outline: var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
@@ -55,25 +55,14 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 
 /* ---------- Landing (short, 19 Nov): hero with an example card, three needs, three steps ---------- */
 .hero { max-width: 76rem; margin: 0 auto; padding: calc(52px + clamp(3rem, 8vw, 6rem)) clamp(1.25rem, 5vw, 3rem) 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: clamp(2rem, 5vw, 4rem); align-items: center; }
-.hero__kicker { font-size: var(--t-xs); font-weight: 600; color: var(--ag-fg); }
 .hero h1 { margin-top: .6rem; font-size: clamp(2.4rem, 5vw, 4.2rem); line-height: 1.04; letter-spacing: -0.035em; max-width: 14ch; }
-.hero__lead { margin-top: 1.3rem; max-width: 34rem; font-size: var(--t-md); line-height: 1.45; color: var(--ink2); }
-.hero__actions { margin: 1.8rem 0 .9rem; display: flex; flex-wrap: wrap; gap: .6rem; }
-.hero__actions .btn { text-decoration: none; }
-.hero__demo { margin: 0; padding: 1.5rem; border-radius: var(--r-dialog); background: linear-gradient(160deg, var(--ag-bg), var(--subtle)); display: grid; gap: .9rem; }
-.hero__demo figcaption { display: flex; gap: .5rem; align-items: center; font-size: var(--t-xs); color: var(--ink2); }
-.hero__chat { list-style: none; padding: 0; display: grid; gap: .5rem; }
-.hero__chat li { display: flex; gap: .6rem; align-items: flex-start; padding: .6rem .8rem; border-radius: var(--r-card); background: var(--surface); font-size: var(--t-sm); box-shadow: var(--shadow-soft); }
-.hero__demo .card { box-shadow: var(--shadow-float); }
 .needs, .how { max-width: 76rem; margin: 0 auto; padding: clamp(4rem, 9vw, 6.5rem) clamp(1.25rem, 5vw, 3rem) 0; }
 .needs h2, .how h2 { font-size: var(--t-xl); line-height: 1.1; }
 .needs ul, .how ol { list-style: none; padding: 0; margin-top: 2rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.1rem; }
 .needs li { padding: 1.6rem; border-radius: var(--r-dialog); background: var(--canvas); }
-.needs__icon { display: inline-grid; place-items: center; width: 2.5rem; height: 2.5rem; border-radius: var(--r-field); background: var(--surface); color: var(--act); box-shadow: var(--shadow-soft); }
 .needs h3, .how h3 { margin-top: 1rem; font-size: var(--t-md); line-height: 1.2; }
 .needs p, .how p { margin-top: .4rem; color: var(--ink2); }
 .how li { padding-top: 1rem; border-top: 2px solid var(--line-s); }
-.how__n { font-family: var(--mono); font-size: var(--t-xs); color: var(--act); font-weight: 600; }
 .how h3 { margin-top: .4rem; }
 .how > .btn { margin-top: 2.2rem; text-decoration: none; }
 @media (max-width: 960px) {
@@ -156,7 +145,6 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .console--no-quick { grid-template-columns: 16.5rem minmax(0, 1fr); grid-template-areas: "side main"; }
 .side { background: var(--surface); padding: 1rem; display: flex; flex-direction: column; gap: 1.5rem; overflow-y: auto; border-right: 1px solid var(--line-s); }
 .brand { display: flex; align-items: center; gap: .5rem; font-weight: 600; letter-spacing: -0.01em; }
-.brand__mark { width: 1rem; height: 1rem; border-radius: 4px; background: var(--ag-solid); }
 .side__group { font-size: var(--t-md); line-height: 1.75rem; margin-top: -.9rem; }
 .side__block h2 { font-size: var(--t-xs); color: var(--ink2); font-weight: 500; margin-bottom: .5rem; }
 .invite { display: flex; align-items: center; gap: .6rem; padding: .4rem .4rem .4rem .75rem; border-radius: var(--r-field); background: var(--subtle); }
@@ -183,6 +171,21 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .msg__text--agent { white-space: normal; display: grid; gap: .35rem; }
 .msg__text--agent p { margin: 0; }
 .msg__list { margin: 0; padding-left: 1.1rem; display: grid; gap: .15rem; }
+.msg__heading { font-weight: 650; }
+.msg__heading:not(:first-child) { margin-top: .35rem; }
+.msg__code, .msg__pre { font-family: var(--font-mono, ui-monospace, monospace); font-size: .88em; }
+.msg__code { padding: .05em .35em; border-radius: 5px; background: color-mix(in srgb, currentColor 8%, transparent); }
+.msg__pre { margin: 0; padding: .6rem .75rem; border-radius: 10px; background: color-mix(in srgb, currentColor 6%, transparent); overflow-x: auto; }
+.msg__table { max-width: 100%; overflow-x: auto; border: 1px solid var(--line, currentColor); border-radius: 10px; }
+/* Plain figures: with tabular ones this typeface widens the full stop too ("77 . 5", "1 ."). */
+.msg__table table { border-collapse: collapse; width: 100%; font-size: .94em; font-variant-numeric: normal; }
+.msg li::marker { font-variant-numeric: normal; }
+.msg__table th, .msg__table td { padding: .42rem .7rem; text-align: left; vertical-align: top; overflow-wrap: normal; min-width: 4.5rem; }
+.msg__table th { font-weight: 600; font-size: var(--t-xs); color: var(--ink2); white-space: nowrap; }
+.msg__table tbody tr { border-top: 1px solid var(--line, currentColor); }
+.msg__table [data-numeric] { text-align: right; white-space: nowrap; }
+.formula--display { display: block; overflow-x: auto; overflow-y: hidden; padding: .3rem 0; }
+.formula--display .katex-display { margin: 0; text-align: left; }
 .msg__sources { font-size: var(--t-xs); color: var(--ink2); border-top: 1px solid var(--line, currentColor); padding-top: .3rem; margin-top: .1rem; }
 .msg__sources-label { font-weight: 600; }
 /* An answer Cadence found on the web: why it looked, small numbered marks, then its pages as links. */
@@ -235,15 +238,8 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .tasks__status { justify-self: start; font: inherit; font-size: var(--t-cap); font-weight: 500; height: 1.5rem; padding: 0 .5rem; border-radius: var(--r-pill); border: 1px solid var(--line); background: var(--surface); color: var(--ink2); }
 .tasks__status:focus-visible { outline: var(--focus); outline-offset: 2px; }
 .calendar { margin-top: .9rem; display: grid; gap: .45rem; }
-.calendar .askwhy__row input { font-size: var(--t-xs); }
-.askwhy { margin-top: 1rem; display: grid; gap: .4rem; }
-.askwhy__row { display: flex; gap: .5rem; }
-.askwhy__row input { flex: 1; min-width: 0; font: inherit; font-size: var(--t-sm); padding: .4rem .75rem; border-radius: var(--r-field); border: 1px solid var(--line); background: var(--surface); }
-.askwhy__row input:focus-visible { outline: var(--focus); outline-offset: 1px; }
-.askwhy__answer { white-space: pre-line; font-size: var(--t-sm); background: var(--ag-bg); border: 1px solid var(--ag-ln); padding: .7rem .9rem; border-radius: var(--r-field); }
 .card__items { list-style: none; padding: 0; margin-top: .6rem; display: grid; gap: .55rem; }
 .card__items li { display: grid; gap: .1rem; }
-.decisions__choice { font-weight: 600; }
 .dialog { border: none; border-radius: var(--r-dialog); padding: 1.5rem; width: min(40rem, 92vw); box-shadow: var(--shadow-float); }
 .dialog[open] { animation: pop 450ms var(--ease) both; }
 .dialog::backdrop { background: rgba(15, 17, 21, .48); }
@@ -372,11 +368,9 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .form .auth__tab { margin-top: 0; justify-self: stretch; }
 .form__ok { color: var(--act-h); font-size: var(--t-xs); }
 .form--invited { border-color: var(--act); box-shadow: 0 0 0 1px var(--act); }
-.side__command { display: block; margin: .5rem 0; padding: .55rem .7rem; border-radius: var(--r-field); background: var(--canvas); font-size: var(--t-xs); overflow-wrap: anywhere; user-select: all; }
 .catchup { display: grid; gap: 1rem; }
 .catchup h3 { font-size: var(--t-sm); margin-bottom: .4rem; }
 .catchup ul { list-style: none; padding: 0; display: grid; gap: .5rem; }
-.catchup__decisions li { padding: .7rem .9rem; border-radius: var(--r-card); background: var(--ag-bg); }
 .catchup__messages li { padding: .1rem 0; overflow-wrap: anywhere; }
 .catchup__messages { max-height: 16rem; overflow-y: auto; }
 /* The "I agree" box inside a form: a small box next to its sentence, not a full-width field. */
@@ -396,13 +390,6 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .steps { margin: 1rem 1.5rem 0; padding: 1rem 1.2rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
 .steps h3 { font-family: var(--mono); font-size: .6875rem; line-height: 1rem; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3); font-weight: 600; margin-bottom: .7rem; }
 .steps ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .65rem; }
-.steps__step { display: grid; grid-template-columns: auto 1fr auto; gap: .75rem; align-items: center; }
-.steps__mark { width: 1.6rem; height: 1.6rem; border-radius: var(--r-pill); display: inline-grid; place-items: center; font-family: var(--mono); font-size: var(--t-cap); font-weight: 600; background: var(--subtle); color: var(--ink2); border: 1px solid var(--line); }
-.steps__title { font-weight: 600; }
-.steps__step--next .steps__mark { background: var(--act); color: #fff; border-color: var(--act); }
-.steps__step--done .steps__mark { background: var(--ok-bg); color: var(--ok); border-color: var(--ok-ln); }
-.steps__step--done .steps__title { color: var(--ink2); font-weight: 500; }
-@media (max-width: 640px) { .steps__step { grid-template-columns: auto 1fr; } .steps__step .btn { grid-column: 2; justify-self: start; } }
 
 /* Project panel: deliverables under the goal, the goal form, the team. */
 .panel__list { margin: .2rem 0 0; padding-left: 1.1rem; display: grid; gap: .15rem; }
@@ -413,16 +400,14 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .console__notices .banner { margin-top: 0; max-width: 100%; }
 .console__title { white-space: nowrap; }
 .console__tools { justify-content: flex-end; }
-.msg__text, .bubble, .tasks__title, .decisions p, .card, .side__group, .members li, .banner { overflow-wrap: anywhere; min-width: 0; }
+.msg__text, .bubble, .decisions p, .card, .side__group, .members li, .banner { overflow-wrap: anywhere; min-width: 0; }
 .bubble { min-width: 0; max-width: 100%; }
 .panel-card { min-width: 0; }
 
 /* Up next: a done box, the task, then who and when on one wrapping line. */
 .tasks li { align-items: start; }
-.tasks__meta { display: flex; flex-wrap: wrap; gap: .25rem .6rem; align-items: center; }
-.tasks__meta .tag, .agenda .tag { margin-left: 0; }
+.agenda .tag { margin-left: 0; }
 .tag--warn { background: var(--wn-bg); color: var(--wn); border: 1px solid var(--wn-ln); }
-.dot--small { width: .5rem; height: .5rem; vertical-align: 1px; }
 .donebox { width: 1.15rem; height: 1.15rem; margin-top: .1rem; flex: none; display: inline-grid; place-items: center; border: 1.5px solid var(--line-x, var(--line)); border-radius: 6px; background: var(--surface); color: #fff; font-size: .65rem; cursor: pointer; padding: 0; }
 .donebox:hover { border-color: var(--act); }
 .donebox--on { background: var(--ok); border-color: var(--ok); }
@@ -484,11 +469,6 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .upload label.btn { margin-top: 0; color: var(--ink); cursor: pointer; }
 .upload:focus-within label.btn { outline: var(--focus); outline-offset: 2px; }
 
-/* Sidebar: the channel instructions are folded away until someone wants them. */
-.side__more summary { font-size: var(--t-xs); color: var(--ink2); font-weight: 500; cursor: pointer; }
-.side__more[open] summary { margin-bottom: .5rem; }
-.side__more summary:focus-visible { outline: var(--focus); outline-offset: 2px; }
-
 /* Setting up a space (Francesco, Figma "Onboarding and setup"): a stepper Team > Profile > Brief > Charter
    and one card for the current step. It folds to the stepper line and goes once the charter is confirmed. */
 .setup { margin: 1rem 1.5rem 0; padding: .7rem 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
@@ -535,18 +515,14 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .setup__drop:hover { border-color: var(--act); background: var(--act-s); }
 .setup__drop:focus-visible { outline: var(--focus); outline-offset: 2px; }
 .setup__drop svg { color: var(--ink2); }
-.side__settings { margin-top: -.9rem; }
 
 /* New popups (19 Nov): the forms behind each page's "New" button. */
-.side__new { margin: -.4rem 0 .2rem; }
-.side__new .btn { width: 100%; justify-content: center; }
 .form__pair { display: grid; grid-template-columns: 1fr 1fr; gap: .75rem; }
 .form__pair label { display: block; }
 .form__pair .field-select, .form__pair input { width: 100%; min-height: 2.25rem; }
 .form__waits { border: 1px solid var(--line); border-radius: var(--r-field); padding: .35rem .75rem .6rem; margin: .6rem 0 0; display: grid; gap: .1rem; max-height: 9.5rem; overflow: auto; }
 .form__waits legend { font-weight: 500; font-size: var(--t-xs); color: var(--ink2); padding: 0 .3rem; }
 .form .form__waits label.check { margin-top: .45rem; }
-.chip--today { align-self: center; }
 @media (max-width: 640px) { .form__pair { grid-template-columns: 1fr; } }
 
 /* The left rail's pages (19 Nov): the chat first, then what waits on what, the milestones, the reflection. */
@@ -565,20 +541,7 @@ button, input, textarea { font: inherit; color: inherit; letter-spacing: inherit
 .deps__needs li { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .deps__why { flex-basis: 100%; padding-left: 1.1rem; overflow-wrap: anywhere; }
 .deps__open { width: .6rem; height: .6rem; border: 1.5px solid var(--ink2); border-radius: 50%; display: inline-block; flex: none; }
-.refl__bar { width: 100%; height: .6rem; accent-color: var(--act); }
-.refl__facts, .refl__decisions { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; gap: .5rem; }
-.refl__q { font-weight: 600; font-size: var(--t-xs); color: var(--ink2); }
 
-/* The dependency graph (19 Nov): plain SVG; solid border = saved in the plan, as the group decided. */
-.depgraph { overflow: auto; padding: .5rem; background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-card); }
-.depgraph svg { display: block; max-width: none; }
-.depgraph__edge { fill: none; stroke: var(--ink2); stroke-width: 1.5; }
-.depgraph__arrow { fill: var(--ink2); }
-.depgraph__node rect { fill: var(--surface); stroke: var(--act); stroke-width: 1.5; }
-.depgraph__node--waiting rect { stroke: var(--warn, #b45309); }
-.depgraph__node--done rect { fill: var(--subtle); stroke: var(--line); }
-.depgraph__title { font-size: 13px; font-weight: 600; fill: var(--ink); }
-.depgraph__state { font-size: 11px; fill: var(--ink2); }
 .page__actions { display: flex; gap: .5rem; flex-wrap: wrap; }
 .deps__row .link-btn { margin-left: .5rem; }
 

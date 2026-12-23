@@ -1,6 +1,6 @@
 # Cadence web app (Group Coordinator, M2)
 
-The landing with the scroll film and the three-column console of a group's space.
+The landing and the three-column console of a group's space.
 React 19 + TypeScript + Vite; served by the web adapter `mulca_discord/web/`
 (FastAPI in the MULCA client process), which talks to MUCA-Server through the
 same `SessionRegistry` Discord uses.
@@ -12,21 +12,21 @@ same `SessionRegistry` Discord uses.
 cd muca-server && MUCA_COORDINATOR_ENABLED=true python -m muca_server.run_server
 # 2. Build the frontend once
 cd mulca/prototype/webapp && npm ci && npm run build
-# 3. The web adapter (serves the app, the film and the API) -> http://127.0.0.1:8080
+# 3. The web adapter (serves the app and the API) -> http://127.0.0.1:8080
 cd mulca/prototype && python -m mulca_discord.web
 ```
 
-Development with hot reload: `npm run dev` (Vite on :5173, forwards `/api`, `/ws`,
-`/film` to the adapter on :8080).
+Development with hot reload: `npm run dev` (Vite on :5173, forwards `/api`, `/ws`
+to the adapter on :8080).
 
 ## Online preview (Vercel)
 
-Vercel hosts only the static site (landing, film, interface): MUCA-Server and
+Vercel hosts only the static site (landing, interface): MUCA-Server and
 the web adapter are long-running processes and stay on the demo laptop. On the
 preview the entry says so and keeps the forms disabled (it asks `/api/health`).
 
 ```bash
-npm run build                      # dist/ with the film and dist/vercel.json (SPA routes)
+npm run build                      # dist/ with dist/vercel.json (SPA routes)
 bash scripts/deploy-vercel.sh      # token from webapp/.env.vercel, or browser login
 ```
 
@@ -48,7 +48,7 @@ the live proof.
 
 | What | Command | Result 15/11 (M3) |
 |---|---|---|
-| Cards of every kind, Why?, Not now, panel (status, Ask why), state reducer, film titles (Vitest) | `npm test` | 28 passed |
+| Cards of every kind, Why?, Not now, panel (status, Ask why), state reducer (Vitest) | `npm test` | 28 passed |
 | End to end (Playwright, fake stack): charter; CS2 card + Why? + I'll take it; CS3 choice; Not now; planning + status + check-in + why with source; calendar link, feed and revocation | `npm run e2e` | 6 passed |
 | Accessibility WCAG 2.1 AA (axe-core, fake stack running) | `npm run axe` | 0 violations on landing, console with card, proactive card with Why? open, planning dialog, plan with status selects |
 | Web adapter (pytest) | `cd .. && python -m pytest tests/test_web.py` | 18 passed |
@@ -60,11 +60,11 @@ On the Linux shell of the Claude app, Chromium needs `libXdamage.so.1`
 
 | Path | What |
 |---|---|
-| `src/landing/FilmHero.tsx` | Scroll film on a canvas (436 frames, `film/public/desktop`), three beats on index cards, still version with reduced motion |
+| `src/landing/score/` | The 3D opening of the landing, still version with reduced motion |
 | `src/landing/Entry.tsx` | Data notice, create a space, join with a code |
 | `src/console/` | Console, chat, proposal card (charter, task_owner, delegation, decision; Why? and Not now on proactive cards), project panel, dialogs, `space.ts` (events -> state) |
 | `src/preview/` | Preview screens under `/preview` (Connections, Plan around calendars, Catch up, Reflection): sample data from `sample.ts`, no space, no token, no server; linked from the landing ("Next") and the sidebar |
 | `src/lib/` | HTTP calls, the WebSocket with reconnection, shared types |
 | `src/styles/tokens.css` | Colours (with contrast ratios), type scale, radii |
-| `film/` | Storyboard, keyframes, clips, `raccorda.py`, frames for the page |
+| `film/` | How the first landing film was made (storyboard, jobs, `raccorda.py`); its frames, no longer shown, are in the Git history before 22/12 |
 | `docs/` | Build notebook (`stato.md`), brief, design, decisions, screenshots |

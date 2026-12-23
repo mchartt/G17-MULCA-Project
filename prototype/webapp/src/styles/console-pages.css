@@ -13,7 +13,6 @@
 .seg__count { display: inline-grid; place-items: center; min-width: 1.35rem; height: 1.35rem; padding: 0 .35rem; border-radius: var(--r-pill); background: var(--canvas); color: var(--ink2); font-size: var(--t-cap); font-weight: 600; font-variant-numeric: tabular-nums; }
 .meter { position: relative; display: inline-block; width: 4.5rem; height: .4rem; border-radius: var(--r-pill); background: var(--inset); overflow: hidden; flex: none; }
 .meter i { position: absolute; inset: 0 auto 0 0; border-radius: inherit; background: var(--act); transition: width 400ms var(--ease); }
-.meter--wide { width: 100%; height: .5rem; margin-top: .4rem; }
 .due { font-size: var(--t-xs); color: var(--ink2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .due--late { color: var(--er); font-weight: 600; }
 .tag svg { margin-right: .3rem; font-size: .7em; }

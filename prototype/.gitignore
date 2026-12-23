@@ -9,3 +9,6 @@ data/
 voice-test/
 voice-debug/
 live-report.txt
+
+# Test coverage data.
+.coverage

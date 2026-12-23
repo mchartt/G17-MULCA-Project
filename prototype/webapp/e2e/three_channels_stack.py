@@ -172,7 +172,7 @@ async def main() -> None:
     )
     muca_url = f"ws://127.0.0.1:{MUCA_PORT}/"
     hub = WebHub(WebStore(tmp / "web.sqlite3"), muca_url)
-    web = create_web_app(hub, static_dir=E2E.parent / "dist", film_dir=E2E.parent / "film" / "public")
+    web = create_web_app(hub, static_dir=E2E.parent / "dist")
 
     # Discord: the real bridge, one linked text channel, a fake channel.
     channel = DiscordChannel()

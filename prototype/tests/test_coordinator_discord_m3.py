@@ -9,7 +9,6 @@ from __future__ import annotations
 import re
 from types import SimpleNamespace
 
-import pytest
 
 from muca_server.cognition.coordination.models import ProposalKind
 from muca_server.cognition.coordination.proposals import ProposalService

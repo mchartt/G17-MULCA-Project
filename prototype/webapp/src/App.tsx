@@ -26,7 +26,7 @@ function redirectInvite() {
 
 /**
  * The pages of the app:
- *   /          landing (film, how it works, link to /login)
+ *   /          landing (how it works, link to /login)
  *   /login     log in or create an account, then your projects
  *   /login/new the setup desk: name, brief and documents of a new project
  *   /space     the console of the space you opened

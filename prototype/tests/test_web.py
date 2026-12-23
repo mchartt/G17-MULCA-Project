@@ -226,27 +226,29 @@ async def test_with_muca_server_down_the_chat_still_works_and_says_so(hub):
 
 
 # ----------------------------------------------------------------------
-# Serving the built frontend and the film, invalid frames, the runner
+# Serving the built frontend, invalid frames, the runner
 # ----------------------------------------------------------------------
 
 
-async def test_the_app_serves_the_frontend_routes_and_the_film(tmp_path, hub):
+async def test_the_app_serves_the_frontend_routes_and_says_what_to_keep(tmp_path, hub):
     dist = tmp_path / "dist"
     (dist / "assets").mkdir(parents=True)
     (dist / "index.html").write_text("<html>app</html>")
     (dist / "assets" / "main.js").write_text("js")
     (dist / "favicon.svg").write_text("<svg/>")
-    film = tmp_path / "film" / "desktop"
-    film.mkdir(parents=True)
-    (film / "f_0001.jpg").write_bytes(b"jpg")
-    app = create_web_app(hub, static_dir=dist, film_dir=tmp_path / "film")
+    app = create_web_app(hub, static_dir=dist)
     async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://t") as api:
         assert (await api.get("/")).text == "<html>app</html>"
         assert (await api.get("/space/console")).text == "<html>app</html>"  # client-side route
         assert (await api.get("/favicon.svg")).text == "<svg/>"
         assert (await api.get("/assets/main.js")).text == "js"
-        assert (await api.get("/film/desktop/f_0001.jpg")).content == b"jpg"
         assert (await api.get("/..%2F..%2Fetc%2Fpasswd")).text == "<html>app</html>"
+        # The built files are kept (their names change with them), the page is asked again:
+        # it must never name the files of an older build.
+        assert "immutable" in (await api.get("/assets/main.js")).headers["cache-control"]
+        assert (await api.get("/space/console")).headers["cache-control"] == "no-cache"
+        missing = await api.get("/assets/gone.js")
+        assert missing.status_code == 404 and "immutable" not in missing.headers.get("cache-control", "")
 
 
 async def test_an_invalid_frame_gets_an_error_and_the_socket_stays_open(web):

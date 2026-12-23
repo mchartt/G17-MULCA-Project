@@ -108,11 +108,19 @@ class ClickFrame(BaseModel):
     request_id: str = Field(default="", alias="requestId", max_length=64)
 
 
+class BuiltFiles(StaticFiles):
+    """The files Vite built. Their names change with their content, so a browser can keep them."""
+
+    def file_response(self, *args, **kwargs) -> Response:
+        response = super().file_response(*args, **kwargs)
+        response.headers["Cache-Control"] = "public, max-age=31536000, immutable"
+        return response
+
+
 def create_web_app(
     hub: WebHub,
     *,
     static_dir: str | Path | None = None,
-    film_dir: str | Path | None = None,
     allowed_origins: list[str] | None = None,
 ) -> FastAPI:
     app = FastAPI(title="Cadence web adapter", docs_url=None, redoc_url=None)
@@ -327,19 +335,18 @@ def create_web_app(
         finally:
             hub.disconnect(ws, member)
 
-    if film_dir and Path(film_dir).is_dir():
-        app.mount("/film", StaticFiles(directory=str(film_dir)), name="film")
     if static_dir and Path(static_dir).is_dir():
         root = Path(static_dir)
-        app.mount("/assets", StaticFiles(directory=str(root / "assets")), name="assets")
+        app.mount("/assets", BuiltFiles(directory=str(root / "assets")), name="assets")
 
         @app.get("/{path:path}")
         async def spa(path: str) -> FileResponse:
             # Real files (favicon, og image) as they are; every route of the app -> index.html.
             candidate = (root / path).resolve()
             if path and candidate.is_file() and root.resolve() in candidate.parents:
-                return FileResponse(candidate)
-            return FileResponse(root / "index.html")
+                return FileResponse(candidate, headers={"Cache-Control": "public, max-age=86400"})
+            # Asked again at every visit: it names the files of the current build.
+            return FileResponse(root / "index.html", headers={"Cache-Control": "no-cache"})
 
     return app
 

@@ -32,7 +32,7 @@ from .messages import Notices
 from .muca_client import MucaWsClient
 from .permissions import missing_permissions
 from .sessions import RESTART_WAIT_SECONDS, Scope, ScopeSession, SessionRegistry
-from .usage import LISTEN, STOP, TEXT, UsageMeter
+from .usage import LISTEN, STOP, UsageMeter
 
 logger = logging.getLogger(__name__)
 

@@ -43,20 +43,24 @@ trap 'stop_all; exit 0' TERM INT
 python -m muca_server.run_server &
 SERVER=$!
 
-i=0
-until python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/', timeout=2)" 2>/dev/null; do
-  i=$((i + 1))
-  if [ "$i" -gt 60 ] || ! kill -0 "$SERVER" 2>/dev/null; then
-    echo "MUCA-Server did not start" >&2
-    stop_all
-    exit 1
-  fi
-  sleep 1
-done
+# In the background with "wait", here and below: a SIGTERM is then handled at
+# once, not when the wait is over.
+python /app/wait_up.py http://127.0.0.1:8000/ "$SERVER" &
+if ! wait $!; then
+  echo "MUCA-Server did not start" >&2
+  stop_all
+  exit 1
+fi
 echo "MUCA-Server is up; starting the web adapter on port ${PORT:-8080}"
 
 python -m mulca_discord.web &
 ADAPTER=$!
+
+# The web app first, then the chat channels: starting all three together on
+# Render's small CPU kept the page waiting about three times as long. If the
+# web adapter does not come up, the loop at the end stops the container.
+python /app/wait_up.py "http://127.0.0.1:${MULCA_WEB_PORT:-${PORT:-8080}}/api/health" "$ADAPTER" &
+wait $! || true
 
 # The chat channels are optional: each starts only if its tokens are set in
 # Render (Environment). They must run here, next to MUCA-Server: linked

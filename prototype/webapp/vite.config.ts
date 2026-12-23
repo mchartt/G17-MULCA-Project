@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
 // In development the web adapter (python -m mulca_discord.web) runs on :8080;
-// the dev server forwards the API, the socket and the film frames to it.
+// the dev server forwards the API and the socket to it.
 const ADAPTER = "http://127.0.0.1:8080";
 
 export default defineConfig({
@@ -10,7 +10,6 @@ export default defineConfig({
   server: {
     proxy: {
       "/api": ADAPTER,
-      "/film": ADAPTER,
       "/ws": { target: ADAPTER, ws: true },
     },
   },

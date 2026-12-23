@@ -87,7 +87,7 @@ from discord import app_commands
 from . import courses, messages
 from .dispatch import split_message
 from .links import BotRecord, Link
-from .messages import DIARY_FORM_URL, DIARY_MESSAGE
+from .messages import DIARY_MESSAGE
 from .muca_client import (
     MucaConnectionLost,
     fetch_episodic_export,

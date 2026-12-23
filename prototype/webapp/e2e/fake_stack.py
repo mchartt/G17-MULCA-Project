@@ -1,7 +1,7 @@
 """
 Offline stack for the browser tests and for rehearsing the demo without Azure:
 an in-process MUCA-Server with the coordinator on and a FAKE model, plus the
-web adapter serving the built app and the film. No network, no cost. Never
+web adapter serving the built app. No network, no cost. Never
 use it for the live run.
 
 What is fake (and only here):
@@ -297,7 +297,6 @@ async def main() -> None:
     web = create_web_app(
         hub,
         static_dir=PROTOTYPE / "webapp" / "dist",
-        film_dir=PROTOTYPE / "webapp" / "film" / "public",
     )
     servers = [
         uvicorn.Server(uvicorn.Config(muca, host="127.0.0.1", port=MUCA_PORT, log_level="warning")),

@@ -82,3 +82,23 @@ services:
         sync: false
       - key: SLACK_APP_TOKEN
         sync: false
+
+  # The documentation as a book you can leaf through. Its own image, built by
+  # .github/workflows/flipbook.yml when the book changes. It takes the place of
+  # the static site of the same name (branch flipbook), which Render had to
+  # build. One-time setup, after the first image is published:
+  #   1. GitHub > the package g17-mulca-flipbook must be Public.
+  #   2. Render > New > Web Service > Existing Image:
+  #      ghcr.io/mchartt/g17-mulca-flipbook:gitlab-dev, plan Free, Frankfurt.
+  #      A static site cannot be switched to an image, so the address is new.
+  #   3. Its Deploy Hook goes into the GitHub repository secret
+  #      RENDER_FLIPBOOK_DEPLOY_HOOK_URL.
+  # Like every free web service it sleeps after 15 minutes without visits.
+  - type: web
+    name: cadence-flipbook
+    runtime: image
+    image:
+      url: ghcr.io/mchartt/g17-mulca-flipbook:gitlab-dev
+    plan: free
+    region: frankfurt
+    healthCheckPath: /

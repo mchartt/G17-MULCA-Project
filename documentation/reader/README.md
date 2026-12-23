@@ -45,17 +45,20 @@ app's `node_modules`; adjust the path in the script if needed).
   opens it.
 - `?nointro` in the address skips the opening animation.
 
-## Hosting (not done yet: needs the team's go-ahead)
+## Hosting
 
-**GitHub Pages.** Create a repository (it can be private only on paid plans;
-Pages on a free account needs a public repository), put the contents of
-`dist/` on a `gh-pages` branch or in `/docs` on `main`, then Settings → Pages →
-choose that branch and folder. The site works under `/<repo>/` because the
-build uses relative paths.
+The site is a Docker image (`deploy/flipbook/Dockerfile`): the reader built
+from this folder, `../output/documentation.pdf` and nginx. A merge into
+`gitlab-dev` that changes one of them publishes
+`ghcr.io/mchartt/g17-mulca-flipbook` (`.github/workflows/flipbook.yml`) and
+tells Render to download it. The one-time setup is in `render.yaml`, at
+`cadence-flipbook`.
 
-**Vercel.** `npx vercel deploy dist --prod` from this folder (asks to log in the
-first time), or import the repository in the Vercel dashboard with build command
-`npm run build`, output directory `dist`, root directory `reader`. Static
-hosting is free on the Hobby plan.
+```bash
+# from the root of the repository
+docker build -f deploy/flipbook/Dockerfile -t flipbook .
+docker run --rm -p 8080:10000 flipbook   # http://127.0.0.1:8080
+```
 
-Either way the PDF is public at `…/book.pdf` once deployed.
+The PDF is public at `…/book.pdf`. The image also draws the cover of the
+opening animation from the first page of the PDF; `npm run build` alone does not.

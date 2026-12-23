@@ -1,0 +1,5 @@
+**/node_modules
+**/dist
+documentation/reader/public/book.pdf
+documentation/reader/public/brand
+documentation/reader/public/reader.json

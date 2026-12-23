@@ -2,7 +2,7 @@
 # Apart from ci.yml: only a change to the book rebuilds it, and it never waits
 # for the tests of Cadence. Pull requests only build and start it; a push to
 # gitlab-dev also publishes it and tells Render to download it.
-# One-time setup: see cadence-flipbook in render.yaml.
+# One-time setup: see deploy/flipbook/render.yaml.
 name: Flipbook
 
 on:

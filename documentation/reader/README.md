@@ -51,8 +51,8 @@ The site is a Docker image (`deploy/flipbook/Dockerfile`): the reader built
 from this folder, `../output/documentation.pdf` and nginx. A merge into
 `gitlab-dev` that changes one of them publishes
 `ghcr.io/mchartt/g17-mulca-flipbook` (`.github/workflows/flipbook.yml`) and
-tells Render to download it. The one-time setup is in `render.yaml`, at
-`cadence-flipbook`.
+tells Render to download it. The one-time setup is at the top of
+`deploy/flipbook/render.yaml`.
 
 ```bash
 # from the root of the repository

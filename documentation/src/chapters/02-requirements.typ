@@ -4,9 +4,9 @@
 
 == The problem in one evening
 
-Four classmates prepare a twenty-minute oral presentation on a small research topic: a slide deck, a one-page handout and a short live demo, then questions from the examiners. Nobody is the leader. In the group chat they agree that the theory slide needs two or three solid sources, and the conversation moves on to fonts. Three days later each of them thinks someone else is collecting the sources. On the same evening Giulia books the room for the full rehearsal on Wednesday; the slides are due the day before, and nobody asks what happens to the rehearsal if they slip. And the choice between Google Slides and Keynote, settled last week, is argued again.
+Three classmates prepare a twenty-minute oral presentation on a small research topic: a slide deck, a one-page handout and a short live demo, then questions from the examiners. Nobody is the leader. In the group chat they agree that the theory slide needs two or three solid sources, and the conversation moves on to fonts. Three days later each of them thinks someone else is collecting the sources. On the same evening Giulia books the room for the full rehearsal on Wednesday; the slides are due the day before, and nobody asks what happens to the rehearsal if they slip. And the choice between Google Slides and Keynote, settled last week, is argued again.
 
-#sidenote[The scenario is illustrative. The same three patterns happened in our own AUI group: a user-test questionnaire nobody took, documentation that waited on wireframes, and "Figma or Framer" discussed again and again (FigJam, section 01).]
+#sidenote[The scenario is fictional. The same three patterns happened in our own AUI group: a user-test questionnaire nobody took, documentation that waited on wireframes, and "Figma or Framer" discussed again and again.]
 
 Nothing in this story is a lack of skill. Among peers, the coordinating work has no owner: who does what, what waits on what, which choices are closed. Kirschner et al. call this the _transaction cost_ of collaboration, the overhead of "setting up, enforcing, and maintaining the reciprocal obligations" that keep a team together @kirschner2018.
 
@@ -14,14 +14,14 @@ Nothing in this story is a lack of skill. Among peers, the coordinating work has
 
 - *Primary end users: the students of one project group.* Three to five peers from the same course, often with different backgrounds (in our case three engineers and a product designer). Nobody has authority over the others. The project is graded and its dates are fixed.
 - *Secondary stakeholders: the professor and the tutors.* They set the assignment, the dates and the grade. They do not see the chat, and Cadence never reports on individuals. Chapter 3 explains why.
-- *External system: Azure OpenAI.* The model provider receives the last 20 chat messages with the instructions. Its data policy is a privacy constraint on what Cadence may send.
+- *External system: Azure OpenAI.* The model provider receives the last 20 chat messages with the instructions, the plan, and the files and photos a member shares. Its data policy limits what Cadence may send. A question for the web carries no name, contact or passage of the project.
 
 == UNG model
 
 @fig-ung uses the UNG notation of Lesson 2. Needs are properties of the students, goals properties of Cadence.
 
 #figure(wide(image("../../diagrams/v2/ung.svg", width: 100%)),
-  caption: [UNG model of Cadence. Content from the FigJam board, section 01, checked against the code on 24 Nov 2026.]) <fig-ung>
+  caption: [UNG model of Cadence: the needs of the students and the goals of the agent that answers them.]) <fig-ung>
 
 Two needs shaped Cadence more than the others. *N3*, _find out early if my part waits for someone else's_, is invisible by definition: the person who is blocked may not know it yet, so a tool that waits to be asked cannot help. *N7*, _get help without being told what to do_, sets the tone of everything Cadence says and is the reason for the confirm gate.
 
@@ -29,7 +29,7 @@ Two needs shaped Cadence more than the others. *N3*, _find out early if my part 
 
 *Context.* Members read the chat at different times, often days apart, which is why Cadence offers a catch-up "since your last catch-up". They write in Italian and English, and Cadence answers in the language of the message. A project lasts three to eight weeks, with rushes before each deadline.
 
-*Constraints.* Course dates are fixed, so the model is told never to propose moving a deadline; when a date is at risk it proposes to change the scope or the order of work, and only a member can change a milestone. The team is small and runs on Azure for Students credits, so the spacing rules run before any model call and a vetoed card costs nothing. Cadence is built on the lab's MUCA-Server and MULCA and must not break the lab's behaviour or its voice path @lab2026. The free hosting sleeps after fifteen minutes and loses its files on restart. Every change needs a member's click, and no score or ranking of people is ever computed.
+*Constraints.* Course dates are fixed, so the model is told never to propose moving a deadline; when a date is at risk it proposes to change the scope or the order of work, and only a member can change a milestone. The budget is that of Azure for Students credits: the spacing rules run before a card is written, so a vetoed card costs no draft. Cadence is built on the lab's MUCA-Server and MULCA and must not break the lab's behaviour or its voice path @lab2026. The free hosting sleeps after fifteen minutes and loses its files on restart. Every change needs a member's click, and no score or ranking of people is ever computed.
 
 == Use cases
 
@@ -46,6 +46,8 @@ Two needs shaped Cadence more than the others. *N3*, _find out early if my part 
   [UC9], [Ask Cadence directly], [Questions about the plan, "why did we decide X?", catch-up after time away],
   [UC10], [Work from Discord or Slack], [A channel is linked to the space; the same plan and cards appear in every linked channel],
   [UC11], [Look back as a group], [Weekly reflection with group-level facts, no individual scores],
+  [UC12], [Share a file or a photo], [Cadence reads the notes or the whiteboard and proposes what changes in the plan; the file goes to the Library],
+  [UC13], [Get a public fact (CS8)], [A member asks, or nobody in the chat knows it: Cadence searches the web and answers with its sources],
 ))
 
 == From need to capability
@@ -58,5 +60,5 @@ Two needs shaped Cadence more than the others. *N3*, _find out early if my part 
   [N4 decide once, remember why], [G4 close choices, keep the reason], [Options with the members' own arguments; _Keep_ or _Reopen_ when a choice returns], [CS3, K3, decision log, `/why`],
   [N5, N8 keep up; see how we work], [G5 catch-up and reflection], [Catch up since your last catch-up; reflection with group facts only], [catch-up, reflection page],
   [N7 help without orders], [G6 nothing changes without a click], [Dashed card until confirmed; _Why?_ shows the evidence], [confirm gate: first valid click wins, one transaction],
-  [N6, N7 share the organising, no boss], [G7 speak only when it helps], [Unsolicited cards spaced in code: 2 messages and 60 seconds for owner, decision and blocker cards, 10 messages and 5 minutes for the others; _Not now_], [rules R1–R12 in code, never left to the model],
+  [N6, N7 share the organising, no boss], [G7 speak only when it helps], [Unsolicited cards spaced in code: 60 seconds for a blocker, 2 minutes for an owner or a decision, 5 minutes for the others; _Not now_], [rules R1–R15 in code, never left to the model],
 ))

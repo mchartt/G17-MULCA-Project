@@ -1,8 +1,12 @@
 // Captures authentic screenshots of the current Cadence web app for the book.
 // Runs against doc_stack.py (real app + real server rules, scripted model text).
-// Usage: node capture.mjs <outDir>   (CHROME and BASE env vars)
-import { chromium } from "@playwright/test";
-import { mkdirSync, writeFileSync } from "node:fs";
+// Run from prototype/webapp, where Playwright is installed:
+//   node ../../documentation/scripts/capture/capture.mjs <outDir>   (CHROME and BASE env vars)
+// DOCS is the folder made by sample_documents.py: its files go in the Library.
+// The browser takes its clock from the stack, which runs on the day of the story.
+import { createRequire } from "node:module";
+import { mkdirSync, readdirSync, writeFileSync } from "node:fs";
+const { chromium } = createRequire(`${process.cwd()}/`)("@playwright/test");
 
 const out = process.argv[2];
 mkdirSync(out, { recursive: true });
@@ -13,8 +17,9 @@ const vp = { width: 1440, height: 900 };
 let n = 0;
 async function ctx(viewport = vp) {
   const c = await browser.newContext({ viewport, deviceScaleFactor: 2, reducedMotion: "reduce", locale: "en-GB", timezoneId: "Europe/Rome" });
-  const p = await c.newPage();
-  return p;
+  await c.clock.install({ time: new Date((await fetch(BASE)).headers.get("date")) });
+  c.setDefaultTimeout(10000);
+  return c.newPage();
 }
 async function shot(page, name, opts = {}) {
   await page.waitForTimeout(opts.wait ?? 700);
@@ -24,8 +29,17 @@ async function shot(page, name, opts = {}) {
   log.push({ name, url: page.url(), at: new Date().toISOString() });
   console.log("shot", name);
 }
+// The same screen, as tall as the browser window of the laptop mockup (devices_v2/make.py).
+async function fit(page, name, target) {
+  await page.setViewportSize({ width: 1440, height: 858 });
+  await page.waitForTimeout(500);
+  if (target) await target.scrollIntoViewIfNeeded();
+  await shot(page, `${name}-fit`);
+  await page.setViewportSize(vp);
+  await page.waitForTimeout(500);
+}
 async function step(label, fn) {
-  try { await fn(); } catch (e) { console.log("STEP FAILED", label, String(e).split("\n")[0]); log.push({ failed: label, error: String(e).split("\n")[0] }); }
+  try { await fn(); } catch (e) { console.log("STEP FAILED", label, String(e).split("\n").slice(0, 3).join(" ")); log.push({ failed: label, error: String(e).split("\n")[0] }); }
 }
 let counter = 0;
 async function signUp(page, name, { skip = true } = {}) {
@@ -176,6 +190,14 @@ await step("cs5", async () => {
   const card = sara.locator(".card", { hasText: "Collect the sources" }).last();
   await card.scrollIntoViewIfNeeded();
   await shot(sara, "16-cs5-owner-card");
+  await fit(sara, "16-cs5-owner-card", card);
+  await sara.setViewportSize({ width: 390, height: 844 });
+  await sara.waitForTimeout(800);
+  await sara.locator(".card", { hasText: "Collect the sources" }).last().scrollIntoViewIfNeeded();
+  await sara.evaluate(() => window.scrollBy(0, 0));
+  await shot(sara, "m-cs5-card");
+  await sara.setViewportSize(vp);
+  await sara.waitForTimeout(800);
   await card.getByRole("button", { name: "Why?" }).click();
   await sara.waitForTimeout(500);
   await shot(sara, "17-cs5-why-crop", { locator: card });
@@ -191,11 +213,20 @@ await step("cs7", async () => {
   await sara.waitForTimeout(3500);
   await say(giulia, "I'll book room B4 for the rehearsal on Wednesday afternoon");
   await say(sara, "Perfect, Wednesday works for me");
-  await sara.waitForTimeout(4000);
+  await sara.waitForTimeout(2500);
   const card = sara.locator(".card", { hasText: "Possible dependency" }).last();
   await card.scrollIntoViewIfNeeded();
   await shot(sara, "19-cs7-dependency-card");
+  await sara.setViewportSize({ width: 390, height: 844 });
+  await sara.waitForTimeout(800);
+  await sara.locator(".card", { hasText: "Possible dependency" }).last().scrollIntoViewIfNeeded();
+  await shot(sara, "m-cs7-card");
+  await sara.setViewportSize(vp);
+  await sara.waitForTimeout(800);
   await shot(sara, "19b-cs7-crop", { locator: card });
+  await card.getByRole("button", { name: "Yes, it depends" }).click();
+  await sara.waitForTimeout(1200);
+  await shot(sara, "19c-cs7-confirmed-crop", { locator: sara.locator(".card").last() });
 });
 await step("cs3", async () => {
   await say(luca, "Google Slides or Keynote for the deck?");
@@ -224,11 +255,86 @@ await step("cs2", async () => {
   await sara.waitForTimeout(1000);
   await shot(sara, "23-cs2-notnow-crop", { locator: card });
 });
-// ---------- 6. Pages ----------
+// ---------- 6. A fact from the web, looked up unasked (CS8), and a formatted answer ----------
+await step("cs8", async () => {
+  await sara.waitForTimeout(4000);
+  await say(luca, "For the mockups in the demo: is the free Figma plan enough for the three of us?");
+  await say(giulia, "No idea, and I can't start the mockups until we know");
+  await sara.getByText("searching the web").waitFor({ timeout: 15000 });
+  await shot(sara, "40-web-searching", { wait: 200 });
+  const pill = sara.getByRole("button", { name: /3 web sources/ });
+  await pill.waitFor();
+  const answer = sara.locator(".msg", { has: pill });
+  await shot(sara, "41-web-answer");
+  await shot(sara, "41b-web-answer-crop", { locator: answer });
+  await pill.click();
+  await shot(sara, "42-web-sources");
+  await fit(sara, "42-web-sources", answer);
+  await sara.keyboard.press("Escape");
+  await sara.setViewportSize({ width: 390, height: 844 });
+  await sara.waitForTimeout(800);
+  await answer.scrollIntoViewIfNeeded();
+  await sara.evaluate(() => document.activeElement?.blur());
+  await shot(sara, "m-web-answer");
+  await sara.setViewportSize(vp);
+});
+await step("formatted answer", async () => {
+  await say(giulia, "Cadence, how do we work out the SUS score?");
+  const answer = sara.locator(".msg", { hasText: "better than average" });
+  await answer.waitFor({ timeout: 15000 });
+  await shot(sara, "43-formatted-answer");
+  await shot(sara, "43b-formatted-answer-crop", { locator: answer });
+});
+// ---------- 7. The plan a few days on, by hand, and the Library ----------
+async function edit(page, title, { status, progress, about }) {
+  await page.locator(".task-card", { hasText: title }).locator(".task-card__main").click();
+  const sheet = page.locator("dialog[open]");
+  await sheet.getByLabel("Description").fill(about);
+  await sheet.getByLabel("Status").selectOption(status);
+  if (progress) await sheet.getByLabel(/^Progress/).fill(String(progress));
+  await sheet.getByRole("button", { name: "Save" }).click();
+  await page.waitForTimeout(900);
+}
+async function link(page, task, needs) {
+  await page.getByRole("button", { name: "Link tasks" }).click();
+  const popup = page.locator("dialog[open]");
+  await popup.getByRole("combobox").first().selectOption({ label: task });
+  for (const need of needs) await popup.getByLabel(need, { exact: true }).check();
+  await popup.getByRole("button", { name: "Save" }).click();
+  await page.waitForTimeout(900);
+}
+await step("plan by hand", async () => {
+  await showPage(sara, "Dependencies");
+  await link(sara, "Slides deck", ["Literature review on collaborative cognitive load"]);
+  await link(sara, "Handout with references", ["Collect the sources for the theory slide"]);
+  await link(sara, "Full rehearsal", ["Slides deck"]);
+  await sara.getByRole("button", { name: "Tidy up" }).click();
+  await showPage(sara, "Tasks");
+  await sara.getByRole("tab", { name: /^To do/ }).click();
+  await edit(sara, "Handout with references", { status: "todo", about: "One page, printed for the examiners." });
+  await edit(sara, "Full rehearsal", { status: "todo", about: "Room B4, Wednesday afternoon, 20 minutes on the clock." });
+  await edit(sara, "Live demo of the study app", { status: "doing", progress: 30, about: "Three screens, no login step." });
+  await edit(sara, "Slides deck", { status: "doing", progress: 40, about: "15 slides at most, one idea each." });
+  await edit(sara, "Literature review", { status: "doing", progress: 70, about: "Eight papers read, notes in the Library." });
+  await edit(sara, "Collect the sources", { status: "done", about: "Two papers and one book chapter." });
+});
+await step("library", async () => {
+  const docs = process.env.DOCS;
+  await showPage(sara, "Library");
+  await sara.getByRole("button", { name: "Add a document" }).click();
+  const popup = sara.getByRole("dialog", { name: "Add documents" });
+  await sara.getByTestId("add-documents").setInputFiles(readdirSync(docs).map((name) => `${docs}/${name}`));
+  await popup.getByText(/files added/).waitFor();
+  await popup.getByRole("button", { name: "Done" }).click();
+  await sara.waitForTimeout(6000); // the banners go away
+  await shot(sara, "44-page-library");
+});
+// ---------- 8. Pages ----------
 for (const [pg, name] of [["Tasks", "24-page-tasks"], ["Dependencies", "25-page-dependencies"], ["Milestones", "26-page-milestones"], ["Decisions", "27-page-decisions"], ["Reflection", "28-page-reflection"]]) {
   await step("page " + pg, async () => {
     await showPage(sara, pg);
     await sara.waitForTimeout(1200);
+    if (pg === "Tasks") await sara.getByRole("tab", { name: /^Due soon/ }).click();
     await shot(sara, name);
   });
 }
@@ -258,7 +364,7 @@ await step("connect dialog", async () => {
   await shot(sara, "32-connect-channels");
   await sara.keyboard.press("Escape");
 });
-// ---------- 7. Mobile ----------
+// ---------- 9. Mobile ----------
 await step("mobile", async () => {
   const m = await ctx({ width: 390, height: 844 });
   await m.goto(BASE + "/");

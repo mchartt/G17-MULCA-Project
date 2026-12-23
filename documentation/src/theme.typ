@@ -103,9 +103,16 @@
   set text(font: sans, size: 8pt, fill: ink, number-type: "lining", number-width: "tabular")
   set par(justify: false, first-line-indent: 0pt, leading: 0.5em)
   set text(hyphenate: false)
+  // the first row is the header: repeated after a page break; a row never splits
+  set table.cell(breakable: false)
+  let cells = args.pos()
+  if cells.first().func() != table.header {
+    let n = args.named().columns.len()
+    cells = (table.header(..cells.slice(0, n)), ..cells.slice(n))
+  }
   table(align: left + top, stroke: (x, y) => (bottom: if y == 0 { 0.8pt + ink } else { 0.4pt + rule-c }),
     inset: (x: 5pt, top: 4.6pt, bottom: 4.6pt), fill: none,
-    ..args)
+    ..args.named(), ..cells)
 }
 #let th(body) = text(font: sans, size: 7.8pt, weight: 500, fill: ink, body)
 #let num(body) = text(font: mono, size: 7.6pt, body)

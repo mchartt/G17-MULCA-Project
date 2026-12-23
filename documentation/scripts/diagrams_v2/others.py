@@ -37,24 +37,22 @@ def deployment():
     A, AW = 414, 68
     rowh = 40
     ya, yb, yc = top + 10, top + 10 + rowh + 12, top + 10 + 2 * (rowh + 12)
-    gL = d.group(L, top - 14, LW, 3 * rowh + 2 * 12 + 30, "Laptop or phone", "device-laptop")
+    d.group(L, top - 14, LW, 3 * rowh + 2 * 12 + 30, "Laptop or phone", "device-laptop")
     br = d.node(L + 6, ya + 8, LW - 12, "Browser", None, "browser", h=rowh - 8)
     da = d.node(L + 6, yb + 8, LW - 12, "Discord app", None, "brand-discord", h=rowh - 8)
     sa = d.node(L + 6, yc + 8, LW - 12, "Slack app", None, "brand-slack", h=rowh - 8)
-    gh = d.node(M - 24, yc + rowh + 14, MW + 24, "GitHub Actions", "tests, builds the image", "brand-github", h=34)
-    api = d.node(M, yb + 8, MW, "Discord and Slack APIs", "bot events, buttons", "cloud", h=yc + rowh - yb - 8)
+    api = d.node(M, yb + 8, MW, "Discord and Slack APIs", "bot events, buttons, voice", "cloud", h=yc + rowh - yb - 8)
     gR = d.group(R, top - 14, RW, 3 * rowh + 2 * 12 + 30 + 52, "Render, Frankfurt", "brand-docker", "one container")
     sw = 74
     web = d.node(R + 6, ya + 8, sw, "Web app + adapter", None, h=rowh - 2)
     bots = d.node(R + 6, yb + 8, sw, "Discord client, Slack hub", None, h=yc + rowh - yb - 8)
-    ms = d.node(R + 6 + sw + 8, ya + 8, RW - sw - 20, "MUCA-Server", "Cadence coordinator: judge, rules, writer, confirm gate", None, h=yc + rowh - ya - 8)
+    ms = d.node(R + 6 + sw + 8, ya + 8, RW - sw - 20, "MUCA-Server", "Cadence coordinator: judge, rules, writer, web research, confirm gate", None, h=yc + rowh - ya - 8)
     db = d.node(R + 6, yc + rowh + 14, RW - 12, "SQLite files", "plan, cards, memory", "database", h=34)
-    az = d.node(A, ya + 8, AW, "Azure OpenAI", "France Central", "cloud", h=yc + rowh - ya - 8)
-    sb = d.node(A, yc + rowh + 14, AW, "Supabase", "copy, files", "database", h=34)
+    az = d.node(A, ya + 8, AW, "Azure OpenAI", "France Central: models and web search", None, h=yc + rowh - ya - 8)
+    sb = d.node(A, yc + rowh + 14, AW, "Supabase Storage", "data copy, files", None, h=44)
     # straight from the browser to the web app: nothing sits in between
     d.line([(br.r, br.cy), (web.x, br.cy)])
     d.label((br.r + web.x) / 2, br.cy - 3, "HTTPS and WebSocket", size=6.6)
-    d.line([gh.right(), (gR.x if gR else R, gh.cy)], dash="3 2")
     d.line([db.right(), (sb.x, db.cy)])
     d.line([da.right(), (api.x, da.cy)])
     d.line([sa.right(), (api.x, sa.cy)])
@@ -63,7 +61,18 @@ def deployment():
     d.line([bots.right(), (ms.x, bots.cy)])
     d.line([(ms.cx, ms.b), (ms.cx, db.y)])
     d.line([ms.right(0.5), (az.x, ms.y + ms.h * 0.5)])
-    d.label((ms.r + az.x) / 2, ms.y + ms.h * 0.5 - 3, "HTTPS", size=6.6)
+    d.label((ms.r + az.x) / 2, ms.y + ms.h * 0.5 - 3, "HTTPS", size=6, bg=False)
+    # how a new version gets there
+    yr = gR.b + 26
+    rel = d.group(0, yr, 398, 66, "Every merge into gitlab-dev", "git-merge")
+    nh, ny = 34, yr + 25
+    vc = d.node(6, ny, 98, "Vercel", "flipbook of this document", "book", h=nh)
+    gh = d.node(M, ny, MW, "GitHub", "code and tests", "brand-github", h=nh)
+    reg = d.node(R + 6, ny, RW - 12, "Container registry", "image built by GitHub Actions", "package", h=nh)
+    d.line([gh.left(), vc.right()], dash="3 2")
+    d.line([gh.right(), reg.left()], dash="3 2")
+    d.line([reg.top(), (reg.cx, gR.b)], dash="3 2")
+    d.label(reg.cx + 4, gR.b + 16, "Render downloads the image", size=6.6, anchor="start", bg=False)
     print(d.save("deployment"))
 
 
@@ -81,30 +90,32 @@ def entity(d, x, y, w, name, attrs, accent=False):
 
 def datamodel():
     d = D(482)
-    w, g = 106, 20
+    w, g = 105.5, 20
     cx = [i * (w + g) for i in range(4)]
-    r1, r2, r3 = 0, 78, 170
+    r1, r2, r3 = 0, 84, 176
     ch = entity(d, cx[0], r1, w, "coord_charter", ["goal, deliverables", "confirmed_by, confirmed_at"])
     mi = entity(d, cx[1], r1, w, "coord_milestone", ["milestone_id", "title, due_date"])
+    entity(d, cx[2], r1, w, "coord_document", ["document_id, name, text", "added_by, added_at, file"])
+    entity(d, cx[3], r1, w, "web_answer", ["question, answer", "found_at, until"])
     me = entity(d, cx[0], r2, w, "coord_member", ["member_id, display_name", "discipline, skills", "weekly_hours"])
     ta = entity(d, cx[1], r2, w, "coord_task", ["task_id, title", "owner_id, due_date", "status, progress"])
-    de = entity(d, cx[2], r2, w, "coord_task_dependency", ["task_id, depends_on", "source: card and chat line"])
+    de = entity(d, cx[2], r2, w, "coord_task_dependency", ["task_id, depends_on", "source: card, chat line"])
+    ck = entity(d, cx[3], r2, w, "coord_progress_checkin", ["task_id, due_date", "asked_at, answer"])
     dc = entity(d, cx[0], r3, w, "coord_decision", ["decision_id, question", "choice, reason, source", "reopened_at, reopened_by"])
-    pr = entity(d, cx[1] + 30, r3, w, "coord_proposal", ["proposal_id, kind, status", "payload, rationale", "expires_at, resolved_by"], accent=True)
-    sn = entity(d, cx[2] + 30, r3, w, "coord_snooze", ["strategy_id, topic_key", "until"])
+    pr = entity(d, cx[1], r3, w, "coord_proposal", ["proposal_id, kind, status", "payload, rationale", "expires_at, resolved_by"], accent=True)
+    sn = entity(d, cx[2], r3, w, "coord_snooze", ["strategy_id, topic_key", "until"])
+    fb = entity(d, cx[3], r3, w, "coord_feedback", ["proposal_id, member_id", "at"])
     d.line([ch.right(0.55), (mi.x, ch.y + ch.h * 0.55)])
     d.line([me.right(0.35), (ta.x, me.y + me.h * 0.35)])
     d.line([ta.right(0.35), (de.x, ta.y + ta.h * 0.35)])
+    d.line([ta.top(), (ta.cx, r2 - 12), (ck.cx, r2 - 12), ck.top()])
     d.line([me.bottom(0.3), (me.x + me.w * 0.3, dc.y)])
-    gy = (me.b + pr.y) / 2 + 4
+    gy = (me.b + pr.y) / 2
     d.line([me.bottom(0.75), (me.x + me.w * 0.75, gy), (pr.cx, gy), pr.top()])
     d.line([pr.right(0.4), (sn.x, pr.y + pr.h * 0.4)], dash="3 2")
+    d.line([pr.bottom(), (pr.cx, pr.b + 12), (fb.cx, pr.b + 12), fb.bottom()])
     # legend
-    lx = cx[3] - 6
-    d.text(lx, r1 + 10, "Each arrow: one row", 7, 400, INK3)
-    d.text(lx, r1 + 19, "to many rows.", 7, 400, INK3)
-    d.text(lx, r1 + 32, "Dashed: a Not now on", 7, 400, INK3)
-    d.text(lx, r1 + 41, "a card silences a topic.", 7, 400, INK3)
+    d.text(0, pr.b + 28, "Each arrow: one row to many rows. Dashed: a Not now on a card silences a topic.", 7, 400, INK3)
     print(d.save("datamodel"))
 
 

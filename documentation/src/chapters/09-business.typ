@@ -18,24 +18,45 @@ Cadence joins the group's existing Discord, Slack or web space, reads the chat, 
 
 == Cost to run
 
-The model cost of one card is small. In the team's logged live run of 15 November, each card draft cost between \$0.0027 and \$0.0039, and the judge cost about \$0.0005 per message; the whole run cost about \$0.01. The plan-opener run of 19 November cost about \$0.054 in total. These figures come from the server's own cost estimate per call, based on the providers' list prices; we did not check them against an Azure invoice.
+The estimate multiplies three things: the list prices of December 2026 @openaiprice2026 @bingprice2026, the cost per call that the server logs, and an assumed week of a busy group. It is not read from an Azure bill. Azure Global Standard is taken at the same price as OpenAI. The script is `documentation/evaluation/cost_model.py`.
 
-With these numbers we can estimate one group-week. A busy group writing 300 messages a week, with ten cards, costs about 300 × \$0.0005 + 10 × \$0.0035 ≈ *\$0.19 per week* in model calls. A seven-week project is then under \$1.50 per group. This is our estimate from logged prices and an assumed message volume, not a measured average; voice transcription and catch-up summaries would add to it.
+#figure(wide(ttable(columns: (1.5fr, 2.7fr, 0.8fr, 0.8fr),
+  th[One group, one week], th[Unit cost], th[Small judge], th[Live judge],
+  [300 messages read by the judge], [\$0.0005 each, logged on 15 November with `gpt-realtime-2.1-mini`; \$0.0033 with `gpt-realtime-2.1`, scaled by the input price], [\$0.15], [\$1.00],
+  [10 card drafts], [\$0.0035 each; logged between \$0.0027 and \$0.0039], [\$0.04], [\$0.04],
+  [15 direct answers], [as a card draft], [\$0.05], [\$0.05],
+  [3 web searches], [\$0.083 each: 2.8 search requests at \$14 per 1,000 and 21,500 tokens, the average of 17 measured searches], [\$0.25], [\$0.25],
+  [3 files or photos], [\$0.022 each: 8,000 tokens read, 600 written], [\$0.07], [\$0.07],
+  [4 catch-ups and the weekly reflection], [\$0.0008 each with `gpt-6-luna`], [under \$0.01], [under \$0.01],
+  [One voice call of 30 minutes], [\$0.006 a minute], [\$0.18], [\$0.18],
+  [*Total*], [], [*\$0.73*], [*\$1.58*],
+)), caption: [Estimated model cost of one group for one week, with the small judge and with the one the live site runs today.]) <tab-cost>
 
-Two choices of December change this estimate. The live site now runs the larger judge, `gpt-realtime-2.1`, whose list price per input token is about seven times that of the small one measured above: with it the same group-week would cost about \$1.10 instead of \$0.19 (our estimate, not measured). And a web search costs much more than a card: 17 searches of our evaluation cost about \$1.15, so about \$0.07 each. A course that pays for its own groups would start with the small judge and a weekly limit on searches.
+A seven-week project costs about *\$5 per group* with the small judge and *\$11* with the live one. The judge reads every message, so with the live model it makes up almost two thirds of the bill. With the small one, the largest item is the web: one search costs as much as about 24 card drafts. Two settings keep the cost down: the judge model and a weekly limit on searches.
 
-Hosting is the other cost: the demo runs on free tiers (Render for the server, GitHub Actions for the builds, Supabase for the copy of the data). With the small judge, the judge is about 80% of the model cost (\$0.15 of \$0.19 a week), because it reads every message; a course with 30 groups would spend about \$40 on model calls over a seven-week project, before hosting.
+*Hosting.* The demo runs on free plans and costs nothing: Render for the server, Supabase for the copy of the data, Vercel for the flipbook, GitHub Actions for the builds. For a course that relies on it, a server that never sleeps, with 1 CPU, 2 GB of memory and a disk, costs about \$25 a month on Render @renderprice2026, and Supabase Pro \$25 @supabaseprice2026.
+
+#ttable(columns: (2.6fr, 0.9fr, 0.9fr),
+  th[A course with 30 groups of four, seven weeks], th[Small judge], th[Live judge],
+  [Model calls], [\$154], [\$333],
+  [Hosting for two months], [\$101], [\$101],
+  [*Total*], [*\$255*], [*\$433*],
+  [Per student], [\$2.12], [\$3.61],
+)
+#v(4pt)
+
+The most uncertain figure is the number of messages: a group that writes twice as much doubles the judge's share. The cost of the live judge is scaled from the small one and has not been measured.
 
 == Revenue model
 
-We see two options, which can coexist:
+Two options can coexist:
 
-- *Free for groups, paid by institutions.* A group can add Cadence for free up to a limit of messages read per week; a limit on cards would not cap the cost, since most of it is the judge reading every message. A university or a course buys a licence that removes the limit for all its groups and adds a private deployment in its own cloud region. The buyer pays for better group work, not for data: the licence gives no access to chats or to any measure of a student.
+- *Free for groups, paid by institutions.* A group can add Cadence for free up to a weekly limit of messages read and web searches, the two items that weigh most. A university or a course buys a licence that removes the limit for all its groups and adds a private deployment in its own cloud region. The buyer pays for better group work, not for data: the licence gives no access to chats or to any measure of a student.
 - *Community plan.* A course server or a student association installs Cadence once for all its channels, at a flat price per term. This fits Discord well, where a single course server often hosts every project group.
 
 == Go-to-market
 
-The order matters: first evidence, then money. A study with real groups (section 6.6) comes before any pricing; if groups keep Cadence and confirm its cards, a pilot with one course for a full term follows.
+Evidence comes before money. A study with real groups (section 6.6) comes before any pricing; if groups keep Cadence and confirm its cards, a pilot with one course for a full term follows.
 
 1. *Open release.* Publish the code, so that anyone can check that the rules of Annex B and the confirm gate behave as described.
 2. *Course servers first.* Offer Cadence to the Discord servers of a few courses at Politecnico di Milano, where the team studies, and run the study of section 6.6 there. A new group may not try a bot on its own, so the first session is introduced by the teacher in class and starts with the charter card.
